@@ -247,6 +247,11 @@ final class QuickLookWindowController: NSObject, NSWindowDelegate {
                 panel.center()
             }
             panel.makeKeyAndOrderFront(nil)
+            // The window is on screen with its final size now: render the file again at full size.
+            if let view = fileView, !view.isHidden, view.previewItem != nil {
+                panel.contentView?.layoutSubtreeIfNeeded()
+                view.refreshPreviewItem()
+            }
         }
     }
 
@@ -278,7 +283,7 @@ final class QuickLookWindowController: NSObject, NSWindowDelegate {
             install(hosting)
         } else {
             let view = fileView ?? {
-                let view = QLPreviewView(frame: .zero, style: .normal)!
+                let view = QLPreviewView(frame: panel.contentView?.bounds ?? .zero, style: .normal)!
                 view.shouldCloseWithWindow = false   // reused; closed once in shutdown()
                 view.autostarts = true
                 fileView = view
@@ -286,6 +291,9 @@ final class QuickLookWindowController: NSObject, NSWindowDelegate {
             }()
             view.isHidden = false
             install(view)
+            // Lay out first: QLPreviewView renders at its current size, and a zero-sized view
+            // only gets a small thumbnail instead of the full document.
+            panel.contentView?.layoutSubtreeIfNeeded()
             view.previewItem = url as NSURL
         }
     }

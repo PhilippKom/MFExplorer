@@ -1,6 +1,7 @@
 # Änderungen
 
 ## Unveröffentlicht (für das nächste Update gesammelt)
+- Fehler behoben: Die Vorschau mit der Leertaste zeigte beim ersten Öffnen manchmal nur ein winziges Bild statt der ganzen Datei.
 
 ## Ideen (noch nicht umgesetzt)
 - **iPhone/iPad anzeigen (nächste Aufgabe).** Ein eingestecktes iPhone erscheint in MFExplorer bisher gar nicht. Grund: Es ist kein Laufwerk. Der Finder zeigt es über eigene, nicht öffentliche Apple-Technik an; Backup und Sync gibt es nur dort.
