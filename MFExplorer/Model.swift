@@ -126,11 +126,13 @@ final class FileItem {
         self.url = url
         let v = try? url.resourceValues(forKeys: Set(FileItem.resourceKeys))
         var directory = v?.isDirectory ?? false
+        var package = v?.isPackage ?? false
         if v?.isSymbolicLink == true {
             var isDir: ObjCBool = false
             if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) { directory = isDir.boolValue }
+            package = (try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.isPackageKey]))?.isPackage ?? false   // link to an app
         }
-        isFolder = directory && !(v?.isPackage ?? false)
+        isFolder = directory && !package
         // Folders keep their translated names ("Schreibtisch"); files optionally always show the extension.
         name = (!isFolder && Settings.shared.showAllExtensions) ? url.lastPathComponent : (v?.localizedName ?? url.lastPathComponent)
         isHidden = v?.isHidden ?? url.lastPathComponent.hasPrefix(".")
@@ -176,10 +178,37 @@ final class FileItem {
 enum DirectoryReader {
     static func contents(of url: URL, includeHidden: Bool) throws -> [FileItem] {
         let options: FileManager.DirectoryEnumerationOptions = includeHidden ? [] : [.skipsHiddenFiles]
-        let urls = try FileManager.default.contentsOfDirectory(
-            at: url, includingPropertiesForKeys: FileItem.resourceKeys, options: options)
+        func read(_ folder: URL) throws -> [URL] {
+            try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: FileItem.resourceKeys, options: options)
+        }
+        var urls = try read(url)
+        for extra in sources(of: url).dropFirst() {
+            let known = Set(urls.map(\.lastPathComponent))
+            // Apps with the same name stay both visible, folders like "Dienstprogramme" appear only once.
+            urls += ((try? read(extra)) ?? []).filter { !known.contains($0.lastPathComponent) || $0.pathExtension == "app" }
+        }
+        if isApplications(url), !urls.contains(where: { $0.lastPathComponent == "Safari.app" }),
+           FileManager.default.fileExists(atPath: safari.path) { urls.append(safari) }
         return urls.map(FileItem.init)
     }
+
+    // macOS keeps its own apps in another place than the ones you install. Like Finder we show them all under "Programme".
+    private static let safari = URL(fileURLWithPath: "/System/Cryptexes/App/System/Applications/Safari.app")
+    private static func isApplications(_ url: URL) -> Bool { url.standardizedFileURL.path == "/Applications" }
+
+    /// The folders whose contents are shown for `url` (normally just the folder itself).
+    static func sources(of url: URL) -> [URL] {
+        switch url.standardizedFileURL.path {
+        case "/Applications":
+            return [url, FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications"), URL(fileURLWithPath: "/System/Applications")]
+        case "/Applications/Utilities":
+            return [url, URL(fileURLWithPath: "/System/Applications/Utilities")]
+        default: return [url]
+        }
+    }
+
+    /// Part of macOS: can be opened and copied, but never moved, renamed or deleted.
+    static func isSystemItem(_ url: URL) -> Bool { url.path.hasPrefix("/System/") }
 
     static func isDirectory(_ url: URL) -> Bool {
         var isDir: ObjCBool = false

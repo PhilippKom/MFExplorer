@@ -131,6 +131,8 @@ final class AddressBarView: NSView {
 final class BreadcrumbView: NSView, NSTextFieldDelegate {
     var onNavigate: ((URL) -> Void)?
     var onCancel: (() -> Void)?
+    /// A server address (smb://…, \\server\share) was typed.
+    var onConnect: ((URL) -> Void)?
 
     private let iconView = NSImageView()
     private let clip = NSView()
@@ -314,6 +316,11 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
         if text.hasPrefix("file://"), let u = URL(string: text) { text = u.path }
         if text.hasPrefix("\""), text.hasSuffix("\""), text.count > 1 { text = String(text.dropFirst().dropLast()) }
         guard !text.isEmpty else { cancel(); return }
+        if let server = ServerAddress.parse(text, strict: true) {
+            endEditing()
+            onConnect?(server)
+            return
+        }
         let path = (text as NSString).expandingTildeInPath
         let target = URL(fileURLWithPath: path)
         var isDir: ObjCBool = false

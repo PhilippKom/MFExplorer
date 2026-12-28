@@ -131,6 +131,7 @@ final class PreviewPaneViewController: NSViewController {
     /// Forget what is shown (e.g. when the pane is hidden), so it reloads next time.
     func clear() {
         pending?.cancel()
+        guard isViewLoaded else { return }   // pane was never opened
         builder.cancel()
         removeFolderInfo()
         shown = nil

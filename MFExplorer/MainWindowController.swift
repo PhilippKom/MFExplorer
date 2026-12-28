@@ -19,7 +19,7 @@ final class ActionContext: NSObject {
     init(urls: [URL], folder: URL, isProtected: Bool = false, fromTree: Bool = false) {
         self.urls = urls
         self.folder = folder
-        self.isProtected = isProtected
+        self.isProtected = isProtected || urls.contains(where: DirectoryReader.isSystemItem)
         self.fromTree = fromTree
     }
 }
@@ -98,11 +98,19 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             self?.focusFileList()
         }
         addressBar.breadcrumb.onCancel = { [weak self] in self?.focusFileList() }
+        addressBar.breadcrumb.onConnect = { [weak self] url in
+            self?.focusFileList()
+            self?.connect(to: url)
+        }
         addressBar.onSearch = { [weak self] query in self?.search(query) }
         installKeyMonitor()
         commandBar.setPreviewVisible(!previewSplitItem.isCollapsed)
 
         let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(volumeGoesAway(_:)), name: .willEject, object: nil)
+        for name in [NSWorkspace.willUnmountNotification, NSWorkspace.didUnmountNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(volumeGoesAway(_:)), name: name, object: nil)
+        }
         for name in [Notification.Name.clipboardChanged, .NSUndoManagerDidCloseUndoGroup, .NSUndoManagerDidUndoChange, .NSUndoManagerDidRedoChange] {
             nc.addObserver(self, selector: #selector(updateCommandBar), name: name, object: nil)
         }
@@ -111,7 +119,42 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     required init?(coder: NSCoder) { fatalError() }
 
-    deinit { NotificationCenter.default.removeObserver(self) }
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+    }
+
+    // MARK: - Network and drives
+
+    /// The drive shown here is being ejected: go home instead of showing an error (and let go of its files).
+    @objc private func volumeGoesAway(_ notification: Notification) {
+        guard let url = notification.object as? URL ?? notification.userInfo?[NSWorkspace.volumeURLUserInfoKey] as? URL else { return }
+        guard currentURL.path == url.path || currentURL.path.hasPrefix(url.path + "/") else { return }
+        quickLook.close()
+        previewVC.clear()
+        navigate(to: FileManager.default.homeDirectoryForCurrentUser, record: false)
+    }
+
+    @objc func connectToServer(_ sender: Any?) {
+        guard let url = ServerAddress.ask() else { return }
+        connect(to: url)
+    }
+
+    private func connect(to url: URL, remember: Bool = true) {
+        NetworkConnection.connect(to: url, remember: remember) { [weak self] folder in
+            if let folder { self?.navigate(to: folder) }
+        }
+    }
+
+    func sidebar(_ sidebar: SidebarViewController, connectTo url: URL) { connect(to: url, remember: false) }
+
+    @objc private func connectToComputer(_ sender: NSMenuItem) {
+        if let url = sender.representedObject as? URL { connect(to: url, remember: false) }
+    }
+
+    @objc private func ejectVolume(_ sender: NSMenuItem) {
+        if let url = sender.representedObject as? URL { NetworkConnection.eject(url) }
+    }
 
     private func buildLayout() {
         sidebarItem = NSSplitViewItem(sidebarWithViewController: sidebarVC)
@@ -420,7 +463,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private var treeHasFocus: Bool { window?.firstResponder === sidebarVC.outline }
 
     private func treeContext(_ node: TreeNode) -> ActionContext? {
-        guard let url = node.url else { return nil }
+        guard let url = node.url else {
+            // A computer in the network: commands must not fall back to the files selected on the right.
+            return ActionContext(urls: [], folder: currentURL, isProtected: true, fromTree: true)
+        }
         return ActionContext(urls: [url], folder: node.isFolder ? url : url.deletingLastPathComponent(),
                              isProtected: node.kind != .entry, fromTree: true)
     }
@@ -839,11 +885,22 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     /// Right-click menu for the tree.
     func sidebar(_ sidebar: SidebarViewController, buildMenu menu: NSMenu, node: TreeNode) {
-        guard let ctx = treeContext(node) else { return }
+        if node.kind == .computer {
+            let item = menuItem("Verbinden", #selector(connectToComputer(_:)), symbol: "network")
+            item.representedObject = node.server
+            menu.addItem(item)
+            return
+        }
+        guard node.url != nil, let ctx = treeContext(node) else { return }
         menu.addItem(menuItem("Öffnen", #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
         if node.isFolder {
             menu.addItem(menuItem("In neuem Tab öffnen", #selector(openInNewTab(_:)), ctx, symbol: "plus.square.on.square"))
             menu.addItem(menuItem("In neuem Fenster öffnen", #selector(openInNewWindow(_:)), ctx, symbol: "macwindow.badge.plus"))
+        }
+        if node.kind == .volume, let url = node.url, NetworkConnection.canEject(url) {
+            let item = menuItem("Auswerfen", #selector(ejectVolume(_:)), symbol: "eject")
+            item.representedObject = url
+            menu.addItem(item)
         }
         menu.addItem(.separator())
         if node.kind == .entry {

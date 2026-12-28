@@ -530,7 +530,7 @@ final class FileOps {
                     // The archive holds one folder or file: put it right next to the ZIP.
                     result = self.uniqueURL(for: contents[0], in: folder)
                     try self.fm.moveItem(at: contents[0], to: result)
-                    _ = try? self.trash(temp)
+                    if (try? self.trash(temp)) == nil { rmdir(temp.path) }   // network drives have no Trash; rmdir only removes empty folders
                 } else {
                     let base = (zip.lastPathComponent as NSString).deletingPathExtension
                     result = self.uniqueURL(in: folder, name: base, splitExtension: false)
@@ -792,6 +792,7 @@ enum DropRules {
         let mask = info.draggingSourceOperationMask
         if !mask.contains(.move) && !mask.contains(.generic) { return .copy }
         guard let first = urls.first else { return .copy }
+        if urls.contains(where: DirectoryReader.isSystemItem) { return .copy }   // apps of macOS can't be moved
         return FileOps.shared.sameVolume(first.deletingLastPathComponent(), folder) ? .move : .copy
     }
 

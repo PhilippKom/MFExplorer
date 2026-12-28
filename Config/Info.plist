@@ -4,6 +4,12 @@
 <dict>
 	<key>CFBundleAllowMixedLocalizations</key>
 	<true/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_smb._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>MFExplorer shows computers and network drives in your local network so you can open their files.</string>
 	<key>MFFeedbackEmail</key>
 	<string>MFExplorer@icloud.com</string>
 	<key>SUFeedURL</key>

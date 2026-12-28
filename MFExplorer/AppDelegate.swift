@@ -50,6 +50,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let test = DebugWatchTest(controller: controller, logPath: path)
             Task { @MainActor in await test.run() }
         }
+        if let path = UserDefaults.standard.string(forKey: "networkTest"), let controller = windowControllers.first {
+            let test = DebugNetworkTest(controller: controller, logPath: path, server: UserDefaults.standard.string(forKey: "networkTestServer") ?? "")
+            Task { @MainActor in await test.run() }
+        }
         if let path = UserDefaults.standard.string(forKey: "selfTest") {
             selfTest = DebugSelfTest(logPath: path)
             selfTest?.run()
@@ -428,6 +432,7 @@ enum MainMenu {
             item(fm.displayName(atPath: home.appendingPathComponent("Downloads").path), #selector(MainWindowController.goToPlace(_:)), "l", [.command, .option], object: home.appendingPathComponent("Downloads")),
             item(fm.displayName(atPath: "/Applications"), #selector(MainWindowController.goToPlace(_:)), "a", [.command, .shift], object: URL(fileURLWithPath: "/Applications")),
             sep(),
+            item("Mit Server verbinden …", #selector(MainWindowController.connectToServer(_:)), "k"),
             item("Adresse eingeben …", #selector(MainWindowController.focusAddressBar(_:)), "l"),
             item("Im Baum zeigen", #selector(MainWindowController.revealInTree(_:)), "r", [.command, .control]),
         ])

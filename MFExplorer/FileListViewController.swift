@@ -381,7 +381,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     func load(_ url: URL, select: [URL] = [], rename: Bool = false, preserveSelection: Bool = false, automatic: Bool = false) {
         if searchQuery != nil { endSearchMode() }
         folderURL = url
-        watcher.watch([url])   // before reading, so no change in between gets lost
+        watcher.watch(DirectoryReader.sources(of: url))   // before reading, so no change in between gets lost
         loadGeneration += 1
         isLoading = true
         let generation = loadGeneration
@@ -533,8 +533,9 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         let includeHidden = Settings.shared.showHiddenFiles
         let options: FileManager.DirectoryEnumerationOptions = includeHidden ? [.skipsPackageDescendants] : [.skipsHiddenFiles, .skipsPackageDescendants]
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: FileItem.resourceKeys,
-                                                                   options: options, errorHandler: { _, _ in true }) else { return }
+            let enumerators = DirectoryReader.sources(of: root).compactMap {
+                FileManager.default.enumerator(at: $0, includingPropertiesForKeys: FileItem.resourceKeys, options: options, errorHandler: { _, _ in true })
+            }
             var batch: [FileItem] = []
             var lastFlush = Date()
             var total = 0
@@ -549,7 +550,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
                     self.searchStateChanged(query)
                 }
             }
-            for case let url as URL in enumerator {
+            for case let url as URL in enumerators.joined() {
                 if self?.loadGeneration != generation { return }
                 if url.lastPathComponent.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil {
                     batch.append(FileItem(url: url))

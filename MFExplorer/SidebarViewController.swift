@@ -4,11 +4,13 @@ protocol SidebarDelegate: AnyObject {
     func sidebar(_ sidebar: SidebarViewController, openFolder url: URL)
     func sidebar(_ sidebar: SidebarViewController, buildMenu menu: NSMenu, node: TreeNode)
     func sidebarSelectionChanged(_ sidebar: SidebarViewController)
+    func sidebar(_ sidebar: SidebarViewController, connectTo url: URL)
+    func connectToServer(_ sender: Any?)
 }
 
 /// One row in the sidebar tree. Children of folders are loaded lazily on first expand.
 final class TreeNode {
-    enum Kind { case section, favorite, place, volume, entry }
+    enum Kind { case section, favorite, place, volume, entry, computer, action }
 
     let kind: Kind
     let url: URL?
@@ -18,6 +20,12 @@ final class TreeNode {
     var isHiddenFile: Bool
     /// nil = not loaded yet.
     var children: [TreeNode]?
+    /// Computer in the network: the address to connect to.
+    var server: URL?
+    /// Click on an action row (e.g. "Mit Server verbinden …").
+    var action: (() -> Void)?
+    /// Set for folders on servers: they are read in the background, so a slow server never freezes the window.
+    var loadRemote: ((TreeNode) -> Void)?
 
     private var cachedIcon: NSImage?
 
@@ -29,6 +37,12 @@ final class TreeNode {
     init(kind: Kind, url: URL, title: String, symbol: String? = nil, isFolder: Bool = true, hidden: Bool = false) {
         self.kind = kind; self.url = url; self.title = title
         symbolName = symbol; self.isFolder = isFolder; isHiddenFile = hidden
+    }
+
+    init(kind: Kind, title: String, symbol: String, server: URL? = nil, action: (() -> Void)? = nil) {
+        self.kind = kind; url = nil; self.title = title; symbolName = symbol
+        isFolder = false; isHiddenFile = false; children = []
+        self.server = server; self.action = action
     }
 
     var icon: NSImage? {
@@ -44,8 +58,13 @@ final class TreeNode {
 
     /// (Re)reads the folder. Existing child nodes are reused so expanded subfolders stay expanded.
     func loadChildren() {
-        guard kind != .section else { return }
+        guard kind != .section, kind != .computer, kind != .action else { return }
         guard let url, isFolder else { children = []; return }
+        if let loadRemote {
+            if children == nil { children = [] }
+            loadRemote(self)
+            return
+        }
         apply(Self.read(url))
     }
 
@@ -73,7 +92,9 @@ final class TreeNode {
                 node.isHiddenFile = item.isHidden
                 return node
             }
-            return TreeNode(kind: .entry, url: item.url, title: item.name, isFolder: item.isFolder, hidden: item.isHidden)
+            let node = TreeNode(kind: .entry, url: item.url, title: item.name, isFolder: item.isFolder, hidden: item.isHidden)
+            node.loadRemote = loadRemote
+            return node
         }
     }
 
@@ -84,7 +105,7 @@ final class TreeNode {
 
     /// Re-reads this node and every already-loaded descendant.
     func refreshLoaded() {
-        guard kind != .section, children != nil else {
+        guard kind != .section, kind != .computer, children != nil else {
             children?.forEach { $0.refreshLoaded() }
             return
         }
@@ -106,6 +127,50 @@ final class SidebarOutlineView: NSOutlineView {
     }
 }
 
+/// Row of a drive that can be ejected: name plus a small ⏏ button on the right, like in Finder.
+final class EjectCell: NSTableCellView {
+    var volume: URL?
+
+    init(_ id: String) {
+        super.init(frame: .zero)
+        identifier = NSUserInterfaceItemIdentifier(id)
+        let image = NSImageView(), text = NSTextField(labelWithString: "")
+        let button = NSButton()
+        button.image = NSImage(systemSymbolName: "eject.fill", accessibilityDescription: L("Auswerfen"))
+        button.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 10, weight: .regular)
+        button.isBordered = false
+        button.contentTintColor = .secondaryLabelColor
+        button.toolTip = L("Auswerfen")
+        button.target = self
+        button.action = #selector(eject(_:))
+        image.imageScaling = .scaleProportionallyUpOrDown
+        text.lineBreakMode = .byTruncatingTail
+        text.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        for view in [image, text, button] as [NSView] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(view)
+            view.centerYAnchor.constraint(equalTo: centerYAnchor).isActive = true
+        }
+        imageView = image
+        textField = text
+        NSLayoutConstraint.activate([
+            image.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+            image.widthAnchor.constraint(equalToConstant: 16),
+            image.heightAnchor.constraint(equalToConstant: 16),
+            text.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 6),
+            text.trailingAnchor.constraint(lessThanOrEqualTo: button.leadingAnchor, constant: -4),
+            button.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            button.widthAnchor.constraint(equalToConstant: 18),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    @objc private func eject(_ sender: Any?) {
+        if let volume { NetworkConnection.eject(volume) }
+    }
+}
+
 final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuDelegate {
     weak var delegate: SidebarDelegate?
     let outline = SidebarOutlineView()
@@ -113,7 +178,8 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     private let favorites = TreeNode(section: "Favoriten")
     private let places = TreeNode(section: "Dieser Mac")
     private let drives = TreeNode(section: "Laufwerke")
-    private var roots: [TreeNode] { [favorites, places, drives] }
+    private let network = TreeNode(section: "Netzwerk")
+    private var roots: [TreeNode] { [favorites, places, drives, network] }
     /// Watches every opened folder of the tree for changes made by other programs.
     private lazy var watcher = FolderWatcher { [weak self] paths in self?.foldersChanged(paths) }
     private var hoverNode: TreeNode?
@@ -144,6 +210,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         outline.delegate = self
         outline.target = self
         outline.doubleAction = #selector(doubleClicked(_:))
+        outline.action = #selector(singleClicked(_:))
         outline.onActivate = { [weak self] in
             guard let self else { return }
             self.activate(row: self.outline.selectedRow)
@@ -167,6 +234,8 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         buildFavorites()
         buildPlaces()
         buildDrives()
+        buildNetwork()
+        NetworkBrowser.shared.start()
         outline.reloadData()
         roots.forEach { outline.expandItem($0) }
 
@@ -174,6 +243,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         nc.addObserver(self, selector: #selector(settingsChanged), name: .settingsChanged, object: nil)
         nc.addObserver(self, selector: #selector(favoritesChanged), name: .favoritesChanged, object: nil)
         nc.addObserver(self, selector: #selector(settingsChanged), name: .filesChanged, object: nil)
+        nc.addObserver(self, selector: #selector(networkChanged), name: .networkChanged, object: nil)
         let ws = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
             ws.addObserver(self, selector: #selector(volumesChanged), name: name, object: nil)
@@ -237,9 +307,63 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
                 } else {
                     symbol = "externaldrive"
                 }
-                return TreeNode(kind: .volume, url: url, title: v?.volumeLocalizedName ?? url.lastPathComponent, symbol: symbol)
+                let node = TreeNode(kind: .volume, url: url, title: v?.volumeLocalizedName ?? url.lastPathComponent, symbol: symbol)
+                if v?.volumeIsLocal == false { node.loadRemote = { [weak self] in self?.readInBackground($0) } }
+                return node
             })
         })
+    }
+
+    private func readInBackground(_ node: TreeNode) {
+        guard let url = node.url else { return }
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let items = TreeNode.read(url)
+            DispatchQueue.main.async { self?.show([url: items]) }
+        }
+    }
+
+    /// Computers in the network, each with its connected drives below, and "Mit Server verbinden …".
+    private func buildNetwork() {
+        let browser = NetworkBrowser.shared
+        let old = (network.children ?? []).filter { $0.kind == .computer }
+        let volumes = (drives.children ?? []).compactMap { node -> (TreeNode, String)? in
+            guard node.loadRemote != nil, let url = node.url, let host = NetworkConnection.host(of: url) else { return nil }
+            return (node, host)
+        }
+        var rows: [TreeNode] = browser.computers.map { computer in
+            let node = old.first { $0.server == computer.url }
+                ?? TreeNode(kind: .computer, title: computer.name, symbol: "desktopcomputer", server: computer.url)
+            let isConnecting = computer.url.map(NetworkConnection.connecting.contains) ?? false
+            node.title = isConnecting ? L("{Name} – wird verbunden …", computer.name) : computer.name
+            let known = node.children ?? []
+            node.children = volumes.filter { NetworkConnection.volume($0.1, belongsTo: computer) }.map { volume, _ in
+                if let existing = known.first(where: { $0.url == volume.url }) { return existing }
+                let copy = TreeNode(kind: .volume, url: volume.url!, title: volume.title, symbol: volume.symbolName)
+                copy.loadRemote = volume.loadRemote
+                return copy
+            }
+            return node
+        }
+        if browser.isBlocked {
+            rows.append(TreeNode(kind: .action, title: "Netzwerkzugriff erlauben …", symbol: "lock", action: NetworkBrowser.openPrivacySettings))
+        }
+        rows.append(TreeNode(kind: .action, title: "Mit Server verbinden …", symbol: "plus.circle") { [weak self] in
+            self?.delegate?.connectToServer(nil)
+        })
+        network.children = rows
+    }
+
+    @objc private func networkChanged() {
+        let selected = selectedNode
+        buildNetwork()
+        outline.reloadItem(network, reloadChildren: true)
+        restoreSelection(selected)
+    }
+
+    private func restoreSelection(_ selected: TreeNode?) {
+        guard let selected, selectedNode !== selected else { return }
+        let row = outline.row(forItem: selected)
+        if row >= 0 { outline.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) } else { outline.deselectAll(nil) }
     }
 
     // MARK: - Updates (never collapse anything)
@@ -252,8 +376,13 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     }
 
     @objc private func volumesChanged() {
+        let selected = selectedNode
         buildDrives()
+        buildNetwork()
         outline.reloadItem(drives, reloadChildren: true)
+        outline.reloadItem(network, reloadChildren: true)
+        restoreSelection(selected)
+        updateWatcher()
     }
 
     /// Re-reads everything that is already loaded, keeping expansion and scroll position.
@@ -272,14 +401,14 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
             .filter { $0.kind != .section && $0.url != nil && outline.isItemExpanded($0) }
     }
 
-    private func updateWatcher() { watcher.watch(openFolders.compactMap(\.url)) }
+    private func updateWatcher() { watcher.watch(openFolders.compactMap(\.url).flatMap(DirectoryReader.sources)) }
 
     func outlineViewItemDidExpand(_ notification: Notification) { updateWatcher() }
     func outlineViewItemDidCollapse(_ notification: Notification) { updateWatcher() }
 
     /// Another program changed something: re-read only these folders, keep selection and scroll position.
     private func foldersChanged(_ paths: Set<String>) {
-        let urls = Set(openFolders.compactMap(\.url).filter { paths.contains($0.path) })
+        let urls = Set(openFolders.compactMap(\.url).filter { DirectoryReader.sources(of: $0).contains { paths.contains($0.path) } })
         guard !urls.isEmpty else { return }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let contents = Dictionary(uniqueKeysWithValues: urls.map { ($0, TreeNode.read($0)) })
@@ -303,10 +432,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
             changed = true
         }
         guard changed else { return }
-        if let selected, selectedNode !== selected {
-            let row = outline.row(forItem: selected)
-            if row >= 0 { outline.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) } else { outline.deselectAll(nil) }
-        }
+        restoreSelection(selected)
         outline.scroll(origin)
         updateWatcher()
     }
@@ -336,7 +462,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
 
     func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
         guard let node = item as? TreeNode else { return false }
-        return node.kind == .section || node.isFolder
+        return node.kind == .section || node.isFolder || (node.kind == .computer && !(node.children ?? []).isEmpty)
     }
 
     // MARK: - Delegate
@@ -346,7 +472,8 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     }
 
     func outlineView(_ outlineView: NSOutlineView, shouldSelectItem item: Any) -> Bool {
-        (item as? TreeNode)?.kind != .section
+        guard let kind = (item as? TreeNode)?.kind else { return false }
+        return kind != .section && kind != .action
     }
 
     func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
@@ -357,8 +484,12 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
             cell.textField?.stringValue = node.title
             return cell
         }
-        let cell = outlineView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("Node"), owner: self) as? NSTableCellView
-            ?? Cells.iconCell("Node")
+        let canEject = node.kind == .volume && node.url.map(NetworkConnection.canEject) == true
+        let id = canEject ? "EjectNode" : "Node"
+        let cell = outlineView.makeView(withIdentifier: NSUserInterfaceItemIdentifier(id), owner: self) as? NSTableCellView
+            ?? (canEject ? EjectCell(id) : Cells.iconCell(id))
+        (cell as? EjectCell)?.volume = node.url
+        cell.textField?.textColor = node.kind == .action ? .secondaryLabelColor : .labelColor
         cell.textField?.stringValue = node.title
         cell.imageView?.image = node.icon
         cell.alphaValue = node.isHiddenFile ? 0.5 : 1
@@ -379,8 +510,15 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         activate(row: outline.clickedRow)
     }
 
+    @objc private func singleClicked(_ sender: Any?) {
+        guard outline.clickedRow >= 0, let node = outline.item(atRow: outline.clickedRow) as? TreeNode else { return }
+        node.action?()
+    }
+
     private func activate(row: Int) {
-        guard row >= 0, let node = outline.item(atRow: row) as? TreeNode, let url = node.url else { return }
+        guard row >= 0, let node = outline.item(atRow: row) as? TreeNode else { return }
+        if node.kind == .computer, let server = node.server { delegate?.sidebar(self, connectTo: server); return }
+        guard let url = node.url else { return }
         if node.isFolder {
             delegate?.sidebar(self, openFolder: url)
         } else {
@@ -416,6 +554,10 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         outline.expandItem(node.kind == .volume ? drives : places)
         while let u = node.url, Self.resolved(u) != target {
             outline.expandItem(node)
+            if node.loadRemote != nil, node.children?.isEmpty != false {   // on a server: read it now, we need it
+                node.apply(TreeNode.read(u))
+                outline.reloadItem(node, reloadChildren: true)
+            }
             guard let next = node.ensureChildren().first(where: { child in
                 guard let cu = child.url else { return false }
                 return Self.contains(Self.resolved(cu), target)
@@ -438,10 +580,10 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         let row = outline.clickedRow
-        guard row >= 0, let node = outline.item(atRow: row) as? TreeNode, let url = node.url else { return }
+        guard row >= 0, let node = outline.item(atRow: row) as? TreeNode, node.kind != .section, node.kind != .action else { return }
         delegate?.sidebar(self, buildMenu: menu, node: node)
 
-        guard node.isFolder else { return }
+        guard node.isFolder, let url = node.url else { return }
         menu.addItem(.separator())
         let isFavorite = Settings.shared.favorites.contains(url)
         let pin = NSMenuItem(title: isFavorite ? "Von Favoriten lösen" : "An Favoriten anheften",
