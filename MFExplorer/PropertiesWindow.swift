@@ -65,7 +65,7 @@ struct PropertiesView: View {
     }
 
     private func sizeText(_ bytes: Int64) -> String {
-        "\(Format.size(bytes)) (\(bytes.formatted()) Bytes)"
+        L("{Größe} ({Anzahl} Bytes)", Format.size(bytes), bytes.formatted())
     }
 
     var body: some View {
@@ -73,36 +73,36 @@ struct PropertiesView: View {
             HStack(spacing: 12) {
                 Image(nsImage: single.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSWorkspace.shared.icon(for: .folder))
                     .resizable().frame(width: 40, height: 40)
-                Text(single.map { FileManager.default.displayName(atPath: $0.path) } ?? "\(model.urls.count) Elemente")
+                Text(single.map { FileManager.default.displayName(atPath: $0.path) } ?? Format.count(model.urls.count))
                     .font(.title3).textSelection(.enabled).lineLimit(2)
             }
             Divider()
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 6) {
                 if let v = values {
-                    row("Typ", v.isDirectory == true && v.isPackage != true ? "Ordner" : (v.localizedTypeDescription ?? "Datei"))
+                    row(L("Typ"), v.isDirectory == true && v.isPackage != true ? L("Ordner") : (v.localizedTypeDescription ?? L("Datei")))
                 }
-                row("Ort", model.urls.first?.deletingLastPathComponent().path ?? "")
+                row(L("Ort"), model.urls.first?.deletingLastPathComponent().path ?? "")
                 if let stats = model.stats {
-                    row("Größe", sizeText(stats.bytes))
-                    row("Größe auf Datenträger", sizeText(stats.allocated))
+                    row(L("Größe"), sizeText(stats.bytes))
+                    row(L("Größe auf Datenträger"), sizeText(stats.allocated))
                     if isFolderSelection {
-                        row("Inhalt", "\(stats.files) Dateien, \(stats.folders) Ordner")
+                        row(L("Inhalt"), L("{Anzahl} Dateien, {Anzahl} Ordner", "\(stats.files)", "\(stats.folders)"))
                     }
                 } else {
-                    row("Größe", "Wird berechnet …")
+                    row(L("Größe"), L("Wird berechnet …"))
                 }
             }
             if let v = values {
                 Divider()
                 Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 6) {
-                    row("Erstellt", Format.date(v.creationDate))
-                    row("Geändert", Format.date(v.contentModificationDate))
-                    row("Letzter Zugriff", Format.date(v.contentAccessDate))
+                    row(L("Erstellt"), Format.date(v.creationDate))
+                    row(L("Geändert"), Format.date(v.contentModificationDate))
+                    row(L("Letzter Zugriff"), Format.date(v.contentAccessDate))
                 }
                 Divider()
                 Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 6) {
-                    row("Tags", (v.tagNames ?? []).isEmpty ? "–" : (v.tagNames ?? []).joined(separator: ", "))
-                    row("Versteckt", v.isHidden == true ? "Ja" : "Nein")
+                    row(L("Tags"), (v.tagNames ?? []).isEmpty ? "–" : (v.tagNames ?? []).joined(separator: ", "))
+                    row(L("Versteckt"), v.isHidden == true ? L("Ja") : L("Nein"))
                 }
             }
         }
@@ -137,8 +137,8 @@ final class PropertiesWindowController: NSWindowController, NSWindowDelegate {
         let window = NSWindow(contentViewController: hosting)
         window.styleMask = [.titled, .closable]
         window.title = urls.count == 1
-            ? "Eigenschaften von „\(FileManager.default.displayName(atPath: urls[0].path))“"
-            : "Eigenschaften (\(urls.count) Elemente)"
+            ? L("Eigenschaften von „{Name}“", FileManager.default.displayName(atPath: urls[0].path))
+            : L("Eigenschaften ({Anzahl} Elemente)", "\(urls.count)")
         window.isReleasedWhenClosed = false
         super.init(window: window)
         window.delegate = self

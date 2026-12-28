@@ -1,0 +1,277 @@
+Wo in der App,Deutsch,Englisch,Spanisch,Hinweis
+Menü MFExplorer,Über MFExplorer,About MFExplorer,Acerca de MFExplorer,
+Menü MFExplorer,Nach Updates suchen …,Check for Updates…,Buscar actualizaciones…,
+Menü MFExplorer,Einstellungen …,Settings…,Ajustes…,Auch im Ansicht-Menü
+Menü MFExplorer,MFExplorer ausblenden,Hide MFExplorer,Ocultar MFExplorer,
+Menü MFExplorer,Andere ausblenden,Hide Others,Ocultar otros,
+Menü MFExplorer,Alle einblenden,Show All,Mostrar todo,
+Menü MFExplorer,MFExplorer beenden,Quit MFExplorer,Salir de MFExplorer,
+Menü Ablage,Ablage,File,Archivo,Name des Menüs
+Menü Ablage,Neues Fenster,New Window,Nueva ventana,
+Menü Ablage,Neuer Tab,New Tab,Nueva pestaña,
+Menü Ablage,Neuer Ordner,New Folder,Nueva carpeta,Auch der Name eines neu angelegten Ordners
+Menü Ablage,Neues Textdokument,New Text Document,Nuevo documento de texto,
+Menü Ablage,Öffnen,Open,Abrir,Auch im Rechtsklick-Menü
+Menü Ablage,Umbenennen,Rename,Renombrar,Auch im Rechtsklick-Menü und im Umbenennen-Fenster
+Menü Ablage,Eigenschaften,Properties,Propiedades,Wort aus Windows. Apple sagt „Get Info“ / „Obtener información“
+Menü Ablage,Als ZIP komprimieren,Compress to ZIP,Comprimir en ZIP,Auch im Rechtsklick-Menü
+Menü Ablage,Entpacken,Extract,Extraer,Auch im Rechtsklick-Menü
+Menü Ablage,Teilen …,Share…,Compartir…,
+Menü Ablage,Im Finder zeigen,Show in Finder,Mostrar en el Finder,Auch im Rechtsklick-Menü
+Menü Ablage,In den Papierkorb legen,Move to Trash,Trasladar a la papelera,Auch im Rechtsklick-Menü
+Menü Ablage,Fenster schließen,Close Window,Cerrar ventana,
+Menü Bearbeiten,Bearbeiten,Edit,Edición,Name des Menüs
+Menü Bearbeiten,Rückgängig,Undo,Deshacer,
+Menü Bearbeiten,Wiederholen,Redo,Rehacer,
+Menü Bearbeiten,Ausschneiden,Cut,Cortar,Auch im Rechtsklick-Menü
+Menü Bearbeiten,Kopieren,Copy,Copiar,Auch im Rechtsklick-Menü
+Menü Bearbeiten,Einfügen,Paste,Pegar,Auch im Rechtsklick-Menü
+Menü Bearbeiten,Alles auswählen,Select All,Seleccionar todo,
+Menü Bearbeiten,Pfad kopieren,Copy Path,Copiar ruta,Auch im Rechtsklick-Menü
+Menü Bearbeiten,Suchen,Search,Buscar,
+Menü Bearbeiten,Vor dem Löschen nachfragen,Ask Before Deleting,Preguntar antes de eliminar,
+Menü Darstellung,Darstellung,View,Visualización,Name des Menüs
+Menü Darstellung,Details,Details,Detalles,Auch in den Einstellungen
+Menü Darstellung,Mittelgroße Symbole,Medium Icons,Iconos medianos,Auch in den Einstellungen
+Menü Darstellung,Große Symbole,Large Icons,Iconos grandes,Auch in den Einstellungen
+Menü Darstellung,Extra große Symbole,Extra Large Icons,Iconos muy grandes,Auch in den Einstellungen
+Menü Darstellung,Seitenleiste einblenden,Show Sidebar,Mostrar barra lateral,
+Menü Darstellung,Seitenleiste ausblenden,Hide Sidebar,Ocultar barra lateral,
+Menü Darstellung,Versteckte Dateien anzeigen,Show Hidden Files,Mostrar archivos ocultos,Auch in den Einstellungen
+Menü Darstellung,Dateien im Baum ausblenden,Hide Files in Tree,Ocultar archivos en el árbol,
+Menü Darstellung,Vorschaubereich einblenden,Show Preview Pane,Mostrar panel de vista previa,
+Menü Darstellung,Vorschaubereich ausblenden,Hide Preview Pane,Ocultar panel de vista previa,
+Menü Darstellung,Schnellansicht (Leertaste),Quick Look (Space Bar),Vista rápida (barra espaciadora),
+Menü Darstellung,Aktualisieren,Refresh,Actualizar,Auch im Rechtsklick-Menü
+Menü Gehe zu,Gehe zu,Go,Ir,Name des Menüs
+Menü Gehe zu,Zurück,Back,Atrás,
+Menü Gehe zu,Vor,Forward,Adelante,
+Menü Gehe zu,Übergeordneter Ordner,Parent Folder,Carpeta superior,
+Menü Gehe zu,Adresse eingeben …,Enter Address…,Introducir dirección…,
+Menü Gehe zu,Im Baum zeigen,Show in Tree,Mostrar en el árbol,Auch als Knopf in der Befehlsleiste
+Menü Fenster,Fenster,Window,Ventana,Name des Menüs
+Menü Fenster,Im Dock ablegen,Minimize,Minimizar,
+Menü Fenster,Zoomen,Zoom,Zoom,
+Menü Fenster,Alle nach vorne bringen,Bring All to Front,Traer todo al frente,
+Menü Hilfe,Hilfe,Help,Ayuda,Name des Menüs
+Menü Hilfe,Feedback senden …,Send Feedback…,Enviar comentarios…,
+Adressleiste,Zurück (⌘[ oder ⌥←),Back (⌘[ or ⌥←),Atrás (⌘[ o ⌥←),Hinweis beim Draufzeigen
+Adressleiste,Vor (⌘] oder ⌥→),Forward (⌘] or ⌥→),Adelante (⌘] o ⌥→),Hinweis beim Draufzeigen
+Adressleiste,Eine Ebene nach oben (⌘↑ oder ⌥↑),Up One Level (⌘↑ or ⌥↑),Subir un nivel (⌘↑ o ⌥↑),Hinweis beim Draufzeigen
+Adressleiste,Aktualisieren (⌘R oder F5),Refresh (⌘R or F5),Actualizar (⌘R o F5),Hinweis beim Draufzeigen
+Adressleiste,Durchsuchen: {Ordner},Search: {Ordner},Buscar en: {Ordner},Grauer Text im Suchfeld
+Adressleiste,Sucht im aktuellen Ordner und allen Unterordnern nach Namen – mit „Inhalt“ auch im Text der Dateien (⌘F),"Searches names in the current folder and all subfolders. With “Contents” on, it also searches the text inside files (⌘F)","Busca nombres en la carpeta actual y en todas sus subcarpetas. Con «Contenido» activado, busca también en el texto de los archivos (⌘F)",Hinweis beim Draufzeigen
+Adressleiste,Inhalt,Contents,Contenido,Knopf neben dem Suchfeld. Auch eine Zeile im Eigenschaften-Fenster
+Adressleiste,"Auch im Inhalt von Dateien suchen (Texte, PDFs, Word, Excel …). Nutzt den Suchindex von macOS.","Also search inside files (text, PDF, Word, Excel…). Uses the macOS search index.","Buscar también dentro de los archivos (texto, PDF, Word, Excel…). Usa el índice de búsqueda de macOS.",Hinweis beim Draufzeigen
+Adressleiste,"Pfad eingeben, z. B. ~/Dokumente","Enter a path, e.g. ~/Documents","Introduce una ruta, p. ej. ~/Documents","Grauer Text im Adressfeld. „Documents“ ist der echte Ordnername. Im Deutschen steht dort „Dokumente“, dieser Pfad funktioniert nicht"
+Adressleiste,Unterordner,Subfolders,Subcarpetas,Für die Vorlesefunktion von macOS
+Adressleiste,Unterordner anzeigen,Show subfolders,Mostrar subcarpetas,Hinweis beim Draufzeigen
+Adressleiste,Keine Unterordner,No Subfolders,No hay subcarpetas,
+Adressleiste,Pfad nicht gefunden,Path Not Found,Ruta no encontrada,
+Adressleiste,„{Pfad}“ gibt es nicht. Bitte prüfe die Schreibweise.,“{Pfad}” doesn’t exist. Please check the spelling.,«{Pfad}» no existe. Comprueba que esté bien escrito.,
+Befehlsleiste,Neu,New,Nuevo,Knopf. Auch im Rechtsklick-Menü
+Befehlsleiste,Neuer Ordner (⇧⌘N) oder neue Datei,New folder (⇧⌘N) or new file,Nueva carpeta (⇧⌘N) o archivo nuevo,Hinweis beim Draufzeigen
+Befehlsleiste,Ordner,Folder,Carpeta,Im Menü „Neu“. Auch als Typ und als Spalte in der Suche
+Befehlsleiste,Textdokument,Text Document,Documento de texto,Im Menü „Neu“
+Befehlsleiste,Ausschneiden (⌘X),Cut (⌘X),Cortar (⌘X),Hinweis beim Draufzeigen
+Befehlsleiste,Kopieren (⌘C),Copy (⌘C),Copiar (⌘C),Hinweis beim Draufzeigen
+Befehlsleiste,Einfügen (⌘V),Paste (⌘V),Pegar (⌘V),Hinweis beim Draufzeigen
+Befehlsleiste,Umbenennen (F2),Rename (F2),Renombrar (F2),Hinweis beim Draufzeigen
+Befehlsleiste,Teilen,Share,Compartir,Hinweis beim Draufzeigen
+Befehlsleiste,In den Papierkorb legen (⌫),Move to Trash (⌫),Trasladar a la papelera (⌫),Hinweis beim Draufzeigen
+Befehlsleiste,Sortieren,Sort,Ordenar,Knopf
+Befehlsleiste,Sortieren nach …,Sort by…,Ordenar por…,Hinweis beim Draufzeigen
+Befehlsleiste,Aufsteigend,Ascending,Ascendente,
+Befehlsleiste,Absteigend,Descending,Descendente,
+Befehlsleiste,Ansicht,View,Vista,Knopf. Auch im Rechtsklick-Menü
+Befehlsleiste,Ansicht anpassen,Change the view,Cambiar la vista,Hinweis beim Draufzeigen
+Befehlsleiste,Seitenleiste,Sidebar,Barra lateral,Im Menü „Ansicht“
+Befehlsleiste,Vorschaubereich,Preview Pane,Panel de vista previa,Im Menü „Ansicht“
+Befehlsleiste,Rückgängig (⌘Z),Undo (⌘Z),Deshacer (⌘Z),Hinweis beim Draufzeigen
+Befehlsleiste,Weitere Befehle,More commands,Más comandos,Hinweis beim Draufzeigen
+Befehlsleiste,Aktuellen Ordner in der Seitenleiste aufdecken (⌃⌘R),Reveal the current folder in the sidebar (⌃⌘R),Mostrar la carpeta actual en la barra lateral (⌃⌘R),Hinweis beim Draufzeigen
+Befehlsleiste,Vorschau,Preview,Vista previa,Knopf
+Befehlsleiste,Vorschaubereich ein/aus (⌥⌘P),Show or hide the preview pane (⌥⌘P),Mostrar u ocultar el panel de vista previa (⌥⌘P),Hinweis beim Draufzeigen
+Rechtsklick-Menü,Sortieren nach,Sort By,Ordenar por,
+Rechtsklick-Menü,Speicherort öffnen,Open File Location,Abrir ubicación del archivo,Nur bei Suchtreffern
+Rechtsklick-Menü,In neuem Tab öffnen,Open in New Tab,Abrir en una pestaña nueva,
+Rechtsklick-Menü,In neuem Fenster öffnen,Open in New Window,Abrir en una ventana nueva,
+Rechtsklick-Menü,Öffnen mit,Open With,Abrir con,
+Rechtsklick-Menü,Einfügen in „{Ordner}“,Paste into “{Ordner}”,Pegar en «{Ordner}»,
+Rechtsklick-Menü,Im Terminal öffnen,Open in Terminal,Abrir en Terminal,
+Rechtsklick-Menü,An Favoriten anheften,Pin to Favorites,Añadir a Favoritos,
+Rechtsklick-Menü,Von Favoriten lösen,Unpin from Favorites,Quitar de Favoritos,
+Rechtsklick-Menü,Tags,Tags,Etiquetas,Auch Spalte und Zeile im Eigenschaften-Fenster
+Rechtsklick-Menü,Rot,Red,Rojo,"Muss genau so heißen wie im Finder, damit der Farbpunkt stimmt"
+Rechtsklick-Menü,Orange,Orange,Naranja,"Muss genau so heißen wie im Finder, damit der Farbpunkt stimmt"
+Rechtsklick-Menü,Gelb,Yellow,Amarillo,"Muss genau so heißen wie im Finder, damit der Farbpunkt stimmt"
+Rechtsklick-Menü,Grün,Green,Verde,"Muss genau so heißen wie im Finder, damit der Farbpunkt stimmt"
+Rechtsklick-Menü,Blau,Blue,Azul,"Muss genau so heißen wie im Finder, damit der Farbpunkt stimmt"
+Rechtsklick-Menü,Lila,Purple,Morado,"Muss genau so heißen wie im Finder, damit der Farbpunkt stimmt"
+Rechtsklick-Menü,Grau,Gray,Gris,"Muss genau so heißen wie im Finder, damit der Farbpunkt stimmt"
+Seitenleiste,Favoriten,Favorites,Favoritos,
+Seitenleiste,Dieser Mac,This Mac,Este Mac,
+Seitenleiste,Laufwerke,Drives,Unidades,
+Dateiliste,Name,Name,Nombre,Spalte
+Dateiliste,Änderungsdatum,Date Modified,Fecha de modificación,Spalte
+Dateiliste,Typ,Type,Tipo,Spalte. Auch im Eigenschaften-Fenster
+Dateiliste,Größe,Size,Tamaño,Spalte. Auch in Vorschau und Eigenschaften
+Dateiliste,Erstellungsdatum,Date Created,Fecha de creación,Spalte
+Dateiliste,Zugriffsdatum,Date Accessed,Fecha de acceso,Spalte
+Dateiliste,Fundstelle,Match,Coincidencia,Spalte bei der Inhaltssuche
+Dateiliste,Datei,File,Archivo,"Typ, wenn macOS keinen kennt"
+Dateiliste,Dieser Ordner ist leer.,This folder is empty.,Esta carpeta está vacía.,
+Dateiliste,Kein Zugriff auf diesen Ordner. macOS erlaubt das erst nach deiner Freigabe.,No access to this folder. macOS needs your permission first.,No hay acceso a esta carpeta. macOS necesita antes tu permiso.,Zwei Zeilen
+Dateiliste,Festplattenvollzugriff erlauben …,Allow Full Disk Access…,Permitir acceso total al disco…,Knopf
+Dateiliste,Dieser Ordner existiert nicht (mehr).,This folder doesn’t exist (anymore).,Esta carpeta no existe (o ya no existe).,
+Dateiliste,Der Ordner konnte nicht geöffnet werden.,The folder couldn’t be opened.,No se ha podido abrir la carpeta.,Darunter folgt der Grund von macOS
+Suche,Suche: {Suchwort},Search: {Suchwort},Búsqueda: {Suchwort},Name des Tabs
+Suche,Keine Treffer für „{Suchwort}“.,No results for “{Suchwort}”.,No hay resultados para «{Suchwort}».,
+Suche,Treffer im Namen,Match in name,Coincidencia en el nombre,In der Spalte „Fundstelle“
+Suche,Im Inhalt gefunden,Found in contents,Encontrado en el contenido,In der Spalte „Fundstelle“
+Suche,Wird gelesen …,Reading…,Leyendo…,In der Spalte „Fundstelle“
+Statusleiste,1 Element,1 item,1 elemento,
+Statusleiste,{Anzahl} Elemente,{Anzahl} items,{Anzahl} elementos,
+Statusleiste,1 Element ausgewählt,1 item selected,1 elemento seleccionado,
+Statusleiste,{Anzahl} Elemente ausgewählt,{Anzahl} items selected,{Anzahl} elementos seleccionados,
+Statusleiste,Suche läuft … 1 Treffer,Searching… 1 result,Buscando… 1 resultado,
+Statusleiste,Suche läuft … {Anzahl} Treffer,Searching… {Anzahl} results,Buscando… {Anzahl} resultados,
+Statusleiste,Suche fertig: 1 Treffer,Search finished: 1 result,Búsqueda terminada: 1 resultado,
+Statusleiste,Suche fertig: {Anzahl} Treffer,Search finished: {Anzahl} results,Búsqueda terminada: {Anzahl} resultados,
+Vorschau,"Wähle eine Datei aus, um hier eine Vorschau zu sehen.",Select a file to see a preview here.,Selecciona un archivo para ver aquí una vista previa.,
+Vorschau,"{Anzahl} Elemente ausgewählt, {Größe} (ohne Ordnerinhalte)","{Anzahl} items selected, {Größe} (not counting folder contents)","{Anzahl} elementos seleccionados, {Größe} (sin contar el contenido de las carpetas)",Zwei Zeilen
+Vorschau,{Name}  ({Nummer} von {Anzahl}),{Name}  ({Nummer} of {Anzahl}),{Name}  ({Nummer} de {Anzahl}),Titel des Vorschaufensters
+Vorschau,Elemente darin,Items inside,Elementos dentro,
+Vorschau,kein Zugriff,no access,sin acceso,
+Vorschau,Insgesamt,Total,En total,
+Vorschau,"{Anzahl} Dateien, {Anzahl} Ordner","{Anzahl} files, {Anzahl} folders","{Anzahl} archivos, {Anzahl} carpetas",Auch im Eigenschaften-Fenster
+Vorschau,Auf Datenträger,On disk,En disco,
+Vorschau,Wird berechnet …,Calculating…,Calculando…,Auch im Eigenschaften-Fenster
+Vorschau,Erstellt,Created,Creación,Auch im Eigenschaften-Fenster
+Vorschau,Geändert,Modified,Modificación,Auch im Eigenschaften-Fenster
+Eigenschaften-Fenster,Eigenschaften von „{Name}“,Properties of “{Name}”,Propiedades de «{Name}»,Titel
+Eigenschaften-Fenster,Eigenschaften ({Anzahl} Elemente),Properties ({Anzahl} items),Propiedades ({Anzahl} elementos),Titel
+Eigenschaften-Fenster,Ort,Location,Ubicación,
+Eigenschaften-Fenster,Größe auf Datenträger,Size on disk,Tamaño en disco,
+Eigenschaften-Fenster,{Größe} ({Anzahl} Bytes),{Größe} ({Anzahl} bytes),{Größe} ({Anzahl} bytes),
+Eigenschaften-Fenster,Letzter Zugriff,Last accessed,Último acceso,
+Eigenschaften-Fenster,Versteckt,Hidden,Oculto,
+Eigenschaften-Fenster,Ja,Yes,Sí,
+Eigenschaften-Fenster,Nein,No,No,
+Einstellungen,Einstellungen,Settings,Ajustes,Titel des Fensters
+Einstellungen,Start,Startup,Inicio,Abschnitt
+Einstellungen,Neue Fenster öffnen,Open new windows in,Abrir ventanas nuevas en,
+Einstellungen,Benutzerordner,Home folder,Carpeta de inicio,
+Einstellungen,Zuletzt geöffneten Ordner,Last opened folder,Última carpeta abierta,
+Einstellungen,Bestimmten Ordner,Specific folder,Carpeta concreta,
+Einstellungen,Noch kein Ordner gewählt,No folder chosen yet,Aún no se ha elegido ninguna carpeta,
+Einstellungen,Ordner wählen …,Choose Folder…,Elegir carpeta…,Knopf
+Einstellungen,Wählen,Choose,Elegir,Knopf
+Einstellungen,Standardansicht,Default view,Vista predeterminada,
+Einstellungen,Anzeige,Display,Presentación,Abschnitt
+Einstellungen,Dateiendungen immer anzeigen (z. B. „Bericht.docx“),Always show file extensions (e.g. “Report.docx”),"Mostrar siempre las extensiones de archivo (p. ej., «Informe.docx»)",
+Einstellungen,Dateien im Baum ausblenden (nur Ordner zeigen),Hide files in the tree (show folders only),Ocultar archivos en el árbol (mostrar solo carpetas),
+Einstellungen,Löschen,Deleting,Eliminación,Abschnitt
+Einstellungen,Vor dem Verschieben in den Papierkorb nachfragen,Ask before moving items to the Trash,Preguntar antes de trasladar a la papelera,
+Einstellungen,Rückschritt-Taste ⌫,Backspace key ⌫,Tecla de retroceso ⌫,
+Einstellungen,In den Papierkorb legen (Mac),Move to Trash (Mac),Trasladar a la papelera (Mac),
+Einstellungen,Zurück zum vorigen Ordner (Windows),Go back to the previous folder (Windows),Volver a la carpeta anterior (Windows),
+Einstellungen,Die Entf-Taste (fn + ⌫) legt immer in den Papierkorb.,The Forward Delete key (fn + ⌫) always moves items to the Trash.,La tecla Suprimir (fn + ⌫) siempre traslada a la papelera.,
+Einstellungen,Updates,Updates,Actualizaciones,Abschnitt
+Einstellungen,Automatisch nach Updates suchen (einmal täglich),Check for updates automatically (once a day),Buscar actualizaciones automáticamente (una vez al día),
+Einstellungen,Fragt bei GitHub nach einer neuen Version. Es werden keine persönlichen Daten gesendet.,Asks GitHub whether there is a new version. No personal data is sent.,Consulta en GitHub si hay una versión nueva. No se envía ningún dato personal.,
+Einstellungen,Jetzt suchen,Check Now,Buscar ahora,Knopf
+Einstellungen,Tastenkürzel,Keyboard Shortcuts,Atajos de teclado,Abschnitt
+Einstellungen,Windows-Kürzel mit ctrl (Strg) zusätzlich aktivieren,Also enable Windows shortcuts with ctrl,Activar también los atajos de Windows con ctrl,
+Einstellungen,"ctrl+C/X/V kopieren, ausschneiden, einfügen · ctrl+Z/Y rückgängig/wiederholen · ctrl+A alles · ctrl+F suchen · ctrl+L Adresse · ctrl+T neuer Tab · ctrl+W Tab schließen · ctrl+N neues Fenster · ctrl+⇧+N neuer Ordner · ctrl+D löschen. Die ⌘-Kürzel funktionieren weiterhin.","ctrl+C/X/V copy, cut, paste · ctrl+Z/Y undo/redo · ctrl+A select all · ctrl+F search · ctrl+L address · ctrl+T new tab · ctrl+W close tab · ctrl+N new window · ctrl+⇧+N new folder · ctrl+D delete. The ⌘ shortcuts keep working.","ctrl+C/X/V copiar, cortar, pegar · ctrl+Z/Y deshacer/rehacer · ctrl+A todo · ctrl+F buscar · ctrl+L dirección · ctrl+T nueva pestaña · ctrl+W cerrar pestaña · ctrl+N nueva ventana · ctrl+⇧+N nueva carpeta · ctrl+D eliminar. Los atajos con ⌘ siguen funcionando.",
+Frage: Papierkorb,In den Papierkorb legen?,Move to Trash?,¿Trasladar a la papelera?,
+Frage: Papierkorb,„{Name}“ wird in den Papierkorb gelegt. Mit ⌘Z holst du es zurück.,“{Name}” will be moved to the Trash. Press ⌘Z to get it back.,«{Name}» se trasladará a la papelera. Con ⌘Z puedes recuperarlo.,
+Frage: Papierkorb,Diese {Anzahl} Elemente werden in den Papierkorb gelegt. Mit ⌘Z holst du sie zurück.,These {Anzahl} items will be moved to the Trash. Press ⌘Z to get them back.,Estos {Anzahl} elementos se trasladarán a la papelera. Con ⌘Z puedes recuperarlos.,
+Frage: Papierkorb,In den Papierkorb,Move to Trash,Trasladar a la papelera,Knopf
+Frage: Papierkorb,Abbrechen,Cancel,Cancelar,Knopf in allen Fenstern
+Frage: Papierkorb,Nicht mehr nachfragen,Don’t ask again,No volver a preguntar,
+Frage: Name gibt es schon,„{Name}“ gibt es im Ziel schon.,“{Name}” already exists in the destination.,«{Name}» ya existe en el destino.,
+Frage: Name gibt es schon,Vorhanden: {Beschreibung},Existing: {Beschreibung},Existente: {Beschreibung},
+Frage: Name gibt es schon,Neu: {Beschreibung},New: {Beschreibung},Nuevo: {Beschreibung},
+Frage: Name gibt es schon,"{Größe}, geändert am {Datum}","{Größe}, modified {Datum}","{Größe}, modificado el {Datum}",Das ist die {Beschreibung} aus den beiden Zeilen darüber
+Frage: Name gibt es schon,Bei „Ersetzen“ kommt das vorhandene Element in den Papierkorb.,"If you choose “Replace”, the existing item is moved to the Trash.","Si eliges «Reemplazar», el elemento existente se traslada a la papelera.",
+Frage: Name gibt es schon,Beide behalten,Keep Both,Guardar ambos,Knopf
+Frage: Name gibt es schon,Ersetzen,Replace,Reemplazar,Knopf
+Frage: Name gibt es schon,Überspringen,Skip,Omitir,Knopf
+Frage: Name gibt es schon,Für alle weiteren Konflikte übernehmen,Apply to all remaining conflicts,Aplicar a los demás conflictos,
+Umbenennen-Fenster,Neuer Name für „{Name}“:,New name for “{Name}”:,Nuevo nombre para «{Name}»:,
+Umbenennen-Fenster,Ungültiger Name,Invalid Name,Nombre no válido,
+Umbenennen-Fenster,Ein Name darf kein „/“ und kein „:“ enthalten.,A name can’t contain “/” or “:”.,Un nombre no puede contener «/» ni «:».,
+Umbenennen-Fenster,Name schon vergeben,Name Already Taken,El nombre ya está en uso,
+Umbenennen-Fenster,Es gibt hier bereits ein Element mit dem Namen „{Name}“.,There is already an item named “{Name}” here.,Aquí ya hay un elemento con el nombre «{Name}».,
+Umbenennen-Fenster,Umbenennen nicht möglich,Couldn’t Rename,No se ha podido renombrar,
+Kopieren und Verschieben,Kopieren nach „{Ordner}“,Copying to “{Ordner}”,Copiando en «{Ordner}»,Titel des Fortschrittsfensters
+Kopieren und Verschieben,Verschieben nach „{Ordner}“,Moving to “{Ordner}”,Moviendo a «{Ordner}»,Titel des Fortschrittsfensters
+Kopieren und Verschieben,Element {Nummer} von {Anzahl}: {Name},Item {Nummer} of {Anzahl}: {Name},Elemento {Nummer} de {Anzahl}: {Name},
+Kopieren und Verschieben,{Größe} von {Größe},{Größe} of {Größe},{Größe} de {Größe},
+Kopieren und Verschieben,Wird abgebrochen …,Canceling…,Cancelando…,
+Kopieren und Verschieben,Abgebrochen,Canceled,Cancelado,
+Kopieren und Verschieben,Verschieben,Move,Mover,"Hinter „Rückgängig“, z. B. „Verschieben rückgängig machen“"
+Kopieren und Verschieben,Hinweis,Note,Aviso,
+Kopieren und Verschieben,„{Name}“ kann nicht in sich selbst kopiert werden.,“{Name}” can’t be copied into itself.,«{Name}» no se puede copiar dentro de sí mismo.,
+Kopieren und Verschieben,„{Name}“ kann nicht in sich selbst verschoben werden.,“{Name}” can’t be moved into itself.,«{Name}» no se puede mover dentro de sí mismo.,
+Kopieren und Verschieben,Ordner zusammengeführt,Folders Merged,Carpetas combinadas,
+Kopieren und Verschieben,Den Ordner {Name} gab es im Ziel schon.,The folder {Name} already existed in the destination.,La carpeta {Name} ya existía en el destino.,
+Kopieren und Verschieben,Die Ordner {Namen} gab es im Ziel schon.,The folders {Namen} already existed in the destination.,Las carpetas {Namen} ya existían en el destino.,
+Kopieren und Verschieben,Der Inhalt wurde in den vorhandenen Ordner übernommen (zusammengeführt).,The contents were added to the existing folder (merged).,El contenido se ha añadido a la carpeta existente (combinado).,
+Kopieren und Verschieben,Gleichnamige Dateien darin wurden wie von dir gewählt behandelt.,Files with the same name were handled the way you chose.,Los archivos con el mismo nombre se han tratado como elegiste.,
+Kopieren und Verschieben,Der leere Quellordner liegt im Papierkorb.,The empty source folder is in the Trash.,La carpeta de origen vacía está en la papelera.,
+Kopieren und Verschieben,Mit ⌘Z machst du alles rückgängig.,Press ⌘Z to undo everything.,Con ⌘Z puedes deshacerlo todo.,
+Kopieren und Verschieben,Diesen Hinweis nicht mehr anzeigen,Don’t show this message again,No volver a mostrar este aviso,
+ZIP,Komprimieren …,Compressing…,Comprimiendo…,Titel des Fortschrittsfensters
+ZIP,Entpacken …,Extracting…,Extrayendo…,Titel des Fortschrittsfensters
+ZIP,Komprimieren,Compress,Comprimir,Hinter „Rückgängig“
+ZIP,Entpacken nicht möglich,Couldn’t Extract,No se ha podido extraer,
+Namen neuer Dateien,{Name} - Kopie,{Name} - Copy,{Name} - copia,Kopie im selben Ordner
+Namen neuer Dateien,Neues Textdokument.txt,New Text Document.txt,Nuevo documento de texto.txt,
+Namen neuer Dateien,Archiv.zip,Archive.zip,Archivo comprimido.zip,ZIP aus mehreren Dateien
+Fehlermeldungen,Fehler beim Löschen,Error While Deleting,Error al eliminar,
+Fehlermeldungen,„{Name}“ konnte nicht in den Papierkorb gelegt werden. Es wurde nichts gelöscht. ({Grund}),“{Name}” couldn’t be moved to the Trash. Nothing was deleted. ({Grund}),No se ha podido trasladar «{Name}» a la papelera. No se ha eliminado nada. ({Grund}),
+Fehlermeldungen,Beim Kopieren gab es Probleme,There Were Problems While Copying,Ha habido problemas al copiar,
+Fehlermeldungen,Beim Verschieben gab es Probleme,There Were Problems While Moving,Ha habido problemas al mover,
+Fehlermeldungen,Kopieren konnte nicht starten.,Copying couldn’t start.,No se ha podido iniciar la copia.,
+Fehlermeldungen,Nicht alles konnte rückgängig gemacht werden.,Not everything could be undone.,No se ha podido deshacer todo.,
+Fehlermeldungen,„{Name}“ gibt es dort schon wieder.,“{Name}” already exists there again.,«{Name}» ya vuelve a existir allí.,
+Fehlermeldungen,… und {Anzahl} weitere.,…and {Anzahl} more.,… y {Anzahl} más.,
+Fehlermeldungen,Ordner konnte nicht erstellt werden,Couldn’t Create Folder,No se ha podido crear la carpeta,
+Fehlermeldungen,Datei konnte nicht erstellt werden,Couldn’t Create File,No se ha podido crear el archivo,
+Fehlermeldungen,Keine Schreibrechte in diesem Ordner?,Maybe you don’t have permission to write to this folder?,¿Quizá no tienes permiso de escritura en esta carpeta?,
+Fehlermeldungen,Tags ändern,Change Tags,Cambiar etiquetas,Hinter „Rückgängig“
+Fehlermeldungen,Tags konnten nicht gesetzt werden,Couldn’t Set Tags,No se han podido asignar las etiquetas,
+Fehlermeldungen,Vorgang fehlgeschlagen,Operation Failed,La operación ha fallado,
+Fehlermeldungen,Fehler {Nummer},Error {Nummer},Error {Nummer},
+Feedback,Feedback zu MFExplorer {Version},Feedback on MFExplorer {Version},Comentarios sobre MFExplorer {Version},Betreff der Mail
+Feedback,"Hallo,","Hello,",Hola:,Mailtext
+Feedback,"(Schreib hier, was dir aufgefallen ist oder was du dir wünschst.)",(Write here what you noticed or what you would like to see.),(Escribe aquí lo que te ha llamado la atención o lo que te gustaría.),Mailtext
+Feedback,Kein Mail-Programm gefunden,No Mail App Found,No se ha encontrado ninguna app de correo,
+Feedback,Schreib dein Feedback gern an: {Adresse},Feel free to send your feedback to: {Adresse},Puedes enviar tus comentarios a: {Adresse},
+Feedback,Bitte gib dazu deine Version an: {Version},Please include your version: {Version},Indica también tu versión: {Version},
+Feedback,Adresse kopieren,Copy Address,Copiar dirección,Knopf
+Feedback,Schließen,Close,Cerrar,Knopf
+Feedback,Feedback ist noch nicht eingerichtet.,Feedback isn’t set up yet.,Los comentarios aún no están configurados.,"Erscheint nur, wenn die Adresse fehlt"
+Feedback,In dieser Version ist noch keine Feedback-Adresse hinterlegt.,This version doesn’t have a feedback address yet.,Esta versión aún no tiene una dirección para comentarios.,"Erscheint nur, wenn die Adresse fehlt"
+Über-Fenster,© 2026 PhilippKom · MIT-Lizenz,© 2026 PhilippKom · MIT License,© 2026 PhilippKom · Licencia MIT,
+Netzwerk,Netzwerk,Network,Red,Abschnitt in der Seitenleiste
+Netzwerk,Mit Server verbinden …,Connect to Server…,Conectarse a un servidor…,In der Seitenleiste und im Menü „Gehe zu“
+Netzwerk,Netzwerkzugriff erlauben …,Allow Network Access…,Permitir acceso a la red…,"In der Seitenleiste, nur wenn macOS den Zugriff sperrt"
+Netzwerk,Verbinden,Connect,Conectar,Knopf. Auch im Rechtsklick-Menü
+Netzwerk,{Name} – wird verbunden …,{Name} – connecting…,{Name}: conectando…,In der Seitenleiste
+Netzwerk,Auswerfen,Eject,Expulsar,Rechtsklick-Menü und Knopf neben dem Laufwerk
+Netzwerk,Mit Server verbinden,Connect to Server,Conectarse a un servidor,Titel des Fensters
+Netzwerk,"Adresse des Servers, z. B. {Beispiel}. Nach Name und Passwort fragt danach macOS.","Address of the server, e.g. {Beispiel}. macOS will then ask for your name and password.","Dirección del servidor, p. ej. {Beispiel}. Después, macOS te pedirá el nombre y la contraseña.",
+Netzwerk,Diese Adresse ist ungültig,This Address Isn’t Valid,Esta dirección no es válida,
+Netzwerk,So sieht eine Adresse aus: {Beispiel},An address looks like this: {Beispiel},Una dirección tiene este aspecto: {Beispiel},
+Netzwerk,Verbindung nicht möglich,Couldn’t Connect,No se ha podido conectar,
+Netzwerk,„{Name}“ ist nicht erreichbar. Ist das Gerät eingeschaltet und im selben Netzwerk?,“{Name}” can’t be reached. Is the device turned on and in the same network?,No se puede acceder a «{Name}». ¿Está encendido el dispositivo y en la misma red?,
+Netzwerk,"Name oder Passwort stimmen nicht, oder du hast dort keinen Zugriff.","The name or password is wrong, or you don’t have access there.","El nombre o la contraseña no son correctos, o no tienes acceso.",
+Netzwerk,„{Name}“ gibt keine Ordner frei.,“{Name}” doesn’t share any folders.,«{Name}» no comparte ninguna carpeta.,
+Netzwerk,"„{Name}“ benutzt eine zu alte Technik, die macOS nicht mehr unterstützt.",“{Name}” uses an outdated technology that macOS no longer supports.,«{Name}» usa una tecnología antigua que macOS ya no admite.,
+Netzwerk,„{Name}“ konnte nicht ausgeworfen werden,“{Name}” Couldn’t Be Ejected,No se ha podido expulsar «{Name}»,
+Netzwerk,Vielleicht benutzt noch ein Programm eine Datei darauf.,Maybe an app is still using a file on it.,Quizá una app todavía está usando un archivo de esta unidad.,
+macOS-Frage,"MFExplorer zeigt Computer und Netzlaufwerke in deinem lokalen Netzwerk, damit du ihre Dateien öffnen kannst.",MFExplorer shows computers and network drives in your local network so you can open their files.,MFExplorer muestra los ordenadores y las unidades de tu red local para que puedas abrir sus archivos.,"Steht im Fenster, mit dem macOS nach dem Netzwerkzugriff fragt"
+Allgemein,„{Name}“,“{Name}”,«{Name}»,Anführungszeichen um Datei- und Ordnernamen

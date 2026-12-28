@@ -19,56 +19,56 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Start") {
-                Picker("Neue Fenster öffnen", selection: startMode) {
-                    Text("Benutzerordner").tag("home")
-                    Text("Zuletzt geöffneten Ordner").tag("last")
-                    Text("Bestimmten Ordner").tag("custom")
+            Section(L("Start")) {
+                Picker(L("Neue Fenster öffnen"), selection: startMode) {
+                    Text(L("Benutzerordner")).tag("home")
+                    Text(L("Zuletzt geöffneten Ordner")).tag("last")
+                    Text(L("Bestimmten Ordner")).tag("custom")
                 }
                 if s.startFolderMode == "custom" {
                     HStack {
-                        Text(s.startFolderPath ?? "Noch kein Ordner gewählt")
+                        Text(s.startFolderPath ?? L("Noch kein Ordner gewählt"))
                             .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                         Spacer()
-                        Button("Ordner wählen …") { chooseStartFolder() }
+                        Button(L("Ordner wählen …")) { chooseStartFolder() }
                     }
                 }
-                Picker("Standardansicht", selection: viewMode) {
-                    Text("Details").tag("details")
-                    Text("Mittelgroße Symbole").tag("medium")
-                    Text("Große Symbole").tag("large")
-                    Text("Extra große Symbole").tag("extraLarge")
+                Picker(L("Standardansicht"), selection: viewMode) {
+                    Text(L("Details")).tag("details")
+                    Text(L("Mittelgroße Symbole")).tag("medium")
+                    Text(L("Große Symbole")).tag("large")
+                    Text(L("Extra große Symbole")).tag("extraLarge")
                 }
             }
-            Section("Anzeige") {
-                Toggle("Versteckte Dateien anzeigen", isOn: binding({ s.showHiddenFiles }, { s.showHiddenFiles = $0 }))
-                Toggle("Dateiendungen immer anzeigen (z. B. „Bericht.docx“)", isOn: binding({ s.showAllExtensions }, { s.showAllExtensions = $0 }))
-                Toggle("Dateien im Baum ausblenden (nur Ordner zeigen)", isOn: binding({ s.hideFilesInTree }, { s.hideFilesInTree = $0 }))
+            Section(L("Anzeige")) {
+                Toggle(L("Versteckte Dateien anzeigen"), isOn: binding({ s.showHiddenFiles }, { s.showHiddenFiles = $0 }))
+                Toggle(L("Dateiendungen immer anzeigen (z. B. „Bericht.docx“)"), isOn: binding({ s.showAllExtensions }, { s.showAllExtensions = $0 }))
+                Toggle(L("Dateien im Baum ausblenden (nur Ordner zeigen)"), isOn: binding({ s.hideFilesInTree }, { s.hideFilesInTree = $0 }))
             }
-            Section("Löschen") {
-                Toggle("Vor dem Verschieben in den Papierkorb nachfragen", isOn: binding({ s.confirmTrash }, { s.confirmTrash = $0 }))
-                Picker("Rückschritt-Taste ⌫", selection: binding({ s.backspaceGoesBack }, { s.backspaceGoesBack = $0 })) {
-                    Text("In den Papierkorb legen (Mac)").tag(false)
-                    Text("Zurück zum vorigen Ordner (Windows)").tag(true)
+            Section(L("Löschen")) {
+                Toggle(L("Vor dem Verschieben in den Papierkorb nachfragen"), isOn: binding({ s.confirmTrash }, { s.confirmTrash = $0 }))
+                Picker(L("Rückschritt-Taste ⌫"), selection: binding({ s.backspaceGoesBack }, { s.backspaceGoesBack = $0 })) {
+                    Text(L("In den Papierkorb legen (Mac)")).tag(false)
+                    Text(L("Zurück zum vorigen Ordner (Windows)")).tag(true)
                 }
-                Text("Die Entf-Taste (fn + ⌫) legt immer in den Papierkorb.")
+                Text(L("Die Entf-Taste (fn + ⌫) legt immer in den Papierkorb."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let updater = AppDelegate.updater {
-                Section("Updates") {
-                    Toggle("Automatisch nach Updates suchen (einmal täglich)",
+                Section(L("Updates")) {
+                    Toggle(L("Automatisch nach Updates suchen (einmal täglich)"),
                            isOn: binding({ updater.automaticallyChecksForUpdates }, { updater.automaticallyChecksForUpdates = $0 }))
                     HStack {
-                        Text("Fragt bei GitHub nach einer neuen Version. Es werden keine persönlichen Daten gesendet.")
+                        Text(L("Fragt bei GitHub nach einer neuen Version. Es werden keine persönlichen Daten gesendet."))
                             .font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Button("Jetzt suchen") { (NSApp.delegate as? AppDelegate)?.checkForUpdates(nil) }
+                        Button(L("Jetzt suchen")) { (NSApp.delegate as? AppDelegate)?.checkForUpdates(nil) }
                     }
                 }
             }
-            Section("Tastenkürzel") {
-                Toggle("Windows-Kürzel mit ctrl (Strg) zusätzlich aktivieren", isOn: binding({ s.windowsShortcuts }, { s.windowsShortcuts = $0 }))
-                Text("ctrl+C/X/V kopieren, ausschneiden, einfügen · ctrl+Z/Y rückgängig/wiederholen · ctrl+A alles · ctrl+F suchen · ctrl+L Adresse · ctrl+T neuer Tab · ctrl+W Tab schließen · ctrl+N neues Fenster · ctrl+⇧+N neuer Ordner · ctrl+D löschen. Die ⌘-Kürzel funktionieren weiterhin.")
+            Section(L("Tastenkürzel")) {
+                Toggle(L("Windows-Kürzel mit ctrl (Strg) zusätzlich aktivieren"), isOn: binding({ s.windowsShortcuts }, { s.windowsShortcuts = $0 }))
+                Text(L("ctrl+C/X/V kopieren, ausschneiden, einfügen · ctrl+Z/Y rückgängig/wiederholen · ctrl+A alles · ctrl+F suchen · ctrl+L Adresse · ctrl+T neuer Tab · ctrl+W Tab schließen · ctrl+N neues Fenster · ctrl+⇧+N neuer Ordner · ctrl+D löschen. Die ⌘-Kürzel funktionieren weiterhin."))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -82,7 +82,7 @@ struct SettingsView: View {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
-        panel.prompt = "Wählen"
+        panel.prompt = L("Wählen")
         if panel.runModal() == .OK, let url = panel.url {
             s.startFolderPath = url.path
             refresh += 1
@@ -104,7 +104,7 @@ final class SettingsWindowController: NSWindowController {
         let hosting = NSHostingController(rootView: SettingsView())
         hosting.sizingOptions = [.preferredContentSize]
         let window = NSWindow(contentViewController: hosting)
-        window.title = "Einstellungen"
+        window.title = L("Einstellungen")
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         super.init(window: window)

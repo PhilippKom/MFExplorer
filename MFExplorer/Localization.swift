@@ -8,6 +8,9 @@ func L(_ german: String, _ values: String...) -> String {
     return values.isEmpty ? translated : Placeholders.fill(translated, key: german, values: values)
 }
 
+/// "Name" in the quotation marks of the app's language: „Name“, “Name”, «Name».
+func quoted(_ text: String) -> String { L("„{Name}“", text) }
+
 enum Placeholders {
     /// "{Name}" → name plus how often it appeared before (the same name may be used twice).
     private static func scan(_ text: String) -> [(id: String, range: Range<String.Index>)] {

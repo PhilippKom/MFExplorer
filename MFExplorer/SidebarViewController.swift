@@ -175,10 +175,10 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     weak var delegate: SidebarDelegate?
     let outline = SidebarOutlineView()
 
-    private let favorites = TreeNode(section: "Favoriten")
-    private let places = TreeNode(section: "Dieser Mac")
-    private let drives = TreeNode(section: "Laufwerke")
-    private let network = TreeNode(section: "Netzwerk")
+    private let favorites = TreeNode(section: L("Favoriten"))
+    private let places = TreeNode(section: L("Dieser Mac"))
+    private let drives = TreeNode(section: L("Laufwerke"))
+    private let network = TreeNode(section: L("Netzwerk"))
     private var roots: [TreeNode] { [favorites, places, drives, network] }
     /// Watches every opened folder of the tree for changes made by other programs.
     private lazy var watcher = FolderWatcher { [weak self] paths in self?.foldersChanged(paths) }
@@ -345,9 +345,9 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
             return node
         }
         if browser.isBlocked {
-            rows.append(TreeNode(kind: .action, title: "Netzwerkzugriff erlauben …", symbol: "lock", action: NetworkBrowser.openPrivacySettings))
+            rows.append(TreeNode(kind: .action, title: L("Netzwerkzugriff erlauben …"), symbol: "lock", action: NetworkBrowser.openPrivacySettings))
         }
-        rows.append(TreeNode(kind: .action, title: "Mit Server verbinden …", symbol: "plus.circle") { [weak self] in
+        rows.append(TreeNode(kind: .action, title: L("Mit Server verbinden …"), symbol: "plus.circle") { [weak self] in
             self?.delegate?.connectToServer(nil)
         })
         network.children = rows
@@ -586,7 +586,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         guard node.isFolder, let url = node.url else { return }
         menu.addItem(.separator())
         let isFavorite = Settings.shared.favorites.contains(url)
-        let pin = NSMenuItem(title: isFavorite ? "Von Favoriten lösen" : "An Favoriten anheften",
+        let pin = NSMenuItem(title: isFavorite ? L("Von Favoriten lösen") : L("An Favoriten anheften"),
                              action: #selector(toggleFavorite(_:)), keyEquivalent: "")
         pin.target = self
         pin.representedObject = url

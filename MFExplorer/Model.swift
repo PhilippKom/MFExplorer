@@ -140,7 +140,7 @@ final class FileItem {
         created = v?.creationDate
         accessed = v?.contentAccessDate
         size = directory ? nil : v?.fileSize.map { Int64($0) }
-        typeName = isFolder ? "Ordner" : (v?.localizedTypeDescription ?? "Datei")
+        typeName = isFolder ? L("Ordner") : (v?.localizedTypeDescription ?? L("Datei"))
         tags = v?.tagNames ?? []
     }
 
@@ -234,7 +234,7 @@ enum Format {
     }
 
     static func count(_ n: Int) -> String {
-        n == 1 ? "1 Element" : "\(n) Elemente"
+        n == 1 ? L("1 Element") : L("{Anzahl} Elemente", "\(n)")
     }
 }
 

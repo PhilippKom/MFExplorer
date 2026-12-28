@@ -60,10 +60,10 @@ final class MenuButton: NSButton {
 // MARK: - Address bar
 
 final class AddressBarView: NSView {
-    let backButton = BarButton.make(symbol: "arrow.left", tip: "Zurück (⌘[ oder ⌥←)", action: #selector(MainWindowController.goBack(_:)))
-    let forwardButton = BarButton.make(symbol: "arrow.right", tip: "Vor (⌘] oder ⌥→)", action: #selector(MainWindowController.goForward(_:)))
-    let upButton = BarButton.make(symbol: "arrow.up", tip: "Eine Ebene nach oben (⌘↑ oder ⌥↑)", action: #selector(MainWindowController.goUp(_:)))
-    let refreshButton = BarButton.make(symbol: "arrow.clockwise", tip: "Aktualisieren (⌘R oder F5)", action: #selector(MainWindowController.refresh(_:)))
+    let backButton = BarButton.make(symbol: "arrow.left", tip: L("Zurück (⌘[ oder ⌥←)"), action: #selector(MainWindowController.goBack(_:)))
+    let forwardButton = BarButton.make(symbol: "arrow.right", tip: L("Vor (⌘] oder ⌥→)"), action: #selector(MainWindowController.goForward(_:)))
+    let upButton = BarButton.make(symbol: "arrow.up", tip: L("Eine Ebene nach oben (⌘↑ oder ⌥↑)"), action: #selector(MainWindowController.goUp(_:)))
+    let refreshButton = BarButton.make(symbol: "arrow.clockwise", tip: L("Aktualisieren (⌘R oder F5)"), action: #selector(MainWindowController.refresh(_:)))
     let breadcrumb = BreadcrumbView()
     let searchField = NSSearchField()
     let contentToggle = NSButton()
@@ -77,9 +77,9 @@ final class AddressBarView: NSView {
         searchField.sendsWholeSearchString = false
         searchField.target = self
         searchField.action = #selector(searchChanged(_:))
-        searchField.toolTip = "Sucht im aktuellen Ordner und allen Unterordnern nach Namen – mit „Inhalt“ auch im Text der Dateien (⌘F)"
-        BarButton.configure(contentToggle, symbol: "doc.text.magnifyingglass", title: "Inhalt",
-                            tip: "Auch im Inhalt von Dateien suchen (Texte, PDFs, Word, Excel …). Nutzt den Suchindex von macOS.",
+        searchField.toolTip = L("Sucht im aktuellen Ordner und allen Unterordnern nach Namen – mit „Inhalt“ auch im Text der Dateien (⌘F)")
+        BarButton.configure(contentToggle, symbol: "doc.text.magnifyingglass", title: L("Inhalt"),
+                            tip: L("Auch im Inhalt von Dateien suchen (Texte, PDFs, Word, Excel …). Nutzt den Suchindex von macOS."),
                             action: #selector(contentToggled(_:)))
         contentToggle.target = self
         contentToggle.setButtonType(.pushOnPushOff)
@@ -123,7 +123,7 @@ final class AddressBarView: NSView {
         forwardButton.isEnabled = canGoForward
         upButton.isEnabled = canGoUp
         breadcrumb.url = url
-        searchField.placeholderString = "Durchsuchen: \(FileManager.default.displayName(atPath: url.path))"
+        searchField.placeholderString = L("Durchsuchen: {Ordner}", FileManager.default.displayName(atPath: url.path))
     }
 }
 
@@ -164,7 +164,7 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
         field.cell?.isScrollable = true
         field.delegate = self
         field.isHidden = true
-        field.placeholderString = "Pfad eingeben, z. B. ~/Dokumente"
+        field.placeholderString = L("Pfad eingeben, z. B. ~/Dokumente")
 
         addSubview(iconView)
         addSubview(clip)
@@ -241,7 +241,7 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
             stack.addArrangedSubview(button)
 
             let chevron = NSButton()
-            chevron.image = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: "Unterordner")
+            chevron.image = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: L("Unterordner"))
             chevron.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 9, weight: .semibold)
             chevron.imagePosition = .imageOnly
             chevron.bezelStyle = .accessoryBarAction
@@ -249,7 +249,7 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
             chevron.tag = index
             chevron.target = self
             chevron.action = #selector(chevronClicked(_:))
-            chevron.toolTip = "Unterordner anzeigen"
+            chevron.toolTip = L("Unterordner anzeigen")
             chevron.setContentCompressionResistancePriority(.required, for: .horizontal)
             chevron.widthAnchor.constraint(equalToConstant: 18).isActive = true
             stack.addArrangedSubview(chevron)
@@ -271,7 +271,7 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
             .filter(\.isFolder)
             .sorted(by: FileItem.folderFirstNameOrder)
         if folders.isEmpty {
-            menu.addItem(NSMenuItem(title: "Keine Unterordner", action: nil, keyEquivalent: ""))
+            menu.addItem(NSMenuItem(title: L("Keine Unterordner"), action: nil, keyEquivalent: ""))
         }
         for folder in folders {
             let item = NSMenuItem(title: folder.name, action: #selector(menuNavigate(_:)), keyEquivalent: "")
@@ -327,8 +327,8 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else {
             NSSound.beep()
             let alert = NSAlert()
-            alert.messageText = "Pfad nicht gefunden"
-            alert.informativeText = "„\(text)“ gibt es nicht. Bitte prüfe die Schreibweise."
+            alert.messageText = L("Pfad nicht gefunden")
+            alert.informativeText = L("„{Pfad}“ gibt es nicht. Bitte prüfe die Schreibweise.", text)
             alert.alertStyle = .warning
             if let window { alert.beginSheetModal(for: window) }
             return
@@ -361,14 +361,14 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
 
 final class CommandBarView: NSView {
     private let stack = NSStackView()
-    private let cutButton = BarButton.make(symbol: "scissors", tip: "Ausschneiden (⌘X)", action: #selector(MainWindowController.cut(_:)))
-    private let copyButton = BarButton.make(symbol: "doc.on.doc", tip: "Kopieren (⌘C)", action: #selector(MainWindowController.copy(_:)))
-    private let pasteButton = BarButton.make(symbol: "doc.on.clipboard", tip: "Einfügen (⌘V)", action: #selector(MainWindowController.paste(_:)))
-    private let renameButton = BarButton.make(symbol: "character.cursor.ibeam", tip: "Umbenennen (F2)", action: #selector(MainWindowController.renameItem(_:)))
-    private let shareButton = BarButton.make(symbol: "square.and.arrow.up", tip: "Teilen", action: #selector(MainWindowController.shareItems(_:)))
-    private let trashButton = BarButton.make(symbol: "trash", tip: "In den Papierkorb legen (⌫)", action: #selector(MainWindowController.moveToTrash(_:)))
-    private let undoButton = BarButton.make(symbol: "arrow.uturn.backward", tip: "Rückgängig (⌘Z)", action: Selector(("undo:")))
-    private let previewButton = BarButton.make(symbol: "sidebar.right", title: "Vorschau", tip: "Vorschaubereich ein/aus (⌥⌘P)",
+    private let cutButton = BarButton.make(symbol: "scissors", tip: L("Ausschneiden (⌘X)"), action: #selector(MainWindowController.cut(_:)))
+    private let copyButton = BarButton.make(symbol: "doc.on.doc", tip: L("Kopieren (⌘C)"), action: #selector(MainWindowController.copy(_:)))
+    private let pasteButton = BarButton.make(symbol: "doc.on.clipboard", tip: L("Einfügen (⌘V)"), action: #selector(MainWindowController.paste(_:)))
+    private let renameButton = BarButton.make(symbol: "character.cursor.ibeam", tip: L("Umbenennen (F2)"), action: #selector(MainWindowController.renameItem(_:)))
+    private let shareButton = BarButton.make(symbol: "square.and.arrow.up", tip: L("Teilen"), action: #selector(MainWindowController.shareItems(_:)))
+    private let trashButton = BarButton.make(symbol: "trash", tip: L("In den Papierkorb legen (⌫)"), action: #selector(MainWindowController.moveToTrash(_:)))
+    private let undoButton = BarButton.make(symbol: "arrow.uturn.backward", tip: L("Rückgängig (⌘Z)"), action: Selector(("undo:")))
+    private let previewButton = BarButton.make(symbol: "sidebar.right", title: L("Vorschau"), tip: L("Vorschaubereich ein/aus (⌥⌘P)"),
                                                action: #selector(MainWindowController.togglePreviewPane(_:)))
 
     init(newMenu: @escaping () -> NSMenu, sortMenu: @escaping () -> NSMenu, viewMenu: @escaping () -> NSMenu, moreMenu: @escaping () -> NSMenu) {
@@ -385,12 +385,12 @@ final class CommandBarView: NSView {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
         ])
 
-        let newButton = MenuButton.make(symbol: "plus.circle", title: "Neu", tip: "Neuer Ordner (⇧⌘N) oder neue Datei", provider: newMenu)
-        let sort = MenuButton.make(symbol: "arrow.up.arrow.down", title: "Sortieren", tip: "Sortieren nach …", provider: sortMenu)
-        let view = MenuButton.make(symbol: "rectangle.split.3x1", title: "Ansicht", tip: "Ansicht anpassen", provider: viewMenu)
-        let more = MenuButton.make(symbol: "ellipsis.circle", title: nil, tip: "Weitere Befehle", provider: moreMenu)
-        let reveal = BarButton.make(symbol: "scope", title: "Im Baum zeigen",
-                                    tip: "Aktuellen Ordner in der Seitenleiste aufdecken (⌃⌘R)",
+        let newButton = MenuButton.make(symbol: "plus.circle", title: L("Neu"), tip: L("Neuer Ordner (⇧⌘N) oder neue Datei"), provider: newMenu)
+        let sort = MenuButton.make(symbol: "arrow.up.arrow.down", title: L("Sortieren"), tip: L("Sortieren nach …"), provider: sortMenu)
+        let view = MenuButton.make(symbol: "rectangle.split.3x1", title: L("Ansicht"), tip: L("Ansicht anpassen"), provider: viewMenu)
+        let more = MenuButton.make(symbol: "ellipsis.circle", title: nil, tip: L("Weitere Befehle"), provider: moreMenu)
+        let reveal = BarButton.make(symbol: "scope", title: L("Im Baum zeigen"),
+                                    tip: L("Aktuellen Ordner in der Seitenleiste aufdecken (⌃⌘R)"),
                                     action: #selector(MainWindowController.revealInTree(_:)))
 
         stack.addView(newButton, in: .leading)
@@ -450,9 +450,15 @@ final class StatusBarView: NSView {
 
     func update(total: Int, selected: Int, selectedSize: Int64?, searching: Bool? = nil) {
         var text = Format.count(total)
-        if let searching { text = (searching ? "Suche läuft … " : "Suche fertig: ") + (total == 1 ? "1 Treffer" : "\(total) Treffer") }
+        if let searching {
+            if searching {
+                text = total == 1 ? L("Suche läuft … 1 Treffer") : L("Suche läuft … {Anzahl} Treffer", "\(total)")
+            } else {
+                text = total == 1 ? L("Suche fertig: 1 Treffer") : L("Suche fertig: {Anzahl} Treffer", "\(total)")
+            }
+        }
         if selected > 0 {
-            text += "     |     " + (selected == 1 ? "1 Element ausgewählt" : "\(selected) Elemente ausgewählt")
+            text += "     |     " + (selected == 1 ? L("1 Element ausgewählt") : L("{Anzahl} Elemente ausgewählt", "\(selected)"))
             if let selectedSize { text += "   " + Format.size(selectedSize) }
         }
         label.stringValue = text

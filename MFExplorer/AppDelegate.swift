@@ -54,6 +54,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let test = DebugNetworkTest(controller: controller, logPath: path, server: UserDefaults.standard.string(forKey: "networkTestServer") ?? "")
             Task { @MainActor in await test.run() }
         }
+        if let path = UserDefaults.standard.string(forKey: "textDump"), let controller = windowControllers.first {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { DebugTextDump.run(controller, to: path) }
+        }
         if let path = UserDefaults.standard.string(forKey: "selfTest") {
             selfTest = DebugSelfTest(logPath: path)
             selfTest?.run()
@@ -273,7 +276,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             var view = defaults.bool(forKey: "snapshotWindowFrame") ? (mainView.superview ?? mainView) : mainView
             if defaults.bool(forKey: "debugSettings") {
                 SettingsWindowController.show()
-                if let settingsView = NSApp.windows.first(where: { $0.title == "Einstellungen" })?.contentView { view = settingsView }
+                if let settingsView = NSApp.windows.first(where: { $0.title == L("Einstellungen") })?.contentView { view = settingsView }
             }
             if let name = defaults.string(forKey: "debugSelect") {
                 controller.fileListVC.load(controller.currentURL, select: [controller.currentURL.appendingPathComponent(name)])
@@ -362,69 +365,69 @@ enum MainMenu {
         let home = fm.homeDirectoryForCurrentUser
 
         submenu("MFExplorer", [
-            item("Über MFExplorer", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
-            item("Nach Updates suchen …", #selector(AppDelegate.checkForUpdates(_:))),
+            item(L("Über MFExplorer"), #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+            item(L("Nach Updates suchen …"), #selector(AppDelegate.checkForUpdates(_:))),
             sep(),
-            item("Einstellungen …", #selector(AppDelegate.showSettings(_:)), ","),
+            item(L("Einstellungen …"), #selector(AppDelegate.showSettings(_:)), ","),
             sep(),
-            item("MFExplorer ausblenden", #selector(NSApplication.hide(_:)), "h"),
-            item("Andere ausblenden", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
-            item("Alle einblenden", #selector(NSApplication.unhideAllApplications(_:))),
+            item(L("MFExplorer ausblenden"), #selector(NSApplication.hide(_:)), "h"),
+            item(L("Andere ausblenden"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
+            item(L("Alle einblenden"), #selector(NSApplication.unhideAllApplications(_:))),
             sep(),
-            item("MFExplorer beenden", #selector(NSApplication.terminate(_:)), "q"),
+            item(L("MFExplorer beenden"), #selector(NSApplication.terminate(_:)), "q"),
         ])
         let f2 = String(Character(UnicodeScalar(NSF2FunctionKey)!))
         let backspace = String(Character(UnicodeScalar(NSBackspaceCharacter)!))
-        submenu("Ablage", [
-            item("Neues Fenster", #selector(AppDelegate.newWindow(_:)), "n"),
-            item("Neuer Tab", #selector(NSResponder.newWindowForTab(_:)), "t"),
-            item("Neuer Ordner", #selector(MainWindowController.newFolder(_:)), "n", [.command, .shift]),
-            item("Neues Textdokument", #selector(MainWindowController.newTextFile(_:))),
+        submenu(L("Ablage"), [
+            item(L("Neues Fenster"), #selector(AppDelegate.newWindow(_:)), "n"),
+            item(L("Neuer Tab"), #selector(NSResponder.newWindowForTab(_:)), "t"),
+            item(L("Neuer Ordner"), #selector(MainWindowController.newFolder(_:)), "n", [.command, .shift]),
+            item(L("Neues Textdokument"), #selector(MainWindowController.newTextFile(_:))),
             sep(),
-            item("Öffnen", #selector(MainWindowController.openSelection(_:)), "o"),
-            item("Umbenennen", #selector(MainWindowController.renameItem(_:)), f2, []),
-            item("Eigenschaften", #selector(MainWindowController.showProperties(_:)), "i"),
+            item(L("Öffnen"), #selector(MainWindowController.openSelection(_:)), "o"),
+            item(L("Umbenennen"), #selector(MainWindowController.renameItem(_:)), f2, []),
+            item(L("Eigenschaften"), #selector(MainWindowController.showProperties(_:)), "i"),
             sep(),
-            item("Als ZIP komprimieren", #selector(MainWindowController.compressItems(_:))),
-            item("Entpacken", #selector(MainWindowController.extractItem(_:))),
-            item("Teilen …", #selector(MainWindowController.shareItems(_:))),
-            item("Im Finder zeigen", #selector(MainWindowController.revealInFinder(_:)), "r", [.command, .option]),
+            item(L("Als ZIP komprimieren"), #selector(MainWindowController.compressItems(_:))),
+            item(L("Entpacken"), #selector(MainWindowController.extractItem(_:))),
+            item(L("Teilen …"), #selector(MainWindowController.shareItems(_:))),
+            item(L("Im Finder zeigen"), #selector(MainWindowController.revealInFinder(_:)), "r", [.command, .option]),
             sep(),
-            item("In den Papierkorb legen", #selector(MainWindowController.moveToTrash(_:)), backspace),
+            item(L("In den Papierkorb legen"), #selector(MainWindowController.moveToTrash(_:)), backspace),
             sep(),
-            item("Fenster schließen", #selector(NSWindow.performClose(_:)), "w"),
+            item(L("Fenster schließen"), #selector(NSWindow.performClose(_:)), "w"),
         ])
-        submenu("Bearbeiten", [
-            item("Rückgängig", Selector(("undo:")), "z"),
-            item("Wiederholen", Selector(("redo:")), "z", [.command, .shift]),
+        submenu(L("Bearbeiten"), [
+            item(L("Rückgängig"), Selector(("undo:")), "z"),
+            item(L("Wiederholen"), Selector(("redo:")), "z", [.command, .shift]),
             sep(),
-            item("Ausschneiden", #selector(NSText.cut(_:)), "x"),
-            item("Kopieren", #selector(NSText.copy(_:)), "c"),
-            item("Einfügen", #selector(NSText.paste(_:)), "v"),
-            item("Alles auswählen", #selector(NSText.selectAll(_:)), "a"),
+            item(L("Ausschneiden"), #selector(NSText.cut(_:)), "x"),
+            item(L("Kopieren"), #selector(NSText.copy(_:)), "c"),
+            item(L("Einfügen"), #selector(NSText.paste(_:)), "v"),
+            item(L("Alles auswählen"), #selector(NSText.selectAll(_:)), "a"),
             sep(),
-            item("Pfad kopieren", #selector(MainWindowController.copyPath(_:)), "c", [.command, .option]),
-            item("Suchen", #selector(MainWindowController.focusSearch(_:)), "f"),
+            item(L("Pfad kopieren"), #selector(MainWindowController.copyPath(_:)), "c", [.command, .option]),
+            item(L("Suchen"), #selector(MainWindowController.focusSearch(_:)), "f"),
             sep(),
-            item("Vor dem Löschen nachfragen", #selector(MainWindowController.toggleConfirmTrash(_:))),
+            item(L("Vor dem Löschen nachfragen"), #selector(MainWindowController.toggleConfirmTrash(_:))),
         ])
-        submenu("Darstellung", ViewMode.allCases.map { mode in
+        submenu(L("Darstellung"), ViewMode.allCases.map { mode in
             item(mode.title, #selector(MainWindowController.setViewMode(_:)), mode.shortcut, object: mode.rawValue)
         } + [
             sep(),
-            item("Seitenleiste ausblenden", #selector(MainWindowController.toggleSidebarPane(_:)), "s", [.command, .control]),
-            item("Versteckte Dateien anzeigen", #selector(MainWindowController.toggleHiddenFiles(_:)), ".", [.command, .shift]),
-            item("Dateien im Baum ausblenden", #selector(MainWindowController.toggleFilesInTree(_:))),
+            item(L("Seitenleiste ausblenden"), #selector(MainWindowController.toggleSidebarPane(_:)), "s", [.command, .control]),
+            item(L("Versteckte Dateien anzeigen"), #selector(MainWindowController.toggleHiddenFiles(_:)), ".", [.command, .shift]),
+            item(L("Dateien im Baum ausblenden"), #selector(MainWindowController.toggleFilesInTree(_:))),
             sep(),
-            item("Vorschaubereich einblenden", #selector(MainWindowController.togglePreviewPane(_:)), "p", [.command, .option]),
-            item("Schnellansicht (Leertaste)", #selector(MainWindowController.toggleQuickLook(_:))),
+            item(L("Vorschaubereich einblenden"), #selector(MainWindowController.togglePreviewPane(_:)), "p", [.command, .option]),
+            item(L("Schnellansicht (Leertaste)"), #selector(MainWindowController.toggleQuickLook(_:))),
             sep(),
-            item("Aktualisieren", #selector(MainWindowController.refresh(_:)), "r"),
+            item(L("Aktualisieren"), #selector(MainWindowController.refresh(_:)), "r"),
         ])
-        submenu("Gehe zu", [
-            item("Zurück", #selector(MainWindowController.goBack(_:)), "["),
-            item("Vor", #selector(MainWindowController.goForward(_:)), "]"),
-            item("Übergeordneter Ordner", #selector(MainWindowController.goUp(_:)), up),
+        submenu(L("Gehe zu"), [
+            item(L("Zurück"), #selector(MainWindowController.goBack(_:)), "["),
+            item(L("Vor"), #selector(MainWindowController.goForward(_:)), "]"),
+            item(L("Übergeordneter Ordner"), #selector(MainWindowController.goUp(_:)), up),
             sep(),
             item(fm.displayName(atPath: home.path), #selector(MainWindowController.goToPlace(_:)), "h", [.command, .shift], object: home),
             item(fm.displayName(atPath: home.appendingPathComponent("Desktop").path), #selector(MainWindowController.goToPlace(_:)), "d", [.command, .shift], object: home.appendingPathComponent("Desktop")),
@@ -432,19 +435,19 @@ enum MainMenu {
             item(fm.displayName(atPath: home.appendingPathComponent("Downloads").path), #selector(MainWindowController.goToPlace(_:)), "l", [.command, .option], object: home.appendingPathComponent("Downloads")),
             item(fm.displayName(atPath: "/Applications"), #selector(MainWindowController.goToPlace(_:)), "a", [.command, .shift], object: URL(fileURLWithPath: "/Applications")),
             sep(),
-            item("Mit Server verbinden …", #selector(MainWindowController.connectToServer(_:)), "k"),
-            item("Adresse eingeben …", #selector(MainWindowController.focusAddressBar(_:)), "l"),
-            item("Im Baum zeigen", #selector(MainWindowController.revealInTree(_:)), "r", [.command, .control]),
+            item(L("Mit Server verbinden …"), #selector(MainWindowController.connectToServer(_:)), "k"),
+            item(L("Adresse eingeben …"), #selector(MainWindowController.focusAddressBar(_:)), "l"),
+            item(L("Im Baum zeigen"), #selector(MainWindowController.revealInTree(_:)), "r", [.command, .control]),
         ])
-        let windowMenu = submenu("Fenster", [
-            item("Im Dock ablegen", #selector(NSWindow.performMiniaturize(_:)), "m"),
-            item("Zoomen", #selector(NSWindow.performZoom(_:))),
+        let windowMenu = submenu(L("Fenster"), [
+            item(L("Im Dock ablegen"), #selector(NSWindow.performMiniaturize(_:)), "m"),
+            item(L("Zoomen"), #selector(NSWindow.performZoom(_:))),
             sep(),
-            item("Alle nach vorne bringen", #selector(NSApplication.arrangeInFront(_:))),
+            item(L("Alle nach vorne bringen"), #selector(NSApplication.arrangeInFront(_:))),
         ])
         NSApp.windowsMenu = windowMenu
-        let helpMenu = submenu("Hilfe", [
-            item("Feedback senden …", #selector(AppDelegate.sendFeedback(_:))),
+        let helpMenu = submenu(L("Hilfe"), [
+            item(L("Feedback senden …"), #selector(AppDelegate.sendFeedback(_:))),
         ])
         NSApp.helpMenu = helpMenu
         return main

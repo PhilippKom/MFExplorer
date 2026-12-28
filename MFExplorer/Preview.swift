@@ -58,16 +58,16 @@ struct FolderInfoView: View {
                 Text(FileManager.default.displayName(atPath: model.url.path))
                     .font(.title3.weight(.semibold)).multilineTextAlignment(.center).textSelection(.enabled)
                 Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
-                    row("Elemente darin", model.directCount.map { $0 == 1 ? "1 Element" : "\($0) Elemente" } ?? "kein Zugriff")
+                    row(L("Elemente darin"), model.directCount.map(Format.count) ?? L("kein Zugriff"))
                     if let stats = model.stats {
-                        row("Insgesamt", "\(stats.files) Dateien, \(stats.folders) Ordner")
-                        row("Größe", Format.size(stats.bytes))
-                        row("Auf Datenträger", Format.size(stats.allocated))
+                        row(L("Insgesamt"), L("{Anzahl} Dateien, {Anzahl} Ordner", "\(stats.files)", "\(stats.folders)"))
+                        row(L("Größe"), Format.size(stats.bytes))
+                        row(L("Auf Datenträger"), Format.size(stats.allocated))
                     } else {
-                        row("Größe", "Wird berechnet …")
+                        row(L("Größe"), L("Wird berechnet …"))
                     }
-                    row("Erstellt", Format.date(v?.creationDate))
-                    row("Geändert", Format.date(v?.contentModificationDate))
+                    row(L("Erstellt"), Format.date(v?.creationDate))
+                    row(L("Geändert"), Format.date(v?.contentModificationDate))
                 }
                 .font(.callout)
             }
@@ -114,7 +114,7 @@ final class PreviewPaneViewController: NSViewController {
             message.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
         ])
         view = container
-        showMessage("Wähle eine Datei aus, um hier eine Vorschau zu sehen.")
+        showMessage(L("Wähle eine Datei aus, um hier eine Vorschau zu sehen."))
     }
 
     // No close() here: QLPreviewView closes itself with its window (shouldCloseWithWindow).
@@ -158,14 +158,16 @@ final class PreviewPaneViewController: NSViewController {
         guard urls != shown else { return }
         shown = urls
         if urls.isEmpty {
-            showMessage("Wähle eine Datei aus, um hier eine Vorschau zu sehen.")
+            showMessage(L("Wähle eine Datei aus, um hier eine Vorschau zu sehen."))
             return
         }
         if urls.count > 1 {
             let bytes = urls.reduce(Int64(0)) { sum, url in
                 sum + Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
             }
-            showMessage("\(urls.count) Elemente ausgewählt\n\(Format.size(bytes)) (ohne Ordnerinhalte)")
+            var text = L("{Anzahl} Elemente ausgewählt, {Größe} (ohne Ordnerinhalte)", "\(urls.count)", Format.size(bytes))
+            if let comma = text.range(of: ", ") { text.replaceSubrange(comma, with: "\n") }   // two lines
+            showMessage(text)
             return
         }
         removeFolderInfo()
@@ -273,7 +275,7 @@ final class QuickLookWindowController: NSObject, NSWindowDelegate {
         folderModel?.cancel()
         folderModel = nil
         let name = FileManager.default.displayName(atPath: url.path)
-        panel.title = urls.count > 1 ? "\(name)  (\(index + 1) von \(urls.count))" : name
+        panel.title = urls.count > 1 ? L("{Name}  ({Nummer} von {Anzahl})", name, "\(index + 1)", "\(urls.count)") : name
 
         if DirectoryReader.isDirectory(url) && FileOps.shared.isPlainFolder(url) {
             fileView?.previewItem = nil

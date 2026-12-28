@@ -21,14 +21,14 @@ enum Feedback {
     }
 
     static var subject: String {
-        "Feedback zu MFExplorer \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")"
+        L("Feedback zu MFExplorer {Version}", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
     }
 
     static var body: String {
         """
-        Hallo,
+        \(L("Hallo,"))
 
-        (Schreib hier, was dir aufgefallen ist oder was du dir wünschst.)
+        \(L("(Schreib hier, was dir aufgefallen ist oder was du dir wünschst.)"))
 
 
 
@@ -58,16 +58,16 @@ enum Feedback {
     private static func showFallback() {
         let alert = NSAlert()
         if address.isEmpty {
-            alert.messageText = "Feedback ist noch nicht eingerichtet."
-            alert.informativeText = "In dieser Version ist noch keine Feedback-Adresse hinterlegt."
+            alert.messageText = L("Feedback ist noch nicht eingerichtet.")
+            alert.informativeText = L("In dieser Version ist noch keine Feedback-Adresse hinterlegt.")
             alert.addButton(withTitle: "OK")
             alert.runModal()
             return
         }
-        alert.messageText = "Kein Mail-Programm gefunden"
-        alert.informativeText = "Schreib dein Feedback gern an:\n\(address)\n\nBitte gib dazu deine Version an: \(versionLine)"
-        alert.addButton(withTitle: "Adresse kopieren")
-        alert.addButton(withTitle: "Schließen")
+        alert.messageText = L("Kein Mail-Programm gefunden")
+        alert.informativeText = L("Schreib dein Feedback gern an: {Adresse}", address) + "\n\n" + L("Bitte gib dazu deine Version an: {Version}", versionLine)
+        alert.addButton(withTitle: L("Adresse kopieren"))
+        alert.addButton(withTitle: L("Schließen"))
         if alert.runModal() == .alertFirstButtonReturn {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(address, forType: .string)

@@ -40,8 +40,8 @@ final class OpenWithRequest: NSObject {
 /// The sidebar and the main view navigate independently of each other.
 final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuItemValidation, SidebarDelegate, FileListDelegate {
     static let finderTags: [(String, NSColor)] = [
-        ("Rot", .systemRed), ("Orange", .systemOrange), ("Gelb", .systemYellow), ("Grün", .systemGreen),
-        ("Blau", .systemBlue), ("Lila", .systemPurple), ("Grau", .systemGray),
+        (L("Rot"), .systemRed), (L("Orange"), .systemOrange), (L("Gelb"), .systemYellow), (L("Grün"), .systemGreen),
+        (L("Blau"), .systemBlue), (L("Lila"), .systemPurple), (L("Grau"), .systemGray),
     ]
 
     private let rootVC = RootViewController()
@@ -420,7 +420,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             setFolderTitle(FileManager.default.displayName(atPath: currentURL.path))
         } else {
             fileListVC.startSearch(query, in: currentURL)
-            setFolderTitle("Suche: \(query)")
+            setFolderTitle(L("Suche: {Suchwort}", query))
         }
     }
 
@@ -591,14 +591,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         guard !ctx.urls.isEmpty, !ctx.isProtected else { NSSound.beep(); return }
         if Settings.shared.confirmTrash {
             let alert = NSAlert()
-            alert.messageText = "In den Papierkorb legen?"
+            alert.messageText = L("In den Papierkorb legen?")
             alert.informativeText = ctx.urls.count == 1
-                ? "„\(FileManager.default.displayName(atPath: ctx.urls[0].path))“ wird in den Papierkorb gelegt. Mit ⌘Z holst du es zurück."
-                : "Diese \(ctx.urls.count) Elemente werden in den Papierkorb gelegt. Mit ⌘Z holst du sie zurück."
-            alert.addButton(withTitle: "In den Papierkorb")
-            alert.addButton(withTitle: "Abbrechen").keyEquivalent = "\u{1b}"
+                ? L("„{Name}“ wird in den Papierkorb gelegt. Mit ⌘Z holst du es zurück.", FileManager.default.displayName(atPath: ctx.urls[0].path))
+                : L("Diese {Anzahl} Elemente werden in den Papierkorb gelegt. Mit ⌘Z holst du sie zurück.", "\(ctx.urls.count)")
+            alert.addButton(withTitle: L("In den Papierkorb"))
+            alert.addButton(withTitle: L("Abbrechen")).keyEquivalent = "\u{1b}"
             alert.showsSuppressionButton = true
-            alert.suppressionButton?.title = "Nicht mehr nachfragen"
+            alert.suppressionButton?.title = L("Nicht mehr nachfragen")
             let answer = alert.runModal()
             if alert.suppressionButton?.state == .on && answer == .alertFirstButtonReturn { Settings.shared.confirmTrash = false }
             guard answer == .alertFirstButtonReturn else { return }
@@ -742,8 +742,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     private func makeNewMenu(_ ctx: ActionContext) -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(menuItem("Ordner", #selector(newFolder(_:)), ctx, symbol: "folder.badge.plus"))
-        menu.addItem(menuItem("Textdokument", #selector(newTextFile(_:)), ctx, symbol: "doc.badge.plus"))
+        menu.addItem(menuItem(L("Ordner"), #selector(newFolder(_:)), ctx, symbol: "folder.badge.plus"))
+        menu.addItem(menuItem(L("Textdokument"), #selector(newTextFile(_:)), ctx, symbol: "doc.badge.plus"))
         return menu
     }
 
@@ -755,8 +755,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Aufsteigend", action: #selector(sortAscending(_:)), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Absteigend", action: #selector(sortDescending(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L("Aufsteigend"), action: #selector(sortAscending(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L("Absteigend"), action: #selector(sortDescending(_:)), keyEquivalent: ""))
         return menu
     }
 
@@ -768,14 +768,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Seitenleiste", action: #selector(toggleSidebarPane(_:)), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Vorschaubereich", action: #selector(togglePreviewPane(_:)), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Schnellansicht (Leertaste)", action: #selector(toggleQuickLook(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L("Seitenleiste"), action: #selector(toggleSidebarPane(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L("Vorschaubereich"), action: #selector(togglePreviewPane(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L("Schnellansicht (Leertaste)"), action: #selector(toggleQuickLook(_:)), keyEquivalent: ""))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Versteckte Dateien anzeigen", action: #selector(toggleHiddenFiles(_:)), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Dateien im Baum ausblenden", action: #selector(toggleFilesInTree(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L("Versteckte Dateien anzeigen"), action: #selector(toggleHiddenFiles(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L("Dateien im Baum ausblenden"), action: #selector(toggleFilesInTree(_:)), keyEquivalent: ""))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Einstellungen …", action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L("Einstellungen …"), action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ""))
         return menu
     }
 
@@ -795,14 +795,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private func makeMoreMenu() -> NSMenu {
         let ctx = context(nil)
         let menu = NSMenu()
-        menu.addItem(menuItem("Alles auswählen", #selector(selectAllFiles(_:)), symbol: "checklist"))
-        menu.addItem(menuItem("Pfad kopieren", #selector(copyPath(_:)), symbol: "link"))
-        menu.addItem(menuItem("Im Terminal öffnen", #selector(openInTerminal(_:)), symbol: "terminal"))
+        menu.addItem(menuItem(L("Alles auswählen"), #selector(selectAllFiles(_:)), symbol: "checklist"))
+        menu.addItem(menuItem(L("Pfad kopieren"), #selector(copyPath(_:)), symbol: "link"))
+        menu.addItem(menuItem(L("Im Terminal öffnen"), #selector(openInTerminal(_:)), symbol: "terminal"))
         menu.addItem(.separator())
-        menu.addItem(menuItem("Als ZIP komprimieren", #selector(compressItems(_:)), symbol: "doc.zipper"))
-        menu.addItem(menuItem("Entpacken", #selector(extractItem(_:)), symbol: "arrow.up.bin"))
-        menu.addItem(submenuItem("Tags", symbol: "tag", makeTagMenu(ctx.urls)))
-        menu.addItem(menuItem("Eigenschaften", #selector(showProperties(_:)), symbol: "info.circle"))
+        menu.addItem(menuItem(L("Als ZIP komprimieren"), #selector(compressItems(_:)), symbol: "doc.zipper"))
+        menu.addItem(menuItem(L("Entpacken"), #selector(extractItem(_:)), symbol: "arrow.up.bin"))
+        menu.addItem(submenuItem(L("Tags"), symbol: "tag", makeTagMenu(ctx.urls)))
+        menu.addItem(menuItem(L("Eigenschaften"), #selector(showProperties(_:)), symbol: "info.circle"))
         menu.addItem(.separator())
         let undo = menuItem(FileOps.shared.undoManager.undoMenuItemTitle, Selector(("undo:")), symbol: "arrow.uturn.backward")
         menu.addItem(undo)
@@ -813,18 +813,18 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     func fileList(_ list: FileListViewController, buildMenu menu: NSMenu, clicked: FileItem?) {
         guard clicked != nil else {
             let ctx = ActionContext(urls: [], folder: currentURL)
-            menu.addItem(submenuItem("Ansicht", symbol: "rectangle.split.3x1", makeViewMenu()))
-            menu.addItem(submenuItem("Sortieren nach", symbol: "arrow.up.arrow.down", makeSortMenu()))
-            menu.addItem(menuItem("Aktualisieren", #selector(refresh(_:)), symbol: "arrow.clockwise"))
+            menu.addItem(submenuItem(L("Ansicht"), symbol: "rectangle.split.3x1", makeViewMenu()))
+            menu.addItem(submenuItem(L("Sortieren nach"), symbol: "arrow.up.arrow.down", makeSortMenu()))
+            menu.addItem(menuItem(L("Aktualisieren"), #selector(refresh(_:)), symbol: "arrow.clockwise"))
             menu.addItem(.separator())
-            menu.addItem(menuItem("Einfügen", #selector(paste(_:)), ctx, symbol: "doc.on.clipboard"))
+            menu.addItem(menuItem(L("Einfügen"), #selector(paste(_:)), ctx, symbol: "doc.on.clipboard"))
             menu.addItem(menuItem(FileOps.shared.undoManager.undoMenuItemTitle, Selector(("undo:")), symbol: "arrow.uturn.backward"))
             menu.addItem(.separator())
-            menu.addItem(submenuItem("Neu", symbol: "plus.circle", makeNewMenu(ctx)))
+            menu.addItem(submenuItem(L("Neu"), symbol: "plus.circle", makeNewMenu(ctx)))
             menu.addItem(.separator())
-            menu.addItem(menuItem("Im Terminal öffnen", #selector(openInTerminal(_:)), ctx, symbol: "terminal"))
-            menu.addItem(menuItem("Pfad kopieren", #selector(copyPath(_:)), ctx, symbol: "link"))
-            menu.addItem(menuItem("Eigenschaften", #selector(showProperties(_:)), ctx, symbol: "info.circle"))
+            menu.addItem(menuItem(L("Im Terminal öffnen"), #selector(openInTerminal(_:)), ctx, symbol: "terminal"))
+            menu.addItem(menuItem(L("Pfad kopieren"), #selector(copyPath(_:)), ctx, symbol: "link"))
+            menu.addItem(menuItem(L("Eigenschaften"), #selector(showProperties(_:)), ctx, symbol: "info.circle"))
             return
         }
         let selected = list.selectedItems
@@ -832,13 +832,13 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         let ctx = ActionContext(urls: urls, folder: currentURL)
         let singleFolder = selected.count == 1 && selected[0].isFolder ? selected[0] : nil
 
-        menu.addItem(menuItem("Öffnen", #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
+        menu.addItem(menuItem(L("Öffnen"), #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
         if fileListVC.searchQuery != nil, urls.count == 1 {
-            menu.addItem(menuItem("Speicherort öffnen", #selector(openContainingFolder(_:)), ctx, symbol: "folder"))
+            menu.addItem(menuItem(L("Speicherort öffnen"), #selector(openContainingFolder(_:)), ctx, symbol: "folder"))
         }
         if let folder = singleFolder {
-            menu.addItem(menuItem("In neuem Tab öffnen", #selector(openInNewTab(_:)), ActionContext(urls: [folder.url], folder: folder.url), symbol: "plus.square.on.square"))
-            menu.addItem(menuItem("In neuem Fenster öffnen", #selector(openInNewWindow(_:)), ActionContext(urls: [folder.url], folder: folder.url), symbol: "macwindow.badge.plus"))
+            menu.addItem(menuItem(L("In neuem Tab öffnen"), #selector(openInNewTab(_:)), ActionContext(urls: [folder.url], folder: folder.url), symbol: "plus.square.on.square"))
+            menu.addItem(menuItem(L("In neuem Fenster öffnen"), #selector(openInNewWindow(_:)), ActionContext(urls: [folder.url], folder: folder.url), symbol: "macwindow.badge.plus"))
         } else if selected.allSatisfy({ !$0.isFolder }), let first = urls.first {
             let apps = NSWorkspace.shared.urlsForApplications(toOpen: first).prefix(12)
             if !apps.isEmpty {
@@ -851,78 +851,78 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
                     item.image = icon
                     sub.addItem(item)
                 }
-                menu.addItem(submenuItem("Öffnen mit", symbol: "square.grid.2x2", sub))
+                menu.addItem(submenuItem(L("Öffnen mit"), symbol: "square.grid.2x2", sub))
             }
         }
         menu.addItem(.separator())
-        menu.addItem(menuItem("Ausschneiden", #selector(cut(_:)), ctx, symbol: "scissors"))
-        menu.addItem(menuItem("Kopieren", #selector(copy(_:)), ctx, symbol: "doc.on.doc"))
+        menu.addItem(menuItem(L("Ausschneiden"), #selector(cut(_:)), ctx, symbol: "scissors"))
+        menu.addItem(menuItem(L("Kopieren"), #selector(copy(_:)), ctx, symbol: "doc.on.doc"))
         if let folder = singleFolder {
-            menu.addItem(menuItem("Einfügen in „\(folder.name)“", #selector(paste(_:)), ActionContext(urls: [], folder: folder.url), symbol: "doc.on.clipboard"))
+            menu.addItem(menuItem(L("Einfügen in „{Ordner}“", folder.name), #selector(paste(_:)), ActionContext(urls: [], folder: folder.url), symbol: "doc.on.clipboard"))
         }
         menu.addItem(.separator())
-        menu.addItem(menuItem("Umbenennen", #selector(renameItem(_:)), ctx, symbol: "character.cursor.ibeam"))
-        menu.addItem(menuItem("In den Papierkorb legen", #selector(moveToTrash(_:)), ctx, symbol: "trash"))
+        menu.addItem(menuItem(L("Umbenennen"), #selector(renameItem(_:)), ctx, symbol: "character.cursor.ibeam"))
+        menu.addItem(menuItem(L("In den Papierkorb legen"), #selector(moveToTrash(_:)), ctx, symbol: "trash"))
         menu.addItem(.separator())
-        menu.addItem(menuItem("Als ZIP komprimieren", #selector(compressItems(_:)), ctx, symbol: "doc.zipper"))
+        menu.addItem(menuItem(L("Als ZIP komprimieren"), #selector(compressItems(_:)), ctx, symbol: "doc.zipper"))
         if urls.count == 1, isZip(urls[0]) {
-            menu.addItem(menuItem("Entpacken", #selector(extractItem(_:)), ctx, symbol: "arrow.up.bin"))
+            menu.addItem(menuItem(L("Entpacken"), #selector(extractItem(_:)), ctx, symbol: "arrow.up.bin"))
         }
         menu.addItem(.separator())
         menu.addItem(NSSharingServicePicker(items: urls).standardShareMenuItem)
-        menu.addItem(submenuItem("Tags", symbol: "tag", makeTagMenu(urls)))
+        menu.addItem(submenuItem(L("Tags"), symbol: "tag", makeTagMenu(urls)))
         menu.addItem(.separator())
-        menu.addItem(menuItem("Pfad kopieren", #selector(copyPath(_:)), ctx, symbol: "link"))
+        menu.addItem(menuItem(L("Pfad kopieren"), #selector(copyPath(_:)), ctx, symbol: "link"))
         if let folder = singleFolder {
             let folderCtx = ActionContext(urls: [folder.url], folder: folder.url)
-            menu.addItem(menuItem("Im Terminal öffnen", #selector(openInTerminal(_:)), folderCtx, symbol: "terminal"))
+            menu.addItem(menuItem(L("Im Terminal öffnen"), #selector(openInTerminal(_:)), folderCtx, symbol: "terminal"))
             let pinned = Settings.shared.favorites.contains(folder.url)
-            menu.addItem(menuItem(pinned ? "Von Favoriten lösen" : "An Favoriten anheften", #selector(pinToFavorites(_:)), folderCtx, symbol: "star"))
+            menu.addItem(menuItem(pinned ? L("Von Favoriten lösen") : L("An Favoriten anheften"), #selector(pinToFavorites(_:)), folderCtx, symbol: "star"))
         }
-        menu.addItem(menuItem("Im Finder zeigen", #selector(revealInFinder(_:)), ctx, symbol: "macwindow"))
-        menu.addItem(menuItem("Eigenschaften", #selector(showProperties(_:)), ctx, symbol: "info.circle"))
+        menu.addItem(menuItem(L("Im Finder zeigen"), #selector(revealInFinder(_:)), ctx, symbol: "macwindow"))
+        menu.addItem(menuItem(L("Eigenschaften"), #selector(showProperties(_:)), ctx, symbol: "info.circle"))
     }
 
     /// Right-click menu for the tree.
     func sidebar(_ sidebar: SidebarViewController, buildMenu menu: NSMenu, node: TreeNode) {
         if node.kind == .computer {
-            let item = menuItem("Verbinden", #selector(connectToComputer(_:)), symbol: "network")
+            let item = menuItem(L("Verbinden"), #selector(connectToComputer(_:)), symbol: "network")
             item.representedObject = node.server
             menu.addItem(item)
             return
         }
         guard node.url != nil, let ctx = treeContext(node) else { return }
-        menu.addItem(menuItem("Öffnen", #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
+        menu.addItem(menuItem(L("Öffnen"), #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
         if node.isFolder {
-            menu.addItem(menuItem("In neuem Tab öffnen", #selector(openInNewTab(_:)), ctx, symbol: "plus.square.on.square"))
-            menu.addItem(menuItem("In neuem Fenster öffnen", #selector(openInNewWindow(_:)), ctx, symbol: "macwindow.badge.plus"))
+            menu.addItem(menuItem(L("In neuem Tab öffnen"), #selector(openInNewTab(_:)), ctx, symbol: "plus.square.on.square"))
+            menu.addItem(menuItem(L("In neuem Fenster öffnen"), #selector(openInNewWindow(_:)), ctx, symbol: "macwindow.badge.plus"))
         }
         if node.kind == .volume, let url = node.url, NetworkConnection.canEject(url) {
-            let item = menuItem("Auswerfen", #selector(ejectVolume(_:)), symbol: "eject")
+            let item = menuItem(L("Auswerfen"), #selector(ejectVolume(_:)), symbol: "eject")
             item.representedObject = url
             menu.addItem(item)
         }
         menu.addItem(.separator())
         if node.kind == .entry {
-            menu.addItem(menuItem("Ausschneiden", #selector(cut(_:)), ctx, symbol: "scissors"))
+            menu.addItem(menuItem(L("Ausschneiden"), #selector(cut(_:)), ctx, symbol: "scissors"))
         }
-        menu.addItem(menuItem("Kopieren", #selector(copy(_:)), ctx, symbol: "doc.on.doc"))
+        menu.addItem(menuItem(L("Kopieren"), #selector(copy(_:)), ctx, symbol: "doc.on.doc"))
         if node.isFolder {
-            menu.addItem(menuItem("Einfügen", #selector(paste(_:)), ctx, symbol: "doc.on.clipboard"))
-            menu.addItem(submenuItem("Neu", symbol: "plus.circle", makeNewMenu(ctx)))
+            menu.addItem(menuItem(L("Einfügen"), #selector(paste(_:)), ctx, symbol: "doc.on.clipboard"))
+            menu.addItem(submenuItem(L("Neu"), symbol: "plus.circle", makeNewMenu(ctx)))
         }
         if node.kind == .entry {
             menu.addItem(.separator())
-            menu.addItem(menuItem("Umbenennen", #selector(renameItem(_:)), ctx, symbol: "character.cursor.ibeam"))
-            menu.addItem(menuItem("In den Papierkorb legen", #selector(moveToTrash(_:)), ctx, symbol: "trash"))
+            menu.addItem(menuItem(L("Umbenennen"), #selector(renameItem(_:)), ctx, symbol: "character.cursor.ibeam"))
+            menu.addItem(menuItem(L("In den Papierkorb legen"), #selector(moveToTrash(_:)), ctx, symbol: "trash"))
         }
         menu.addItem(.separator())
-        menu.addItem(menuItem("Pfad kopieren", #selector(copyPath(_:)), ctx, symbol: "link"))
+        menu.addItem(menuItem(L("Pfad kopieren"), #selector(copyPath(_:)), ctx, symbol: "link"))
         if node.isFolder {
-            menu.addItem(menuItem("Im Terminal öffnen", #selector(openInTerminal(_:)), ctx, symbol: "terminal"))
+            menu.addItem(menuItem(L("Im Terminal öffnen"), #selector(openInTerminal(_:)), ctx, symbol: "terminal"))
         }
-        menu.addItem(menuItem("Im Finder zeigen", #selector(revealInFinder(_:)), ctx, symbol: "macwindow"))
-        menu.addItem(menuItem("Eigenschaften", #selector(showProperties(_:)), ctx, symbol: "info.circle"))
+        menu.addItem(menuItem(L("Im Finder zeigen"), #selector(revealInFinder(_:)), ctx, symbol: "macwindow"))
+        menu.addItem(menuItem(L("Eigenschaften"), #selector(showProperties(_:)), ctx, symbol: "info.circle"))
     }
 
     // MARK: - Menu state
@@ -953,13 +953,13 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             if item.keyEquivalent.isEmpty {
                 item.state = sidebarItem.isCollapsed ? .off : .on
             } else {
-                item.title = sidebarItem.isCollapsed ? "Seitenleiste einblenden" : "Seitenleiste ausblenden"
+                item.title = sidebarItem.isCollapsed ? L("Seitenleiste einblenden") : L("Seitenleiste ausblenden")
             }
         case #selector(togglePreviewPane(_:)):
             if item.keyEquivalent.isEmpty {
                 item.state = previewSplitItem.isCollapsed ? .off : .on
             } else {
-                item.title = previewSplitItem.isCollapsed ? "Vorschaubereich einblenden" : "Vorschaubereich ausblenden"
+                item.title = previewSplitItem.isCollapsed ? L("Vorschaubereich einblenden") : L("Vorschaubereich ausblenden")
             }
         case #selector(setViewMode(_:)):
             item.state = (item.representedObject as? String) == fileListVC.viewMode.rawValue ? .on : .off

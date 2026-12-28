@@ -98,10 +98,12 @@
 				};
 			};
 			buildConfigurationList = AA000000000000000000000B /* Build configuration list for PBXProject "MFExplorer" */;
-			developmentRegion = de;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				en,
 				de,
+				es,
 				Base,
 			);
 			mainGroup = AA0000000000000000000004;

@@ -61,7 +61,7 @@ final class FileOps {
         do {
             try fm.trashItem(at: url, resultingItemURL: &result)
         } catch {
-            throw OpError(message: "„\(url.lastPathComponent)“ konnte nicht in den Papierkorb gelegt werden. Es wurde nichts gelöscht. (\(error.localizedDescription))")
+            throw OpError(message: L("„{Name}“ konnte nicht in den Papierkorb gelegt werden. Es wurde nichts gelöscht. ({Grund})", url.lastPathComponent, error.localizedDescription))
         }
         return (result as URL?) ?? url
     }
@@ -94,7 +94,7 @@ final class FileOps {
         alert.alertStyle = .warning
         alert.messageText = title
         var text = messages.prefix(8).joined(separator: "\n\n")
-        if messages.count > 8 { text += "\n\n… und \(messages.count - 8) weitere." }
+        if messages.count > 8 { text += "\n\n" + L("… und {Anzahl} weitere.", "\(messages.count - 8)") }
         alert.informativeText = text
         alert.runModal()
     }
@@ -117,7 +117,7 @@ final class FileOps {
             do {
                 switch change {
                 case .moved(let from, let to):
-                    if exists(from) { throw OpError(message: "„\(from.lastPathComponent)“ gibt es dort schon wieder.") }
+                    if exists(from) { throw OpError(message: L("„{Name}“ gibt es dort schon wieder.", from.lastPathComponent)) }
                     try fm.moveItem(at: to, to: from)
                     done.append(.moved(from: to, to: from))
                 case .created(let url):
@@ -125,7 +125,7 @@ final class FileOps {
                     let location = try trash(url)
                     done.append(.trashed(original: url, trashURL: location))
                 case .trashed(let original, let trashURL):
-                    if exists(original) { throw OpError(message: "„\(original.lastPathComponent)“ gibt es dort schon wieder.") }
+                    if exists(original) { throw OpError(message: L("„{Name}“ gibt es dort schon wieder.", original.lastPathComponent)) }
                     try fm.moveItem(at: trashURL, to: original)
                     done.append(.moved(from: trashURL, to: original))
                 }
@@ -133,20 +133,20 @@ final class FileOps {
                 errors.append(error.localizedDescription)
             }
         }
-        registerUndo(done, name: name)   // becomes "Wiederholen"
-        Self.showErrors("Nicht alles konnte rückgängig gemacht werden.", errors)
+        registerUndo(done, name: name)   // becomes L("Wiederholen")
+        Self.showErrors(L("Nicht alles konnte rückgängig gemacht werden."), errors)
     }
 
     /// Small "Umbenennen" dialog (used in the tree and the icon view). nil = cancelled.
     static func askNewName(for url: URL) -> String? {
         let alert = NSAlert()
-        alert.messageText = "Umbenennen"
-        alert.informativeText = "Neuer Name für „\(url.lastPathComponent)“:"
+        alert.messageText = L("Umbenennen")
+        alert.informativeText = L("Neuer Name für „{Name}“:", url.lastPathComponent)
         let field = NSTextField(string: url.lastPathComponent)
         field.frame = NSRect(x: 0, y: 0, width: 300, height: 24)
         alert.accessoryView = field
-        alert.addButton(withTitle: "Umbenennen")
-        alert.addButton(withTitle: "Abbrechen").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: L("Umbenennen"))
+        alert.addButton(withTitle: L("Abbrechen")).keyEquivalent = "\u{1b}"
         alert.window.initialFirstResponder = field
         alert.layout()
         if let editor = field.currentEditor() ?? (alert.window.makeFirstResponder(field) ? field.currentEditor() : nil) {
@@ -172,8 +172,8 @@ final class FileOps {
                 errors.append(error.localizedDescription)
             }
         }
-        registerUndo(changes, name: "In den Papierkorb legen")
-        Self.showErrors("Fehler beim Löschen", errors)
+        registerUndo(changes, name: L("In den Papierkorb legen"))
+        Self.showErrors(L("Fehler beim Löschen"), errors)
     }
 
     /// Returns the new URL, or nil if nothing was renamed.
@@ -181,44 +181,44 @@ final class FileOps {
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name != url.lastPathComponent else { return nil }
         if name.contains("/") || name.contains(":") || name == "." || name == ".." {
-            Self.showErrors("Ungültiger Name", ["Ein Name darf kein „/“ und kein „:“ enthalten."])
+            Self.showErrors(L("Ungültiger Name"), [L("Ein Name darf kein „/“ und kein „:“ enthalten.")])
             return nil
         }
         let target = url.deletingLastPathComponent().appendingPathComponent(name)
         let onlyCaseChanged = target.path.lowercased() == url.path.lowercased()
         if exists(target) && !onlyCaseChanged {
-            Self.showErrors("Name schon vergeben", ["Es gibt hier bereits ein Element mit dem Namen „\(name)“."])
+            Self.showErrors(L("Name schon vergeben"), [L("Es gibt hier bereits ein Element mit dem Namen „{Name}“.", name)])
             return nil
         }
         do {
             try fm.moveItem(at: url, to: target)
         } catch {
-            Self.showErrors("Umbenennen nicht möglich", [error.localizedDescription])
+            Self.showErrors(L("Umbenennen nicht möglich"), [error.localizedDescription])
             return nil
         }
-        registerUndo([.moved(from: url, to: target)], name: "Umbenennen")
+        registerUndo([.moved(from: url, to: target)], name: L("Umbenennen"))
         return target
     }
 
     func createFolder(in folder: URL) -> URL? {
-        let url = uniqueURL(in: folder, name: "Neuer Ordner", splitExtension: false)
+        let url = uniqueURL(in: folder, name: L("Neuer Ordner"), splitExtension: false)
         do {
             try fm.createDirectory(at: url, withIntermediateDirectories: false)
         } catch {
-            Self.showErrors("Ordner konnte nicht erstellt werden", [error.localizedDescription])
+            Self.showErrors(L("Ordner konnte nicht erstellt werden"), [error.localizedDescription])
             return nil
         }
-        registerUndo([.created(url)], name: "Neuer Ordner")
+        registerUndo([.created(url)], name: L("Neuer Ordner"))
         return url
     }
 
     func createTextFile(in folder: URL) -> URL? {
-        let url = uniqueURL(in: folder, name: "Neues Textdokument.txt", splitExtension: true)
+        let url = uniqueURL(in: folder, name: L("Neues Textdokument.txt"), splitExtension: true)
         guard fm.createFile(atPath: url.path, contents: Data()) else {
-            Self.showErrors("Datei konnte nicht erstellt werden", ["Keine Schreibrechte in diesem Ordner?"])
+            Self.showErrors(L("Datei konnte nicht erstellt werden"), [L("Keine Schreibrechte in diesem Ordner?")])
             return nil
         }
-        registerUndo([.created(url)], name: "Neues Textdokument")
+        registerUndo([.created(url)], name: L("Neues Textdokument"))
         return url
     }
 
@@ -237,10 +237,10 @@ final class FileOps {
         }
         undoManager.beginUndoGrouping()
         undoManager.registerUndo(withTarget: self) { ops in ops.setTags(previous) }
-        undoManager.setActionName("Tags ändern")
+        undoManager.setActionName(L("Tags ändern"))
         undoManager.endUndoGrouping()
         NotificationCenter.default.post(name: .filesChanged, object: nil)
-        Self.showErrors("Tags konnten nicht gesetzt werden", errors)
+        Self.showErrors(L("Tags konnten nicht gesetzt werden"), errors)
     }
 
     // MARK: - Copy / move with conflict questions and progress
@@ -265,28 +265,28 @@ final class FileOps {
 
     private func describe(_ url: URL) -> String {
         let v = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
-        let what = isPlainFolder(url) ? "Ordner" : Format.size(Int64(v?.fileSize ?? 0))
-        return "\(what), geändert am \(Format.date(v?.contentModificationDate))"
+        let what = isPlainFolder(url) ? L("Ordner") : Format.size(Int64(v?.fileSize ?? 0))
+        return L("{Größe}, geändert am {Datum}", what, Format.date(v?.contentModificationDate))
     }
 
     /// nil = user pressed "Abbrechen".
     private func askConflict(existing: URL, incoming: URL, offerApplyAll: Bool) -> (ConflictAction, Bool)? {
         let alert = NSAlert()
-        alert.messageText = "„\(existing.lastPathComponent)“ gibt es im Ziel schon."
+        alert.messageText = L("„{Name}“ gibt es im Ziel schon.", existing.lastPathComponent)
         alert.informativeText = """
-            Vorhanden: \(describe(existing))
-            Neu: \(describe(incoming))
+            \(L("Vorhanden: {Beschreibung}", describe(existing)))
+            \(L("Neu: {Beschreibung}", describe(incoming)))
 
-            Bei „Ersetzen“ kommt das vorhandene Element in den Papierkorb.
+            \(L("Bei „Ersetzen“ kommt das vorhandene Element in den Papierkorb."))
             """
         alert.icon = NSWorkspace.shared.icon(forFile: existing.path)
-        alert.addButton(withTitle: "Beide behalten")
-        alert.addButton(withTitle: "Ersetzen")
-        alert.addButton(withTitle: "Überspringen")
-        alert.addButton(withTitle: "Abbrechen").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: L("Beide behalten"))
+        alert.addButton(withTitle: L("Ersetzen"))
+        alert.addButton(withTitle: L("Überspringen"))
+        alert.addButton(withTitle: L("Abbrechen")).keyEquivalent = "\u{1b}"
         if offerApplyAll {
             alert.showsSuppressionButton = true
-            alert.suppressionButton?.title = "Für alle weiteren Konflikte übernehmen"
+            alert.suppressionButton?.title = L("Für alle weiteren Konflikte übernehmen")
         }
         let response = alert.runModal()
         let all = alert.suppressionButton?.state == .on
@@ -310,12 +310,13 @@ final class FileOps {
         func add(_ source: URL, into folder: URL, reported: URL?) -> Bool {
             let parent = source.deletingLastPathComponent().standardizedFileURL
             if source.path == folder.path || folder.path.hasPrefix(source.path + "/") {
-                errors.append("„\(source.lastPathComponent)“ kann nicht in sich selbst \(kind == .copy ? "kopiert" : "verschoben") werden.")
+                errors.append(kind == .copy ? L("„{Name}“ kann nicht in sich selbst kopiert werden.", source.lastPathComponent)
+                                           : L("„{Name}“ kann nicht in sich selbst verschoben werden.", source.lastPathComponent))
                 return true
             }
             if parent.path == folder.path {
                 if kind == .move { return true }   // already here
-                let destination = uniqueURL(for: source, in: folder, suffix: " - Kopie", taken: taken)
+                let destination = uniqueURL(for: source, in: folder, suffix: L("{Name} - Kopie", ""), taken: taken)
                 taken.insert(destination.path)
                 plan.items.append(TransferItem(source: source, destination: destination, replacing: nil, reported: reported ?? destination))
                 return true
@@ -363,28 +364,28 @@ final class FileOps {
         for raw in sources {
             if !add(raw.standardizedFileURL, into: target, reported: nil) { return nil }
         }
-        Self.showErrors("Hinweis", errors)
+        Self.showErrors(L("Hinweis"), errors)
         return plan
     }
 
     /// Info after a merge. Can be switched off with "Nicht mehr anzeigen".
     private func showMergeNotice(_ folders: [URL], kind: TransferKind) {
         guard !folders.isEmpty, !UserDefaults.standard.bool(forKey: "hideMergeNotice") else { return }
-        let names = folders.prefix(5).map { "„\(FileManager.default.displayName(atPath: $0.path))“" }.joined(separator: ", ")
-        let text = (folders.count == 1 ? "Den Ordner \(names) gab es im Ziel schon." : "Die Ordner \(names) gab es im Ziel schon.")
-            + " Der Inhalt wurde in den vorhandenen Ordner übernommen (zusammengeführt)."
-            + " Gleichnamige Dateien darin wurden wie von dir gewählt behandelt."
-            + (kind == .move ? " Der leere Quellordner liegt im Papierkorb." : "")
-            + "\n\nMit ⌘Z machst du alles rückgängig."
+        let names = folders.prefix(5).map { quoted(FileManager.default.displayName(atPath: $0.path)) }.joined(separator: ", ")
+        let text = (folders.count == 1 ? L("Den Ordner {Name} gab es im Ziel schon.", names) : L("Die Ordner {Namen} gab es im Ziel schon.", names))
+            + " " + L("Der Inhalt wurde in den vorhandenen Ordner übernommen (zusammengeführt).")
+            + " " + L("Gleichnamige Dateien darin wurden wie von dir gewählt behandelt.")
+            + (kind == .move ? " " + L("Der leere Quellordner liegt im Papierkorb.") : "")
+            + "\n\n" + L("Mit ⌘Z machst du alles rückgängig.")
         #if DEBUG
         if Self.collectedErrors != nil { Self.collectedErrors?.append("NOTICE: " + text); return }
         #endif
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "Ordner zusammengeführt"
+        alert.messageText = L("Ordner zusammengeführt")
         alert.informativeText = text
         alert.showsSuppressionButton = true
-        alert.suppressionButton?.title = "Diesen Hinweis nicht mehr anzeigen"
+        alert.suppressionButton?.title = L("Diesen Hinweis nicht mehr anzeigen")
         alert.runModal()
         if alert.suppressionButton?.state == .on { UserDefaults.standard.set(true, forKey: "hideMergeNotice") }
     }
@@ -394,8 +395,9 @@ final class FileOps {
         guard let transferPlan = plan(sources, into: folder, kind: kind),
               !transferPlan.items.isEmpty || !transferPlan.merged.isEmpty else { return }
         let items = transferPlan.items
-        let verb = kind == .copy ? "Kopieren" : "Verschieben"
-        let job = ProgressJob(title: "\(verb) nach „\(FileManager.default.displayName(atPath: folder.path))“", itemCount: items.count)
+        let target = FileManager.default.displayName(atPath: folder.path)
+        let verb = kind == .copy ? L("Kopieren") : L("Verschieben")
+        let job = ProgressJob(title: kind == .copy ? L("Kopieren nach „{Ordner}“", target) : L("Verschieben nach „{Ordner}“", target), itemCount: items.count)
         let panel = ProgressPanel(job: job)
         panel.showAfterDelay()
 
@@ -428,7 +430,7 @@ final class FileOps {
                     }
                     if !results.contains(item.reported) { results.append(item.reported) }
                 } catch {
-                    if !job.isCancelled { errors.append("„\(item.source.lastPathComponent)“: \(error.localizedDescription)") }
+                    if !job.isCancelled { errors.append(quoted(item.source.lastPathComponent) + ": " + error.localizedDescription) }
                 }
                 job.endItem(addingBytes: sizes[index])
             }
@@ -445,7 +447,7 @@ final class FileOps {
             DispatchQueue.main.async {
                 panel.close()
                 self.registerUndo(changes, name: verb)
-                Self.showErrors("Beim \(verb) gab es Probleme", errors)
+                Self.showErrors(kind == .copy ? L("Beim Kopieren gab es Probleme") : L("Beim Verschieben gab es Probleme"), errors)
                 if !cancelled { self.showMergeNotice(transferPlan.merged, kind: kind) }
                 completion?(results)
             }
@@ -467,7 +469,7 @@ final class FileOps {
     }
 
     private func copyWithProgress(_ source: URL, to destination: URL, job: ProgressJob) throws {
-        guard let state = copyfile_state_alloc() else { throw OpError(message: "Kopieren konnte nicht starten.") }
+        guard let state = copyfile_state_alloc() else { throw OpError(message: L("Kopieren konnte nicht starten.")) }
         defer { copyfile_state_free(state) }
         copyfile_state_set(state, UInt32(COPYFILE_STATE_STATUS_CB), unsafeBitCast(copyProgressCallback, to: UnsafeRawPointer.self))
         copyfile_state_set(state, UInt32(COPYFILE_STATE_STATUS_CTX), Unmanaged.passUnretained(job).toOpaque())
@@ -478,7 +480,7 @@ final class FileOps {
         if result != 0 {
             let code = errno
             if exists(destination) { _ = try? trash(destination) }   // remove our half-finished copy
-            if job.isCancelled { throw OpError(message: "Abgebrochen") }
+            if job.isCancelled { throw OpError(message: L("Abgebrochen")) }
             throw NSError(domain: NSPOSIXErrorDomain, code: Int(code))
         }
     }
@@ -492,7 +494,7 @@ final class FileOps {
         if urls.count == 1 {
             name = (isPlainFolder(first) ? first.lastPathComponent : (first.lastPathComponent as NSString).deletingPathExtension) + ".zip"
         } else {
-            name = "Archiv.zip"
+            name = L("Archiv.zip")
         }
         let target = uniqueURL(in: folder, name: name, splitExtension: true)
         let process = Process()
@@ -504,9 +506,9 @@ final class FileOps {
             process.currentDirectoryURL = folder
             process.arguments = ["-r", "-y", "-q", target.path] + urls.map(\.lastPathComponent)
         }
-        runTool(process, title: "Komprimieren …", cleanup: target) { ok in
+        runTool(process, title: L("Komprimieren …"), cleanup: target) { ok in
             guard ok else { return }
-            self.registerUndo([.created(target)], name: "Komprimieren")
+            self.registerUndo([.created(target)], name: L("Komprimieren"))
             completion?(target)
         }
     }
@@ -515,12 +517,12 @@ final class FileOps {
         let folder = zip.deletingLastPathComponent()
         let temp = folder.appendingPathComponent(".MFExplorer-Entpacken-\(UUID().uuidString)")
         do { try fm.createDirectory(at: temp, withIntermediateDirectories: false) } catch {
-            Self.showErrors("Entpacken nicht möglich", [error.localizedDescription]); return
+            Self.showErrors(L("Entpacken nicht möglich"), [error.localizedDescription]); return
         }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
         process.arguments = ["-x", "-k", zip.path, temp.path]
-        runTool(process, title: "Entpacken …", cleanup: temp) { ok in
+        runTool(process, title: L("Entpacken …"), cleanup: temp) { ok in
             guard ok else { return }
             let contents = ((try? self.fm.contentsOfDirectory(at: temp, includingPropertiesForKeys: nil)) ?? [])
                 .filter { $0.lastPathComponent != "__MACOSX" && $0.lastPathComponent != ".DS_Store" }
@@ -536,10 +538,10 @@ final class FileOps {
                     result = self.uniqueURL(in: folder, name: base, splitExtension: false)
                     try self.fm.moveItem(at: temp, to: result)
                 }
-                self.registerUndo([.created(result)], name: "Entpacken")
+                self.registerUndo([.created(result)], name: L("Entpacken"))
                 completion?(result)
             } catch {
-                Self.showErrors("Entpacken nicht möglich", [error.localizedDescription])
+                Self.showErrors(L("Entpacken nicht möglich"), [error.localizedDescription])
             }
         }
     }
@@ -559,7 +561,7 @@ final class FileOps {
                 process.waitUntilExit()
                 if process.terminationStatus != 0 && !job.isCancelled {
                     let data = errorPipe.fileHandleForReading.readDataToEndOfFile()
-                    message = String(data: data, encoding: .utf8) ?? "Fehler \(process.terminationStatus)"
+                    message = String(data: data, encoding: .utf8) ?? L("Fehler {Nummer}", "\(process.terminationStatus)")
                 }
             } catch {
                 message = error.localizedDescription
@@ -568,7 +570,7 @@ final class FileOps {
                 panel.close()
                 let ok = message == nil && !job.isCancelled
                 if !ok, self.exists(cleanup) { _ = try? self.trash(cleanup) }
-                if let message { Self.showErrors("Vorgang fehlgeschlagen", [message]) }
+                if let message { Self.showErrors(L("Vorgang fehlgeschlagen"), [message]) }
                 done(ok)
             }
         }
@@ -682,7 +684,7 @@ final class ProgressPanel: NSObject {
         bar.maxValue = 1
         bar.isIndeterminate = true
         bar.startAnimation(nil)
-        let cancel = NSButton(title: "Abbrechen", target: self, action: #selector(cancelPressed(_:)))
+        let cancel = NSButton(title: L("Abbrechen"), target: self, action: #selector(cancelPressed(_:)))
         cancel.keyEquivalent = "\u{1b}"
 
         let stack = NSStackView(views: [titleLabel, nameLabel, bar, bytesLabel, cancel])
@@ -707,11 +709,11 @@ final class ProgressPanel: NSObject {
 
     private func update() {
         let s = job.snapshot()
-        nameLabel.stringValue = job.itemCount > 1 ? "Element \(s.index + 1) von \(job.itemCount): \(s.name)" : s.name
+        nameLabel.stringValue = job.itemCount > 1 ? L("Element {Nummer} von {Anzahl}: {Name}", "\(s.index + 1)", "\(job.itemCount)", s.name) : s.name
         if s.total > 0 {
             if bar.isIndeterminate { bar.isIndeterminate = false; bar.stopAnimation(nil) }
             bar.doubleValue = min(1, Double(s.done) / Double(s.total))
-            bytesLabel.stringValue = "\(Format.size(s.done)) von \(Format.size(s.total))"
+            bytesLabel.stringValue = L("{Größe} von {Größe}", Format.size(s.done), Format.size(s.total))
         } else {
             bytesLabel.stringValue = ""
         }
@@ -719,7 +721,7 @@ final class ProgressPanel: NSObject {
 
     @objc private func cancelPressed(_ sender: Any?) {
         job.cancel()
-        nameLabel.stringValue = "Wird abgebrochen …"
+        nameLabel.stringValue = L("Wird abgebrochen …")
     }
 
     func close() {

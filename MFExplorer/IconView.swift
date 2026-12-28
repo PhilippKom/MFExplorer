@@ -6,10 +6,10 @@ enum ViewMode: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .details: return "Details"
-        case .medium: return "Mittelgroße Symbole"
-        case .large: return "Große Symbole"
-        case .extraLarge: return "Extra große Symbole"
+        case .details: return L("Details")
+        case .medium: return L("Mittelgroße Symbole")
+        case .large: return L("Große Symbole")
+        case .extraLarge: return L("Extra große Symbole")
         }
     }
 

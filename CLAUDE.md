@@ -39,6 +39,8 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - Vorschaufenster-Tests (eigenes Fenster statt macOS-Schnellansicht; `-closeTest` simuliert ↑/↓, X, Esc, ←/→): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -spaceTest <scratchpad>/spacetest.log` und `-closeTest <scratchpad>/closetest.log`
 - Feedback-Test (schreibt die vorbereitete Mail ins Protokoll, öffnet nichts): `open -n build/Debug/MFExplorer.app --args -feedbackTest <scratchpad>/feedback.log [-feedbackAddress test@example.com]`. Die echte Empfänger-Adresse steht in `Config/Info.plist` unter `MFFeedbackEmail` (nie die private Adresse des Nutzers).
 - Aktualisierungs-Test (erscheinen Änderungen anderer Programme in Liste und Baum? arbeitet nur in `~/ExplorerTest/_watchtest`, Dauer ca. 25 Sek.): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -watchTest <scratchpad>/watch.log`
+- Netzwerk-Test (simuliert ein Gerät und einen Server nur auf diesem Mac): `Tools/test/network_test.sh <scratchpad>/net.log`. Verbinden-Aufrufe an 127.0.0.1 zeigen im Debug-Build keine macOS-Fenster.
+- Sprachen testen: `-AppleLanguages "(es)"` anhängen, mit `-snapshotPath` oder `-textDump <scratchpad>/texte.txt` (schreibt alle sichtbaren Texte).
 - Tab-Test (öffnet 3 Tabs, schließt einen, prüft dass die App weiterläuft): `open -n build/Debug/MFExplorer.app --args -tabTest <scratchpad>/tabtest.log`
 - Absturzprotokolle: `~/Library/Logs/DiagnosticReports/MFExplorer-*.ips`. QLPreviewView nie selbst `close()` aufrufen (schließt sich mit dem Fenster). – schreibt PASS/FAIL ins Protokoll und beendet sich. Nach Änderungen an `FileOperations.swift` immer laufen lassen.
 
@@ -48,11 +50,21 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - `FileListViewController.swift`: Detailansicht (Auswahlrechteck, Umbenennen, Drag & Drop).
 - `SidebarViewController.swift`: Baum (unabhängig von der Hauptansicht).
 - `FolderWatcher.swift`: meldet Änderungen in den angezeigten Ordnern (FSEvents), benutzt von Liste und Baum.
+- `Network.swift`: Geräte im Netzwerk finden (Bonjour), verbinden (NetFS, macOS fragt nach dem Passwort), auswerfen. Ordner auf Servern werden im Baum im Hintergrund gelesen (`TreeNode.loadRemote`).
+- `DirectoryReader.sources`: „Programme“ zeigt `/Applications`, `~/Applications` und `/System/Applications` zusammen.
 - `Bars.swift`: Adress- (mit Suchfeld), Befehls- und Statusleiste. `PropertiesWindow.swift`: Eigenschaften-Fenster.
 - `IconView.swift`: Symbolansicht mit Vorschaubildern. `Preview.swift`: Vorschaubereich und Schnellansicht. `SettingsWindow.swift`: Einstellungen.
 - Tabs sind native macOS-Fenster-Tabs (jeder Tab = ein `MainWindowController`).
 - `ContentSearch.swift`: Inhaltssuche über den Spotlight-Index (NSMetadataQuery) und die Zeile für die Spalte „Fundstelle“.
 - Gleichnamige Ordner werden beim Kopieren/Verschieben zusammengeführt (`FileOps.plan`), danach Hinweis.
+
+## Sprachen
+- Die App folgt der Systemsprache: Deutsch, Englisch, Spanisch, sonst Englisch.
+- Alle Texte stehen in `Localization/Texte.csv` (Deutsch ist der Schlüssel). Im Code immer `L("deutscher Text {Platzhalter}", wert)` schreiben, nie Texte direkt.
+- Nach jeder Textänderung: Zeile in der CSV ergänzen, dann `Tools/make_strings.py` laufen lassen (erzeugt die `.xcstrings`, meldet Fehlendes und Unbenutztes). Die `.xcstrings` nie von Hand ändern.
+- Der Nutzer prüft Texte in der Tabelle „MFExplorer Texte DE EN ES“ (https://claude.ai/artifact/24ifgAGkchUC126GCSGtg9). Neue Texte auch dort anhängen, seine Änderungen von dort in die CSV übernehmen.
+- Neue Sprache: Spalte in der CSV, Eintrag in `LANGUAGES` (`Tools/make_strings.py`), Kürzel bei `knownRegions` im Xcode-Projekt.
+- Farbnamen der Tags müssen genau wie im Finder der jeweiligen Sprache heißen.
 
 ## Updates und Veröffentlichung (Sparkle)
 - Sparkle 2 kommt als Swift-Paket (`build/SourcePackages`). Feed: `appcast.xml` im Repo (über raw.githubusercontent.com). Öffentlicher Schlüssel in `Config/Info.plist`, der private liegt im Schlüsselbund unter dem Konto `mfexplorer`.

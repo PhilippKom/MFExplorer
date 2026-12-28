@@ -110,15 +110,15 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     }
 
     static let columns: [Column] = [
-        Column(id: "name", title: "Name", width: 300, visible: true),
-        Column(id: "modified", title: "Änderungsdatum", width: 150, visible: true),
-        Column(id: "type", title: "Typ", width: 170, visible: true),
-        Column(id: "size", title: "Größe", width: 90, visible: true, rightAligned: true),
-        Column(id: "created", title: "Erstellungsdatum", width: 150, visible: false),
-        Column(id: "accessed", title: "Zugriffsdatum", width: 150, visible: false),
-        Column(id: "tags", title: "Tags", width: 120, visible: false),
-        Column(id: "location", title: "Ordner", width: 260, visible: false),
-        Column(id: "snippet", title: "Fundstelle", width: 380, visible: false),
+        Column(id: "name", title: L("Name"), width: 300, visible: true),
+        Column(id: "modified", title: L("Änderungsdatum"), width: 150, visible: true),
+        Column(id: "type", title: L("Typ"), width: 170, visible: true),
+        Column(id: "size", title: L("Größe"), width: 90, visible: true, rightAligned: true),
+        Column(id: "created", title: L("Erstellungsdatum"), width: 150, visible: false),
+        Column(id: "accessed", title: L("Zugriffsdatum"), width: 150, visible: false),
+        Column(id: "tags", title: L("Tags"), width: 120, visible: false),
+        Column(id: "location", title: L("Ordner"), width: 260, visible: false),
+        Column(id: "snippet", title: L("Fundstelle"), width: 380, visible: false),
     ]
 
     weak var delegate: FileListDelegate?
@@ -127,7 +127,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     private let scrollView = NSScrollView()
     private let iconScroll = NSScrollView()
     private let messageLabel = NSTextField(labelWithString: "")
-    private let messageButton = NSButton(title: "Festplattenvollzugriff erlauben …", target: nil, action: nil)
+    private let messageButton = NSButton(title: L("Festplattenvollzugriff erlauben …"), target: nil, action: nil)
     private let messageStack = NSStackView()
     private let headerMenu = NSMenu()
     private let rowMenu = NSMenu()
@@ -426,7 +426,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
             items = list
             sortItems()
             if items.isEmpty {
-                showMessage("Dieser Ordner ist leer.", button: false)
+                showMessage(L("Dieser Ordner ist leer."), button: false)
             } else {
                 messageStack.isHidden = true
             }
@@ -434,11 +434,11 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
             items = []
             let code = (error as NSError).code
             if code == NSFileReadNoPermissionError {
-                showMessage("Kein Zugriff auf diesen Ordner.\nmacOS erlaubt das erst nach deiner Freigabe.", button: true)
+                showMessage(L("Kein Zugriff auf diesen Ordner. macOS erlaubt das erst nach deiner Freigabe.").replacingOccurrences(of: ". ", with: ".\n"), button: true)
             } else if code == NSFileReadNoSuchFileError {
-                showMessage("Dieser Ordner existiert nicht (mehr).", button: false)
+                showMessage(L("Dieser Ordner existiert nicht (mehr)."), button: false)
             } else {
-                showMessage("Der Ordner konnte nicht geöffnet werden.\n\(error.localizedDescription)", button: false)
+                showMessage(L("Der Ordner konnte nicht geöffnet werden.") + "\n" + error.localizedDescription, button: false)
             }
         }
         reloadViews(keepSelection: false)
@@ -612,7 +612,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     private func searchStateChanged(_ query: String) {
         isSearchRunning = !(nameSearchDone && contentSearchDone)
         if !isSearchRunning && items.isEmpty {
-            showMessage("Keine Treffer für „\(query)“.", button: false)
+            showMessage(L("Keine Treffer für „{Suchwort}“.", query), button: false)
         }
         if searchesContent { tableView.reloadData(forRowIndexes: IndexSet(items.indices), columnIndexes: snippetColumnIndexes) }
         delegate?.fileListDidChange(self)
@@ -632,14 +632,14 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         guard let query = searchQuery else { return plain("") }
         let url = item.url.standardizedFileURL
         if !contentHits.contains(url) {
-            return plain(nameHits.contains(url) ? "Treffer im Namen" : "")
+            return plain(nameHits.contains(url) ? L("Treffer im Namen") : "")
         }
         switch snippets[url] {
         case .text(let line)?: return Snippet.highlighted(line, word: query)
-        case .unreadable?: return plain("Im Inhalt gefunden")
+        case .unreadable?: return plain(L("Im Inhalt gefunden"))
         case nil:
             loadSnippet(for: url, query: query)
-            return plain("Wird gelesen …")
+            return plain(L("Wird gelesen …"))
         }
     }
 
