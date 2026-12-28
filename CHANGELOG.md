@@ -1,6 +1,9 @@
 # Änderungen
 
 ## Unveröffentlicht (für das nächste Update gesammelt)
+- Spalten selbst auswählen: Rechtsklick auf die Spaltentitel, „Ansicht → Spalten“ oder „Darstellung → Spalten auswählen …“ (⌘J). Die Auswahl gilt für alle Fenster und Tabs.
+- Neue Spalte „Hinzugefügt am“, gleich sichtbar neben dem Änderungsdatum. Sie zeigt, wann eine Datei in den Ordner kam, zum Beispiel beim Herunterladen, und man kann danach sortieren.
+- Weitere neue Spalten: Zuletzt geöffnet, Dateiendung, Kommentar, Heruntergeladen von, Attribute, Besitzer, Titel, Autor / Interpret, Seiten, Version, Aufnahmedatum, Abmessungen, Kamera, Länge und Album.
 
 ## Geplant
 - **iPhone und iPad anzeigen:** Fotos und Videos eines angeschlossenen Geräts ansehen und herauskopieren.

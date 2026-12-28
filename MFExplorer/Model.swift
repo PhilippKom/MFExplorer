@@ -94,7 +94,7 @@ final class Settings {
 final class FileItem {
     static let resourceKeys: [URLResourceKey] = [
         .localizedNameKey, .isDirectoryKey, .isPackageKey, .isHiddenKey, .isSymbolicLinkKey,
-        .contentModificationDateKey, .creationDateKey, .contentAccessDateKey,
+        .contentModificationDateKey, .creationDateKey, .contentAccessDateKey, .addedToDirectoryDateKey,
         .fileSizeKey, .localizedTypeDescriptionKey, .tagNamesKey,
     ]
 
@@ -106,6 +106,11 @@ final class FileItem {
     let modified: Date?
     let created: Date?
     let accessed: Date?
+    /// When it was put into this folder, e.g. downloaded.
+    let added: Date?
+    /// Slower details, filled in later by the list (see Columns.swift).
+    var details: FileDetails?
+    var fileExtension: String { isFolder ? "" : url.pathExtension }
     let size: Int64?
     let typeName: String
     let tags: [String]
@@ -139,6 +144,7 @@ final class FileItem {
         modified = v?.contentModificationDate
         created = v?.creationDate
         accessed = v?.contentAccessDate
+        added = v?.addedToDirectoryDate
         size = directory ? nil : v?.fileSize.map { Int64($0) }
         typeName = isFolder ? L("Ordner") : (v?.localizedTypeDescription ?? L("Datei"))
         tags = v?.tagNames ?? []
@@ -147,7 +153,7 @@ final class FileItem {
     /// True if a list row would look exactly the same.
     func looksSame(as other: FileItem) -> Bool {
         name == other.name && isFolder == other.isFolder && isHidden == other.isHidden && size == other.size
-            && modified == other.modified && created == other.created && typeName == other.typeName && tags == other.tags
+            && modified == other.modified && created == other.created && added == other.added && typeName == other.typeName && tags == other.tags
     }
 
     /// Compare two items by a column key ("name", "modified", "type", "size", "created", "accessed").
@@ -157,14 +163,17 @@ final class FileItem {
         }
         switch key {
         case "modified": return dates(a.modified, b.modified)
+        case "added": return dates(a.added, b.added)
         case "created": return dates(a.created, b.created)
+        case "extension": return a.fileExtension.localizedStandardCompare(b.fileExtension)
         case "accessed": return dates(a.accessed, b.accessed)
         case "type": return a.typeName.localizedStandardCompare(b.typeName)
         case "tags": return a.tags.joined(separator: ",").localizedStandardCompare(b.tags.joined(separator: ","))
         case "size":
             let x = a.size ?? -1, y = b.size ?? -1
             return x == y ? .orderedSame : (x < y ? .orderedAscending : .orderedDescending)
-        default: return a.name.localizedStandardCompare(b.name)
+        case "name": return a.name.localizedStandardCompare(b.name)
+        default: return FileDetails.compare(a.details, b.details, key: key)
         }
     }
 

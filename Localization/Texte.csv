@@ -298,3 +298,30 @@ Papierkorb,„{Name}“ ist nicht mehr im Papierkorb.,“{Name}” is no longer 
 Papierkorb,"Bei „Ersetzen“ wird das vorhandene Element endgültig gelöscht, denn auf diesem Laufwerk gibt es keinen Papierkorb.","If you choose “Replace”, the existing item is permanently deleted, because this drive has no Trash.","Si eliges «Reemplazar», el elemento existente se eliminará definitivamente, porque esta unidad no tiene papelera.",
 Papierkorb,Die Kopie ist nicht vollständig. Das Original wurde deshalb nicht gelöscht.,"The copy is incomplete, so the original was not deleted.","La copia no está completa, por eso no se ha eliminado el original.",Beim Verschieben von einem Netzlaufwerk
 Dateiliste,"Schon eingeschaltet? Dann entferne MFExplorer dort mit „−“, füge es mit „+“ neu hinzu und starte die App neu.","Already turned on? Then remove MFExplorer there with “−”, add it again with “+” and restart the app.","¿Ya está activado? Entonces quita MFExplorer allí con «−», añádelo de nuevo con «+» y reinicia la app.",Unter dem Knopf „Festplattenvollzugriff erlauben …“
+Spalten,Hinzugefügt am,Date Added,Fecha de inclusión,"Spalte. Wann die Datei in den Ordner kam, z. B. beim Herunterladen"
+Spalten,Zuletzt geöffnet,Date Last Opened,Fecha de la última apertura,Spalte
+Spalten,Dateiendung,File Extension,Extensión,"Spalte, z. B. „pdf“"
+Spalten,Kommentar,Comment,Comentario,Spalte. Kommentar aus dem Finder
+Spalten,Heruntergeladen von,Downloaded From,Descargado de,"Spalte, z. B. „github.com“"
+Spalten,Attribute,Attributes,Atributos,Spalte. Versteckt oder schreibgeschützt
+Spalten,Schreibgeschützt,Read-only,Solo lectura,In der Spalte „Attribute“
+Spalten,Besitzer,Owner,Propietario,Spalte
+Spalten,Titel,Title,Título,Spalte
+Spalten,Autor / Interpret,Author / Artist,Autor / Artista,"Spalte. Bei Dokumenten der Autor, bei Musik der Interpret"
+Spalten,Seiten,Pages,Páginas,"Spalte, bei PDFs"
+Spalten,Version,Version,Versión,"Spalte, bei Apps"
+Spalten,Aufnahmedatum,Date Taken,Fecha de captura,"Spalte, bei Fotos"
+Spalten,Abmessungen,Dimensions,Dimensiones,"Spalte, bei Bildern und Videos"
+Spalten,Kamera,Camera,Cámara,"Spalte, bei Fotos"
+Spalten,Länge,Length,Duración,"Spalte, bei Musik und Videos"
+Spalten,Album,Album,Álbum,"Spalte, bei Musik"
+Spalten,Datum,Dates,Fechas,Überschrift im Fenster „Spalten auswählen“
+Spalten,Dokumente und Apps,Documents and Apps,Documentos y apps,Überschrift im Fenster „Spalten auswählen“
+Spalten,"Fotos, Musik und Videos","Photos, Music and Videos","Fotos, música y vídeos",Überschrift im Fenster „Spalten auswählen“
+Spalten,Spalten,Columns,Columnas,Im Menü „Ansicht“
+Spalten,Spalten auswählen,Choose Columns,Elegir columnas,Titel des Fensters
+Spalten,Spalten auswählen …,Choose Columns…,Elegir columnas…,Menüs Darstellung und Sortieren
+Spalten,Weitere Spalten …,More Columns…,Más columnas…,Rechtsklick auf die Spaltentitel
+Spalten,Reihenfolge und Breite änderst du direkt in der Liste: Spaltentitel ziehen. Ein Klick auf den Titel sortiert.,You change order and width right in the list: drag the column titles. Click a title to sort.,El orden y el ancho se cambian directamente en la lista: arrastra los títulos de las columnas. Haz clic en un título para ordenar.,Im Fenster „Spalten auswählen“
+Spalten,Standard wiederherstellen,Restore Defaults,Restaurar valores,Knopf
+Spalten,Fertig,Done,Listo,Knopf

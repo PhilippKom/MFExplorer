@@ -98,29 +98,12 @@ final class FileTableView: NSTableView {
     }
 }
 
+/// Each parallel worker writes only its own slot.
+private struct UncheckedSlots: @unchecked Sendable { let buffer: UnsafeMutableBufferPointer<FileDetails?> }
+
 /// The main view: details table or icon grid, a folder's contents or search results.
 final class FileListViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate, NSTextFieldDelegate,
     NSCollectionViewDataSource, NSCollectionViewDelegate {
-    struct Column {
-        let id: String
-        let title: String
-        let width: CGFloat
-        let visible: Bool
-        var rightAligned = false
-    }
-
-    static let columns: [Column] = [
-        Column(id: "name", title: L("Name"), width: 300, visible: true),
-        Column(id: "modified", title: L("Änderungsdatum"), width: 150, visible: true),
-        Column(id: "type", title: L("Typ"), width: 170, visible: true),
-        Column(id: "size", title: L("Größe"), width: 90, visible: true, rightAligned: true),
-        Column(id: "created", title: L("Erstellungsdatum"), width: 150, visible: false),
-        Column(id: "accessed", title: L("Zugriffsdatum"), width: 150, visible: false),
-        Column(id: "tags", title: L("Tags"), width: 120, visible: false),
-        Column(id: "location", title: L("Ordner"), width: 260, visible: false),
-        Column(id: "snippet", title: L("Fundstelle"), width: 380, visible: false),
-    ]
-
     weak var delegate: FileListDelegate?
     let tableView = FileTableView()
     let iconView = IconCollectionView()
@@ -151,7 +134,8 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     private(set) var viewMode: ViewMode = ViewMode(rawValue: Settings.shared.defaultViewMode) ?? .details
     private(set) var searchQuery: String?
     private(set) var isSearchRunning = false
-    private var locationColumnWasHidden = true
+    private var detailGeneration = 0
+    private let detailQueue = DispatchQueue(label: "MFExplorer.Details", qos: .userInitiated)
 
     // Content search ("Inhalt")
     private let contentSearch = ContentSearch()
@@ -228,12 +212,12 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         tableView.gridStyleMask = []
         tableView.usesAlternatingRowBackgroundColors = false
 
-        for info in Self.columns {
+        for info in Column.all {
             let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(info.id))
             column.title = info.title
             column.width = info.width
             column.minWidth = info.id == "name" ? 120 : 50
-            column.isHidden = !info.visible
+            column.isHidden = !(info.id == "name" || Column.standard.contains(info.id))
             column.sortDescriptorPrototype = NSSortDescriptor(key: info.id, ascending: true)
             if info.rightAligned { column.headerCell.alignment = .right }
             tableView.addTableColumn(column)
@@ -244,9 +228,8 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         tableView.menu = rowMenu
         tableView.autosaveName = "FileListColumns"
         tableView.autosaveTableColumns = true
-        // The search column is only shown while searching.
-        tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("location"))?.isHidden = true
-        tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("snippet"))?.isHidden = true
+        adoptOldColumns()
+        updateColumnVisibility()
 
         tableView.dataSource = self
         tableView.delegate = self
@@ -336,6 +319,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         let ascending = defaults.object(forKey: "sortAscending") as? Bool ?? true
         tableView.sortDescriptors = [NSSortDescriptor(key: key, ascending: ascending)]
         let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(columnsChanged), name: .columnsChanged, object: nil)
         nc.addObserver(self, selector: #selector(settingsChanged), name: .settingsChanged, object: nil)
         nc.addObserver(self, selector: #selector(clipboardChanged), name: .clipboardChanged, object: nil)
         nc.addObserver(self, selector: #selector(appBecameActive), name: .filesChanged, object: nil)   // also covers servers
@@ -407,7 +391,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
                 if automatic {
                     // The user may have clicked or started renaming while we were reading.
                     if self.isBusy { self.scheduleReload(after: 1); return }
-                    if case .success(let list) = result, self.showsSame(list) { return }
+                    if case .success(let list) = result, self.showsSame(list) { self.loadDetails(); return }
                     let selection = Set(self.selectedItems.map(\.url.standardizedFileURL))
                     self.apply(result, select: selection, scrollToTop: false, scrollToSelection: false)
                     return
@@ -432,6 +416,9 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     private func apply(_ result: Result<[FileItem], Error>, select wanted: Set<URL>, scrollToTop: Bool, scrollToSelection: Bool = true) {
         switch result {
         case .success(let list):
+            // Keep known details until the new ones are read, so the columns don't flicker.
+            let known = Dictionary(items.map { ($0.url, $0.details) }, uniquingKeysWith: { first, _ in first })
+            for item in list { item.details = known[item.url] ?? nil }
             items = list
             sortItems()
             if items.isEmpty {
@@ -457,6 +444,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         if rows.isEmpty, scrollToTop, !items.isEmpty {
             if viewMode == .details { tableView.scrollRowToVisible(0) } else { iconView.scroll(.zero) }
         }
+        loadDetails()
         delegate?.fileListDidChange(self)
     }
 
@@ -515,16 +503,11 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     /// With the "Inhalt" switch on, also files whose content contains it (via the macOS search index).
     /// Results appear while the search is still running.
     func startSearch(_ query: String, in root: URL) {
-        if searchQuery == nil {
-            let column = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("location"))
-            locationColumnWasHidden = column?.isHidden ?? true
-            column?.isHidden = false
-        }
         contentSearch.stop()
         snippetQueue.cancelAllOperations()
         searchQuery = query
         searchesContent = Settings.shared.searchContent
-        tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("snippet"))?.isHidden = !searchesContent
+        updateColumnVisibility()
         folderURL = root
         loadGeneration += 1
         let generation = loadGeneration
@@ -621,6 +604,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
 
     private func searchStateChanged(_ query: String) {
         isSearchRunning = !(nameSearchDone && contentSearchDone)
+        if !isSearchRunning { loadDetails() }
         if !isSearchRunning && items.isEmpty {
             showMessage(L("Keine Treffer für „{Suchwort}“.", query), button: false)
         }
@@ -687,8 +671,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         snippetQueue.cancelAllOperations()
         searchQuery = nil
         isSearchRunning = false
-        tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("location"))?.isHidden = locationColumnWasHidden
-        tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("snippet"))?.isHidden = true
+        updateColumnVisibility()
     }
 
     // MARK: - Sorting
@@ -719,6 +702,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         sortItems()
         reloadViews(keepSelection: false)
         setSelection(IndexSet(items.indices.filter { selected.contains(items[$0].url) }))
+        if Column.with(sortKey)?.isDetail == true, items.contains(where: { $0.details == nil }) { loadDetails() }
     }
 
     private func locationText(_ item: FileItem) -> String {
@@ -751,11 +735,13 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         let text: String
         switch id {
         case "modified": text = Format.date(item.modified)
+        case "added": text = Format.date(item.added)
         case "created": text = Format.date(item.created)
         case "accessed": text = Format.date(item.accessed)
         case "type": text = item.typeName
         case "size": text = Format.size(item.size)
         case "tags": text = item.tags.joined(separator: ", ")
+        case "extension": text = item.fileExtension
         case "location": text = locationText(item)
         case "snippet":
             cell.textField?.alignment = .left
@@ -763,11 +749,11 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
             cell.toolTip = cell.textField?.stringValue
             cell.alphaValue = 1
             return cell
-        default: text = ""
+        default: text = item.details?.text(id) ?? ""
         }
-        cell.toolTip = nil
+        cell.toolTip = Column.with(id)?.isDetail == true && !text.isEmpty ? text : nil
         cell.textField?.stringValue = text
-        cell.textField?.alignment = id == "size" ? .right : .left
+        cell.textField?.alignment = Column.with(id)?.rightAligned == true ? .right : .left
         cell.textField?.textColor = .secondaryLabelColor
         cell.alphaValue = dimmed ? 0.5 : 1
         return cell
@@ -978,13 +964,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         if menu === headerMenu {
-            for column in tableView.tableColumns where column.identifier.rawValue != "name" {
-                let item = NSMenuItem(title: column.title, action: #selector(toggleColumn(_:)), keyEquivalent: "")
-                item.target = self
-                item.representedObject = column
-                item.state = column.isHidden ? .off : .on
-                menu.addItem(item)
-            }
+            fillColumnMenu(menu)
             return
         }
         var clicked: FileItem?
@@ -1005,8 +985,115 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         delegate?.fileList(self, buildMenu: menu, clicked: clicked)
     }
 
+    /// Like Windows: the usual columns plus everything that is shown, and "Weitere …" for the full list.
+    func fillColumnMenu(_ menu: NSMenu) {
+        let chosen = Column.chosen
+        let usual: Set<String> = ["modified", "added", "opened", "created", "type", "size", "extension", "tags"]
+        for column in Column.all where column.group != nil && (usual.contains(column.id) || chosen.contains(column.id)) {
+            let item = NSMenuItem(title: column.title, action: #selector(toggleColumn(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = column.id
+            item.state = chosen.contains(column.id) ? .on : .off
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem(title: L("Weitere Spalten …"), action: #selector(MainWindowController.chooseColumns(_:)), keyEquivalent: ""))
+    }
+
     @objc private func toggleColumn(_ sender: NSMenuItem) {
-        guard let column = sender.representedObject as? NSTableColumn else { return }
-        column.isHidden.toggle()
+        guard let id = sender.representedObject as? String else { return }
+        Column.chosen = Column.chosen.symmetricDifference([id])
+    }
+
+    // MARK: - Columns
+
+    private func column(_ id: String) -> NSTableColumn? { tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(id)) }
+
+    /// Versions up to 1.4.1 remembered the shown columns only inside the table. Take them over once and add "Hinzugefügt am".
+    private func adoptOldColumns() {
+        let defaults = UserDefaults.standard
+        guard defaults.stringArray(forKey: "visibleColumns") == nil else { return }
+        if defaults.object(forKey: "NSTableView Columns v3 FileListColumns") != nil {
+            let shown = tableView.tableColumns.filter { !$0.isHidden }.map(\.identifier.rawValue)
+            defaults.set(shown.filter { !["name", "location", "snippet"].contains($0) } + ["added"], forKey: "visibleColumns")
+        }
+        // Right behind the modification date
+        let from = tableView.column(withIdentifier: NSUserInterfaceItemIdentifier("added"))
+        let modified = tableView.column(withIdentifier: NSUserInterfaceItemIdentifier("modified"))
+        if from >= 0, modified >= 0 { tableView.moveColumn(from, toColumn: from > modified ? modified + 1 : modified) }
+    }
+
+    @objc private func columnsChanged() {
+        let before = Set(tableView.tableColumns.filter { !$0.isHidden }.map(\.identifier.rawValue))
+        updateColumnVisibility()
+        loadDetails()
+        // Bring a newly added column into view, it may be far to the right.
+        if view.window?.isMainWindow == true,
+           let new = tableView.tableColumns.firstIndex(where: { !$0.isHidden && !before.contains($0.identifier.rawValue) }) {
+            tableView.scrollColumnToVisible(new)
+        }
+    }
+
+    private func updateColumnVisibility() {
+        let chosen = Column.chosen
+        for column in tableView.tableColumns {
+            let hidden: Bool
+            switch column.identifier.rawValue {
+            case "name": hidden = false
+            case "snippet": hidden = !(searchQuery != nil && searchesContent)
+            case "location": hidden = searchQuery == nil && !chosen.contains("location")
+            case let id: hidden = !chosen.contains(id)
+            }
+            if column.isHidden != hidden { column.isHidden = hidden }
+        }
+    }
+
+    /// Reads the slower details in the background, only if such a column is shown or used for sorting.
+    private func loadDetails() {
+        detailGeneration += 1
+        let generation = detailGeneration
+        let needed = Column.all.contains { $0.isDetail && (Column.chosen.contains($0.id) || $0.id == sortKey) }
+        guard needed, !items.isEmpty else { return }
+        // The rows on screen first
+        let visible = tableView.rows(in: tableView.visibleRect)
+        let first = max(0, min(visible.location, items.count)), last = min(items.count, first + max(0, visible.length))
+        let current = Array(items[first..<last] + items[..<first] + items[last...])
+        detailQueue.async { [weak self] in
+            func show(_ batch: [(FileItem, FileDetails)], done: Bool) {
+                DispatchQueue.main.async {
+                    guard let self, generation == self.detailGeneration else { return }
+                    for (item, details) in batch { item.details = details }
+                    self.showDetails(resort: done)
+                }
+            }
+            var start = 0
+            while start < current.count {
+                guard self?.detailGeneration == generation else { return }
+                let part = Array(current[start..<min(start + 200, current.count)])
+                start += part.count
+                var values = [FileDetails?](repeating: nil, count: part.count)
+                values.withUnsafeMutableBufferPointer { buffer in
+                    let slots = UncheckedSlots(buffer: buffer)
+                    DispatchQueue.concurrentPerform(iterations: part.count) { slots.buffer[$0] = FileDetails.read(part[$0].url) }
+                }
+                show(zip(part, values).compactMap { item, value in value.map { (item, $0) } }, done: start >= current.count)
+            }
+        }
+    }
+
+    private func showDetails(resort: Bool) {
+        if resort, Column.with(sortKey)?.isDetail == true, !isBusy {
+            let selected = Set(selectedItems.map(\.url)), order = items.map(\.url)
+            sortItems()
+            if items.map(\.url) != order {
+                reloadViews(keepSelection: false)
+                setSelection(IndexSet(items.indices.filter { selected.contains(items[$0].url) }))
+                return
+            }
+        }
+        let columns = IndexSet(tableView.tableColumns.indices.filter { Column.with(tableView.tableColumns[$0].identifier.rawValue)?.isDetail == true })
+        let rows = tableView.rows(in: tableView.visibleRect)
+        guard rows.length > 0, !columns.isEmpty else { return }
+        tableView.reloadData(forRowIndexes: IndexSet(integersIn: rows.location..<min(rows.location + rows.length, items.count)), columnIndexes: columns)
     }
 }

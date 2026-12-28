@@ -62,6 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let test = DebugTrashTest(controller: controller, logPath: path)
             Task { @MainActor in await test.run() }
         }
+        if let path = UserDefaults.standard.string(forKey: "columnTest"), let controller = windowControllers.first {
+            let test = DebugColumnTest(controller: controller, logPath: path)
+            Task { @MainActor in await test.run() }
+        }
         if let path = UserDefaults.standard.string(forKey: "textDump"), let controller = windowControllers.first {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { DebugTextDump.run(controller, to: path) }
         }
@@ -286,6 +290,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 SettingsWindowController.show()
                 if let settingsView = NSApp.windows.first(where: { $0.title == L("Einstellungen") })?.contentView { view = settingsView }
             }
+            if defaults.bool(forKey: "debugColumns") {
+                controller.chooseColumns(nil)
+                if let chooser = ColumnChooserWindowController.debugView { view = chooser }
+            }
             if let name = defaults.string(forKey: "debugSelect") {
                 controller.fileListVC.load(controller.currentURL, select: [controller.currentURL.appendingPathComponent(name)])
             }
@@ -430,6 +438,8 @@ enum MainMenu {
         submenu(L("Darstellung"), ViewMode.allCases.map { mode in
             item(mode.title, #selector(MainWindowController.setViewMode(_:)), mode.shortcut, object: mode.rawValue)
         } + [
+            sep(),
+            item(L("Spalten auswählen …"), #selector(MainWindowController.chooseColumns(_:)), "j"),
             sep(),
             item(L("Seitenleiste ausblenden"), #selector(MainWindowController.toggleSidebarPane(_:)), "s", [.command, .control]),
             item(L("Versteckte Dateien anzeigen"), #selector(MainWindowController.toggleHiddenFiles(_:)), ".", [.command, .shift]),

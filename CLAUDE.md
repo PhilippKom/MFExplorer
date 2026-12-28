@@ -46,6 +46,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - Netzwerk-Test (simuliert ein Gerät und einen Server nur auf diesem Mac): `Tools/test/network_test.sh <scratchpad>/net.log`. Verbinden-Aufrufe an 127.0.0.1 zeigen im Debug-Build keine macOS-Fenster.
 - Papierkorb-Test (nachgestellter Papierkorb in `~/ExplorerTest/_trashtest`): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -trashTest <scratchpad>/trash.log`
 - Sprachen testen: `-AppleLanguages "(es)"` anhängen, mit `-snapshotPath` oder `-textDump <scratchpad>/texte.txt` (schreibt alle sichtbaren Texte).
+- Spalten-Test: `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest/Demo -columnTest <scratchpad>/col.log`. Bild vom Auswahlfenster: `-debugColumns YES -snapshotPath …`.
 - Tab-Test (öffnet 3 Tabs, schließt einen, prüft dass die App weiterläuft): `open -n build/Debug/MFExplorer.app --args -tabTest <scratchpad>/tabtest.log`
 - Absturzprotokolle: `~/Library/Logs/DiagnosticReports/MFExplorer-*.ips`. QLPreviewView nie selbst `close()` aufrufen (schließt sich mit dem Fenster). – schreibt PASS/FAIL ins Protokoll und beendet sich. Nach Änderungen an `FileOperations.swift` immer laufen lassen.
 
@@ -58,6 +59,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - `Network.swift`: Geräte im Netzwerk finden (Bonjour), verbinden (NetFS, macOS fragt nach dem Passwort), auswerfen. Ordner auf Servern werden im Baum im Hintergrund gelesen (`TreeNode.loadRemote`).
 - `Trash.swift`: Papierkorb (alle Papierkörbe zusammen wie im Finder), leeren, sofort löschen.
 - `DirectoryReader.sources`: „Programme“ zeigt `/Applications`, `~/Applications` und `/System/Applications` zusammen.
+- `Columns.swift`: alle Spalten der Detailansicht, Auswahlfenster, langsame Angaben (`FileDetails`, Spotlight-Index, nur bei Bedarf im Hintergrund). Sichtbare Spalten: Einstellung `visibleColumns` für alle Fenster, Reihenfolge und Breite merkt sich die Tabelle.
 - `Bars.swift`: Adress- (mit Suchfeld), Befehls- und Statusleiste. `PropertiesWindow.swift`: Eigenschaften-Fenster.
 - `IconView.swift`: Symbolansicht mit Vorschaubildern. `Preview.swift`: Vorschaubereich und Schnellansicht. `SettingsWindow.swift`: Einstellungen.
 - Tabs sind native macOS-Fenster-Tabs (jeder Tab = ein `MainWindowController`).

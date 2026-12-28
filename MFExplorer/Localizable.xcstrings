@@ -140,6 +140,29 @@
         }
       }
     },
+    "Abmessungen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abmessungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensiones"
+          }
+        }
+      }
+    },
     "Absteigend": {
       "extractionState": "manual",
       "localizations": {
@@ -297,6 +320,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar la carpeta actual en la barra lateral (⌃⌘R)"
+          }
+        }
+      }
+    },
+    "Album": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Álbum"
           }
         }
       }
@@ -554,6 +600,29 @@
         }
       }
     },
+    "Attribute": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attribute"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attributes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atributos"
+          }
+        }
+      }
+    },
     "Auch im Inhalt von Dateien suchen (Texte, PDFs, Word, Excel …). Nutzt den Suchindex von macOS.": {
       "extractionState": "manual",
       "localizations": {
@@ -619,6 +688,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta unidad no tiene papelera."
+          }
+        }
+      }
+    },
+    "Aufnahmedatum": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahmedatum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date Taken"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de captura"
           }
         }
       }
@@ -734,6 +826,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buscar actualizaciones automáticamente (una vez al día)"
+          }
+        }
+      }
+    },
+    "Autor / Interpret": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor / Interpret"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Author / Artist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor / Artista"
           }
         }
       }
@@ -895,6 +1010,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carpeta de inicio"
+          }
+        }
+      }
+    },
+    "Besitzer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besitzer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owner"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propietario"
           }
         }
       }
@@ -1106,6 +1244,29 @@
         }
       }
     },
+    "Dateiendung": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateiendung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File Extension"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extensión"
+          }
+        }
+      }
+    },
     "Dateiendungen immer anzeigen (z. B. „Bericht.docx“)": {
       "extractionState": "manual",
       "localizations": {
@@ -1125,6 +1286,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar siempre las extensiones de archivo (p. ej., «Informe.docx»)"
+          }
+        }
+      }
+    },
+    "Datum": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechas"
           }
         }
       }
@@ -1493,6 +1677,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta carpeta está vacía."
+          }
+        }
+      }
+    },
+    "Dokumente und Apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumente und Apps"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents and Apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentos y apps"
           }
         }
       }
@@ -2187,6 +2394,29 @@
         }
       }
     },
+    "Fertig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
     "Festplattenvollzugriff erlauben …": {
       "extractionState": "manual",
       "localizations": {
@@ -2206,6 +2436,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Permitir acceso total al disco…"
+          }
+        }
+      }
+    },
+    "Fotos, Musik und Videos": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos, Musik und Videos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos, Music and Videos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos, música y vídeos"
           }
         }
       }
@@ -2509,6 +2762,29 @@
         }
       }
     },
+    "Heruntergeladen von": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heruntergeladen von"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded From"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargado de"
+          }
+        }
+      }
+    },
     "Hilfe": {
       "extractionState": "manual",
       "localizations": {
@@ -2551,6 +2827,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aviso"
+          }
+        }
+      }
+    },
+    "Hinzugefügt am": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzugefügt am"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date Added"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de inclusión"
           }
         }
       }
@@ -2946,6 +3245,29 @@
         }
       }
     },
+    "Kamera": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara"
+          }
+        }
+      }
+    },
     "Kein Mail-Programm gefunden": {
       "extractionState": "manual",
       "localizations": {
@@ -3080,6 +3402,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "No hay subcarpetas"
+          }
+        }
+      }
+    },
+    "Kommentar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommentar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comentario"
           }
         }
       }
@@ -3287,6 +3632,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Morado"
+          }
+        }
+      }
+    },
+    "Länge": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Länge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Length"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración"
           }
         }
       }
@@ -4234,6 +4602,29 @@
         }
       }
     },
+    "Reihenfolge und Breite änderst du direkt in der Liste: Spaltentitel ziehen. Ein Klick auf den Titel sortiert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reihenfolge und Breite änderst du direkt in der Liste: Spaltentitel ziehen. Ein Klick auf den Titel sortiert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You change order and width right in the list: drag the column titles. Click a title to sort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El orden y el ancho se cambian directamente en la lista: arrastra los títulos de las columnas. Haz clic en un título para ordenar."
+          }
+        }
+      }
+    },
     "Rot": {
       "extractionState": "manual",
       "localizations": {
@@ -4414,6 +4805,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Puedes enviar tus comentarios a: {Adresse}"
+          }
+        }
+      }
+    },
+    "Schreibgeschützt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreibgeschützt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read-only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo lectura"
+          }
+        }
+      }
+    },
+    "Seiten": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Páginas"
           }
         }
       }
@@ -4648,6 +5085,75 @@
         }
       }
     },
+    "Spalten": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Columns"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Columnas"
+          }
+        }
+      }
+    },
+    "Spalten auswählen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spalten auswählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Columns"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir columnas"
+          }
+        }
+      }
+    },
+    "Spalten auswählen …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spalten auswählen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Columns…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir columnas…"
+          }
+        }
+      }
+    },
     "Speicherort öffnen": {
       "extractionState": "manual",
       "localizations": {
@@ -4667,6 +5173,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir ubicación del archivo"
+          }
+        }
+      }
+    },
+    "Standard wiederherstellen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard wiederherstellen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Defaults"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar valores"
           }
         }
       }
@@ -5039,6 +5568,29 @@
         }
       }
     },
+    "Titel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título"
+          }
+        }
+      }
+    },
     "Treffer im Namen": {
       "extractionState": "manual",
       "localizations": {
@@ -5334,6 +5886,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Moviendo a «{Ordner}»"
+          }
+        }
+      }
+    },
+    "Version": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión"
           }
         }
       }
@@ -5706,6 +6281,29 @@
         }
       }
     },
+    "Weitere Spalten …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Spalten …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More Columns…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más columnas…"
+          }
+        }
+      }
+    },
     "Wiederholen": {
       "extractionState": "manual",
       "localizations": {
@@ -5932,6 +6530,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fecha de acceso"
+          }
+        }
+      }
+    },
+    "Zuletzt geöffnet": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt geöffnet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date Last Opened"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de la última apertura"
           }
         }
       }

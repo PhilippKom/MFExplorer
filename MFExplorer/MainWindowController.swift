@@ -739,6 +739,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         fileListVC.setSort(key: key)
     }
 
+    @objc func chooseColumns(_ sender: Any?) { ColumnChooserWindowController.show(over: window) }
+
     @objc func sortAscending(_ sender: Any?) { fileListVC.setSort(ascending: true) }
     @objc func sortDescending(_ sender: Any?) { fileListVC.setSort(ascending: false) }
 
@@ -767,7 +769,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     private func makeSortMenu() -> NSMenu {
         let menu = NSMenu()
-        for column in FileListViewController.columns {
+        // Only the columns that are shown, otherwise the menu gets too long
+        let chosen = Column.chosen
+        for column in Column.all where column.id == "name" || chosen.contains(column.id) || column.id == fileListVC.sortKey {
             let item = NSMenuItem(title: column.title, action: #selector(sortByColumn(_:)), keyEquivalent: "")
             item.representedObject = column.id
             menu.addItem(item)
@@ -775,6 +779,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: L("Aufsteigend"), action: #selector(sortAscending(_:)), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: L("Absteigend"), action: #selector(sortDescending(_:)), keyEquivalent: ""))
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem(title: L("Spalten auswählen …"), action: #selector(chooseColumns(_:)), keyEquivalent: ""))
         return menu
     }
 
@@ -785,6 +791,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             item.representedObject = mode.rawValue
             menu.addItem(item)
         }
+        let columns = NSMenu()
+        fileListVC.fillColumnMenu(columns)
+        menu.addItem(.separator())
+        menu.addItem(submenuItem(L("Spalten"), columns))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: L("Seitenleiste"), action: #selector(toggleSidebarPane(_:)), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: L("Vorschaubereich"), action: #selector(togglePreviewPane(_:)), keyEquivalent: ""))
