@@ -14,6 +14,9 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 
 ## Sicherheitsregeln (immer)
 - Löschen = immer „in den Papierkorb“ (`FileManager.trashItem`), nie `removeItem` auf Nutzerdaten.
+  - Ausnahme (vom Nutzer am 28.12.2026 freigegeben): endgültig löschen nur für Dinge **im Papierkorb** oder auf **Laufwerken ohne Papierkorb**, immer mit Nachfrage, die man nicht abschalten kann. Nur über `FileOps.askAndDelete` / `emptyTrash` in `Trash.swift`, geprüft durch `TrashBin.mayDeleteForGood` (nie ganze Laufwerke).
+  - Beim Verschieben von bzw. Ersetzen auf Laufwerken ohne Papierkorb wird das Original erst entfernt, wenn die Kopie vollständig da ist.
+  - Den echten Papierkorb des Nutzers beim Testen nie leeren, nur `TrashBin.testRoot` benutzen.
 - Nie still überschreiben: bei Namenskonflikt „Ersetzen / Überspringen / Beide behalten“ fragen.
 - Jede Dateioperation muss per Cmd+Z rückgängig gemacht werden können (UndoManager).
 - Eigene Tests nur in `~/ExplorerTest` mit selbst erzeugten Dummy-Dateien. **Niemals** Dateioperationen auf den echten Ordnern des Nutzers ausführen.
@@ -40,6 +43,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - Feedback-Test (schreibt die vorbereitete Mail ins Protokoll, öffnet nichts): `open -n build/Debug/MFExplorer.app --args -feedbackTest <scratchpad>/feedback.log [-feedbackAddress test@example.com]`. Die echte Empfänger-Adresse steht in `Config/Info.plist` unter `MFFeedbackEmail` (nie die private Adresse des Nutzers).
 - Aktualisierungs-Test (erscheinen Änderungen anderer Programme in Liste und Baum? arbeitet nur in `~/ExplorerTest/_watchtest`, Dauer ca. 25 Sek.): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -watchTest <scratchpad>/watch.log`
 - Netzwerk-Test (simuliert ein Gerät und einen Server nur auf diesem Mac): `Tools/test/network_test.sh <scratchpad>/net.log`. Verbinden-Aufrufe an 127.0.0.1 zeigen im Debug-Build keine macOS-Fenster.
+- Papierkorb-Test (nachgestellter Papierkorb in `~/ExplorerTest/_trashtest`): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -trashTest <scratchpad>/trash.log`
 - Sprachen testen: `-AppleLanguages "(es)"` anhängen, mit `-snapshotPath` oder `-textDump <scratchpad>/texte.txt` (schreibt alle sichtbaren Texte).
 - Tab-Test (öffnet 3 Tabs, schließt einen, prüft dass die App weiterläuft): `open -n build/Debug/MFExplorer.app --args -tabTest <scratchpad>/tabtest.log`
 - Absturzprotokolle: `~/Library/Logs/DiagnosticReports/MFExplorer-*.ips`. QLPreviewView nie selbst `close()` aufrufen (schließt sich mit dem Fenster). – schreibt PASS/FAIL ins Protokoll und beendet sich. Nach Änderungen an `FileOperations.swift` immer laufen lassen.
@@ -51,6 +55,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - `SidebarViewController.swift`: Baum (unabhängig von der Hauptansicht).
 - `FolderWatcher.swift`: meldet Änderungen in den angezeigten Ordnern (FSEvents), benutzt von Liste und Baum.
 - `Network.swift`: Geräte im Netzwerk finden (Bonjour), verbinden (NetFS, macOS fragt nach dem Passwort), auswerfen. Ordner auf Servern werden im Baum im Hintergrund gelesen (`TreeNode.loadRemote`).
+- `Trash.swift`: Papierkorb (alle Papierkörbe zusammen wie im Finder), leeren, sofort löschen.
 - `DirectoryReader.sources`: „Programme“ zeigt `/Applications`, `~/Applications` und `/System/Applications` zusammen.
 - `Bars.swift`: Adress- (mit Suchfeld), Befehls- und Statusleiste. `PropertiesWindow.swift`: Eigenschaften-Fenster.
 - `IconView.swift`: Symbolansicht mit Vorschaubildern. `Preview.swift`: Vorschaubereich und Schnellansicht. `SettingsWindow.swift`: Einstellungen.

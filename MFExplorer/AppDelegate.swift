@@ -54,6 +54,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let test = DebugNetworkTest(controller: controller, logPath: path, server: UserDefaults.standard.string(forKey: "networkTestServer") ?? "")
             Task { @MainActor in await test.run() }
         }
+        if let path = UserDefaults.standard.string(forKey: "trashTest"), let controller = windowControllers.first {
+            let test = DebugTrashTest(controller: controller, logPath: path)
+            Task { @MainActor in await test.run() }
+        }
         if let path = UserDefaults.standard.string(forKey: "textDump"), let controller = windowControllers.first {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { DebugTextDump.run(controller, to: path) }
         }
@@ -394,6 +398,7 @@ enum MainMenu {
             item(L("Im Finder zeigen"), #selector(MainWindowController.revealInFinder(_:)), "r", [.command, .option]),
             sep(),
             item(L("In den Papierkorb legen"), #selector(MainWindowController.moveToTrash(_:)), backspace),
+            item(L("Papierkorb leeren …"), #selector(MainWindowController.emptyTrash(_:)), backspace, [.command, .shift]),
             sep(),
             item(L("Fenster schließen"), #selector(NSWindow.performClose(_:)), "w"),
         ])

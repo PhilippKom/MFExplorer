@@ -275,3 +275,25 @@ Netzwerk,„{Name}“ konnte nicht ausgeworfen werden,“{Name}” Couldn’t Be
 Netzwerk,Vielleicht benutzt noch ein Programm eine Datei darauf.,Maybe an app is still using a file on it.,Quizá una app todavía está usando un archivo de esta unidad.,
 macOS-Frage,"MFExplorer zeigt Computer und Netzlaufwerke in deinem lokalen Netzwerk, damit du ihre Dateien öffnen kannst.",MFExplorer shows computers and network drives in your local network so you can open their files.,MFExplorer muestra los ordenadores y las unidades de tu red local para que puedas abrir sus archivos.,"Steht im Fenster, mit dem macOS nach dem Netzwerkzugriff fragt"
 Allgemein,„{Name}“,“{Name}”,«{Name}»,Anführungszeichen um Datei- und Ordnernamen
+Papierkorb,Papierkorb,Trash,Papelera,In der Seitenleiste
+Papierkorb,Papierkorb leeren …,Empty Trash…,Vaciar papelera…,Menü Ablage und Rechtsklick-Menü
+Papierkorb,Papierkorb leeren,Empty Trash,Vaciar papelera,Knopf
+Papierkorb,Alles im Papierkorb endgültig löschen (⇧⌘⌫),Permanently delete everything in the Trash (⇧⌘⌫),Eliminar definitivamente todo el contenido de la papelera (⇧⌘⌫),Hinweis beim Draufzeigen
+Papierkorb,Papierkorb leeren?,Empty Trash?,¿Vaciar la papelera?,Frage
+Papierkorb,{Anzahl} Elemente werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.,{Anzahl} items will be permanently deleted. You can’t undo this.,{Anzahl} elementos se eliminarán definitivamente. Esta acción no se puede deshacer.,Frage
+Papierkorb,„{Name}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.,“{Name}” will be permanently deleted. You can’t undo this.,«{Name}» se eliminará definitivamente. Esta acción no se puede deshacer.,Frage
+Papierkorb,Das betrifft auch gelöschte Dateien aus iCloud Drive und auf angeschlossenen Laufwerken.,This includes deleted files from iCloud Drive and on connected drives.,Esto incluye los archivos eliminados de iCloud Drive y de las unidades conectadas.,Frage
+Papierkorb,Der Papierkorb ist leer.,The Trash is empty.,La papelera está vacía.,In der leeren Dateiliste
+Papierkorb,Der Papierkorb ist schon leer.,The Trash is already empty.,La papelera ya está vacía.,Meldung nach „Papierkorb leeren“
+Papierkorb,Kein Zugriff auf den Papierkorb,No Access to the Trash,No hay acceso a la papelera,
+Papierkorb,macOS erlaubt das erst mit dem Festplattenvollzugriff (Systemeinstellungen → Datenschutz & Sicherheit).,macOS only allows this with Full Disk Access (System Settings → Privacy & Security).,macOS solo lo permite con el acceso total al disco (Ajustes del Sistema → Privacidad y seguridad).,
+Papierkorb,Sofort löschen …,Delete Immediately…,Eliminar inmediatamente…,Rechtsklick-Menü im Papierkorb
+Papierkorb,Sofort löschen,Delete Immediately,Eliminar inmediatamente,Knopf
+Papierkorb,Sofort löschen (⌫),Delete immediately (⌫),Eliminar inmediatamente (⌫),"Hinweis beim Draufzeigen, im Papierkorb"
+Papierkorb,Endgültig löschen?,Delete Permanently?,¿Eliminar definitivamente?,Frage
+Papierkorb,Auf diesem Laufwerk gibt es keinen Papierkorb.,This drive has no Trash.,Esta unidad no tiene papelera.,Bei vielen Netzlaufwerken
+Papierkorb,Wird gelöscht …,Deleting…,Eliminando…,Titel des Fortschrittsfensters
+Papierkorb,Nicht alles konnte gelöscht werden,Not Everything Could Be Deleted,No se ha podido eliminar todo,
+Papierkorb,„{Name}“ ist nicht mehr im Papierkorb.,“{Name}” is no longer in the Trash.,«{Name}» ya no está en la papelera.,Wenn Rückgängig nicht mehr geht
+Papierkorb,"Bei „Ersetzen“ wird das vorhandene Element endgültig gelöscht, denn auf diesem Laufwerk gibt es keinen Papierkorb.","If you choose “Replace”, the existing item is permanently deleted, because this drive has no Trash.","Si eliges «Reemplazar», el elemento existente se eliminará definitivamente, porque esta unidad no tiene papelera.",
+Papierkorb,Die Kopie ist nicht vollständig. Das Original wurde deshalb nicht gelöscht.,"The copy is incomplete, so the original was not deleted.","La copia no está completa, por eso no se ha eliminado el original.",Beim Verschieben von einem Netzlaufwerk

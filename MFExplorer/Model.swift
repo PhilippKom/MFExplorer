@@ -185,7 +185,7 @@ enum DirectoryReader {
         for extra in sources(of: url).dropFirst() {
             let known = Set(urls.map(\.lastPathComponent))
             // Apps with the same name stay both visible, folders like "Dienstprogramme" appear only once.
-            urls += ((try? read(extra)) ?? []).filter { !known.contains($0.lastPathComponent) || $0.pathExtension == "app" }
+            urls += ((try? read(extra)) ?? []).filter { !known.contains($0.lastPathComponent) || $0.pathExtension == "app" || TrashBin.isHome(url) }
         }
         if isApplications(url), !urls.contains(where: { $0.lastPathComponent == "Safari.app" }),
            FileManager.default.fileExists(atPath: safari.path) { urls.append(safari) }
@@ -203,6 +203,7 @@ enum DirectoryReader {
             return [url, FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications"), URL(fileURLWithPath: "/System/Applications")]
         case "/Applications/Utilities":
             return [url, URL(fileURLWithPath: "/System/Applications/Utilities")]
+        case TrashBin.home.path: return TrashBin.roots
         default: return [url]
         }
     }

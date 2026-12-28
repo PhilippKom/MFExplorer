@@ -368,6 +368,9 @@ final class CommandBarView: NSView {
     private let shareButton = BarButton.make(symbol: "square.and.arrow.up", tip: L("Teilen"), action: #selector(MainWindowController.shareItems(_:)))
     private let trashButton = BarButton.make(symbol: "trash", tip: L("In den Papierkorb legen (⌫)"), action: #selector(MainWindowController.moveToTrash(_:)))
     private let undoButton = BarButton.make(symbol: "arrow.uturn.backward", tip: L("Rückgängig (⌘Z)"), action: Selector(("undo:")))
+    /// Only visible while the Trash is shown.
+    private let emptyTrashButton = BarButton.make(symbol: "trash.slash", title: L("Papierkorb leeren"), tip: L("Alles im Papierkorb endgültig löschen (⇧⌘⌫)"),
+                                                  action: #selector(MainWindowController.emptyTrash(_:)))
     private let previewButton = BarButton.make(symbol: "sidebar.right", title: L("Vorschau"), tip: L("Vorschaubereich ein/aus (⌥⌘P)"),
                                                action: #selector(MainWindowController.togglePreviewPane(_:)))
 
@@ -404,6 +407,8 @@ final class CommandBarView: NSView {
         stack.addView(BarButton.separator(), in: .leading)
         stack.addView(undoButton, in: .leading)
         stack.addView(more, in: .leading)
+        stack.addView(emptyTrashButton, in: .trailing)
+        emptyTrashButton.isHidden = true
         stack.addView(reveal, in: .trailing)
         stack.addView(previewButton, in: .trailing)
         previewButton.setButtonType(.pushOnPushOff)
@@ -413,6 +418,11 @@ final class CommandBarView: NSView {
 
     func setPreviewVisible(_ visible: Bool) {
         previewButton.state = visible ? .on : .off
+    }
+
+    func setShowsTrash(_ inTrash: Bool) {
+        emptyTrashButton.isHidden = !inTrash
+        trashButton.toolTip = inTrash ? L("Sofort löschen (⌫)") : L("In den Papierkorb legen (⌫)")
     }
 
     func update(hasSelection: Bool, canModify: Bool, canPaste: Bool, canUndo: Bool) {

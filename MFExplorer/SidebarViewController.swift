@@ -287,8 +287,9 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         ]
         let iCloud = home.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs")
         if DirectoryReader.isDirectory(iCloud) { list.append((iCloud, "icloud")) }
+        list.append((TrashBin.home, "trash"))
         reuse(places, list.map { url, symbol in
-            let title = url == iCloud ? "iCloud Drive" : fm.displayName(atPath: url.path)
+            let title = url == iCloud ? "iCloud Drive" : url == TrashBin.home ? L("Papierkorb") : fm.displayName(atPath: url.path)
             return (url, { TreeNode(kind: .place, url: url, title: title, symbol: symbol) })
         })
     }
@@ -482,6 +483,9 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
             let cell = outlineView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("Header"), owner: self) as? NSTableCellView
                 ?? Cells.textCell("Header")
             cell.textField?.stringValue = node.title
+            // Set explicitly: macOS styles headers only on the first load, not when a section is reloaded.
+            cell.textField?.font = .systemFont(ofSize: 11, weight: .semibold)
+            cell.textField?.textColor = .secondaryLabelColor
             return cell
         }
         let canEject = node.kind == .volume && node.url.map(NetworkConnection.canEject) == true
@@ -583,7 +587,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         guard row >= 0, let node = outline.item(atRow: row) as? TreeNode, node.kind != .section, node.kind != .action else { return }
         delegate?.sidebar(self, buildMenu: menu, node: node)
 
-        guard node.isFolder, let url = node.url else { return }
+        guard node.isFolder, let url = node.url, !TrashBin.contains(url) else { return }
         menu.addItem(.separator())
         let isFavorite = Settings.shared.favorites.contains(url)
         let pin = NSMenuItem(title: isFavorite ? L("Von Favoriten lösen") : L("An Favoriten anheften"),

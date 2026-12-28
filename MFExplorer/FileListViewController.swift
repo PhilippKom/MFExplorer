@@ -330,6 +330,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         let nc = NotificationCenter.default
         nc.addObserver(self, selector: #selector(settingsChanged), name: .settingsChanged, object: nil)
         nc.addObserver(self, selector: #selector(clipboardChanged), name: .clipboardChanged, object: nil)
+        nc.addObserver(self, selector: #selector(appBecameActive), name: .filesChanged, object: nil)   // also covers servers
         nc.addObserver(self, selector: #selector(appBecameActive), name: NSApplication.didBecomeActiveNotification, object: nil)
     }
 
@@ -426,7 +427,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
             items = list
             sortItems()
             if items.isEmpty {
-                showMessage(L("Dieser Ordner ist leer."), button: false)
+                showMessage(folderURL.map(TrashBin.isHome) == true ? L("Der Papierkorb ist leer.") : L("Dieser Ordner ist leer."), button: false)
             } else {
                 messageStack.isHidden = true
             }

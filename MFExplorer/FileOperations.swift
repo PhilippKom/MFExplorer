@@ -12,12 +12,16 @@ enum FileChange {
     case moved(from: URL, to: URL)
     case created(URL)
     case trashed(original: URL, trashURL: URL)
+    /// An empty folder was removed (after moving its contents away on a drive without a Trash).
+    case removedEmptyFolder(URL)
 }
 
 enum TransferKind { case copy, move }
 
 struct OpError: LocalizedError {
     let message: String
+    /// The drive has no Trash (many servers).
+    var noTrash = false
     var errorDescription: String? { message }
 }
 
@@ -34,6 +38,7 @@ final class FileOps {
     #if DEBUG
     /// Self-test: collect error messages instead of showing alerts.
     static var collectedErrors: [String]?
+    static var debugReplaceConflicts = false
     #endif
 
     // MARK: - Helpers
@@ -61,6 +66,7 @@ final class FileOps {
         do {
             try fm.trashItem(at: url, resultingItemURL: &result)
         } catch {
+            if TrashBin.isNoTrashError(error) { throw OpError(message: L("Auf diesem Laufwerk gibt es keinen Papierkorb."), noTrash: true) }
             throw OpError(message: L("„{Name}“ konnte nicht in den Papierkorb gelegt werden. Es wurde nichts gelöscht. ({Grund})", url.lastPathComponent, error.localizedDescription))
         }
         return (result as URL?) ?? url
@@ -113,6 +119,7 @@ final class FileOps {
     private func revert(_ changes: [FileChange], name: String) {
         var done: [FileChange] = []
         var errors: [String] = []
+        var withoutTrash: [URL] = []
         for change in changes.reversed() {
             do {
                 switch change {
@@ -122,10 +129,19 @@ final class FileOps {
                     done.append(.moved(from: to, to: from))
                 case .created(let url):
                     guard exists(url) else { continue }
+                    if !TrashBin.isAvailable(for: url) {
+                        // Our copy on a server: empty folders just go away, for everything else we ask below.
+                        if isPlainFolder(url), rmdir(url.path) == 0 { done.append(.removedEmptyFolder(url)) } else { withoutTrash.append(url) }
+                        continue
+                    }
                     let location = try trash(url)
                     done.append(.trashed(original: url, trashURL: location))
+                case .removedEmptyFolder(let url):
+                    try fm.createDirectory(at: url, withIntermediateDirectories: false)
+                    done.append(.created(url))
                 case .trashed(let original, let trashURL):
                     if exists(original) { throw OpError(message: L("„{Name}“ gibt es dort schon wieder.", original.lastPathComponent)) }
+                    if !exists(trashURL) { throw OpError(message: L("„{Name}“ ist nicht mehr im Papierkorb.", original.lastPathComponent)) }
                     try fm.moveItem(at: trashURL, to: original)
                     done.append(.moved(from: trashURL, to: original))
                 }
@@ -135,6 +151,7 @@ final class FileOps {
         }
         registerUndo(done, name: name)   // becomes L("Wiederholen")
         Self.showErrors(L("Nicht alles konnte rückgängig gemacht werden."), errors)
+        if !withoutTrash.isEmpty { askAndDelete(withoutTrash) }
     }
 
     /// Small "Umbenennen" dialog (used in the tree and the icon view). nil = cancelled.
@@ -161,19 +178,23 @@ final class FileOps {
 
     // MARK: - Simple operations (fast, on the main thread)
 
-    func trashItems(_ urls: [URL]) {
+    /// Items on drives without a Trash can only be deleted for good – that is asked separately.
+    func trashItems(_ urls: [URL], completion: (() -> Void)? = nil) {
         var changes: [FileChange] = []
         var errors: [String] = []
+        var withoutTrash: [URL] = []
         for url in urls {
             do {
                 let location = try trash(url)
                 changes.append(.trashed(original: url, trashURL: location))
             } catch {
-                errors.append(error.localizedDescription)
+                if (error as? OpError)?.noTrash == true { withoutTrash.append(url) } else { errors.append(error.localizedDescription) }
             }
         }
         registerUndo(changes, name: L("In den Papierkorb legen"))
         Self.showErrors(L("Fehler beim Löschen"), errors)
+        completion?()
+        if !withoutTrash.isEmpty { askAndDelete(withoutTrash, completion: completion) }
     }
 
     /// Returns the new URL, or nil if nothing was renamed.
@@ -271,13 +292,17 @@ final class FileOps {
 
     /// nil = user pressed "Abbrechen".
     private func askConflict(existing: URL, incoming: URL, offerApplyAll: Bool) -> (ConflictAction, Bool)? {
+        #if DEBUG
+        if Self.debugReplaceConflicts { return (.replace, true) }
+        #endif
         let alert = NSAlert()
         alert.messageText = L("„{Name}“ gibt es im Ziel schon.", existing.lastPathComponent)
         alert.informativeText = """
             \(L("Vorhanden: {Beschreibung}", describe(existing)))
             \(L("Neu: {Beschreibung}", describe(incoming)))
 
-            \(L("Bei „Ersetzen“ kommt das vorhandene Element in den Papierkorb."))
+            \(TrashBin.isAvailable(for: existing) ? L("Bei „Ersetzen“ kommt das vorhandene Element in den Papierkorb.")
+                                                 : L("Bei „Ersetzen“ wird das vorhandene Element endgültig gelöscht, denn auf diesem Laufwerk gibt es keinen Papierkorb."))
             """
         alert.icon = NSWorkspace.shared.icon(forFile: existing.path)
         alert.addButton(withTitle: L("Beide behalten"))
@@ -392,6 +417,12 @@ final class FileOps {
 
     /// Copies or moves `sources` into `folder`. Big jobs show a progress window with "Abbrechen".
     func transfer(_ sources: [URL], into folder: URL, kind: TransferKind, completion: (([URL]) -> Void)? = nil) {
+        if TrashBin.contains(folder) {   // cut + paste or dragged into the Trash
+            let outside = sources.filter { !TrashBin.contains($0) && !DirectoryReader.isSystemItem($0) }
+            if kind == .move, !outside.isEmpty { trashItems(outside) } else { NSSound.beep() }
+            completion?([])
+            return
+        }
         guard let transferPlan = plan(sources, into: folder, kind: kind),
               !transferPlan.items.isEmpty || !transferPlan.merged.isEmpty else { return }
         let items = transferPlan.items
@@ -413,17 +444,43 @@ final class FileOps {
                 if job.isCancelled { break }
                 job.beginItem(index, name: item.source.lastPathComponent)
                 do {
+                    var setAside: URL?   // replaced item on a drive without a Trash: deleted only after the new one is safely there
                     if let old = item.replacing {
-                        let location = try self.trash(old)
-                        changes.append(.trashed(original: old, trashURL: location))
+                        if TrashBin.isAvailable(for: old) {
+                            let location = try self.trash(old)
+                            changes.append(.trashed(original: old, trashURL: location))
+                        } else {
+                            let aside = old.deletingLastPathComponent().appendingPathComponent(".MFExplorer-\(UUID().uuidString)")
+                            try self.fm.moveItem(at: old, to: aside)
+                            setAside = aside
+                        }
+                    }
+                    var arrived = false
+                    defer {
+                        if let setAside {
+                            if arrived {
+                                _ = try? self.fm.removeItem(at: setAside)   // agreed to with "Ersetzen"
+                            } else {
+                                // Copying failed: put the old one back (next to a leftover, if there is one).
+                                let back = self.exists(item.destination) ? self.uniqueURL(for: item.destination, in: item.destination.deletingLastPathComponent()) : item.destination
+                                _ = try? self.fm.moveItem(at: setAside, to: back)
+                            }
+                        }
                     }
                     if instant[index] {
                         try self.fm.moveItem(at: item.source, to: item.destination)
+                        arrived = true
                         changes.append(.moved(from: item.source, to: item.destination))
                     } else {
+                        let sourceHasTrash = kind == .copy || TrashBin.isAvailable(for: item.source)
                         try self.copyWithProgress(item.source, to: item.destination, job: job)
-                        changes.append(.created(item.destination))
-                        if kind == .move {
+                        arrived = true
+                        if !sourceHasTrash {
+                            try self.finishMoveWithoutTrash(item, changes: &changes)
+                        } else {
+                            changes.append(.created(item.destination))
+                        }
+                        if kind == .move && sourceHasTrash {
                             let location = try self.trash(item.source)
                             changes.append(.trashed(original: item.source, trashURL: location))
                         }
@@ -438,8 +495,12 @@ final class FileOps {
             if kind == .move && !job.isCancelled {
                 for source in transferPlan.emptiedSources {
                     let left = ((try? self.fm.contentsOfDirectory(atPath: source.path)) ?? []).filter { $0 != ".DS_Store" }
-                    guard left.isEmpty, let location = try? self.trash(source) else { continue }
-                    changes.append(.trashed(original: source, trashURL: location))
+                    guard left.isEmpty else { continue }
+                    if let location = try? self.trash(source) {
+                        changes.append(.trashed(original: source, trashURL: location))
+                    } else if !TrashBin.isAvailable(for: source), rmdir(source.path) == 0 {   // removes only really empty folders
+                        changes.append(.removedEmptyFolder(source))
+                    }
                 }
             }
             for merged in transferPlan.merged where !results.contains(merged) { results.append(merged) }
@@ -451,6 +512,22 @@ final class FileOps {
                 if !cancelled { self.showMergeNotice(transferPlan.merged, kind: kind) }
                 completion?(results)
             }
+        }
+    }
+
+    /// Moving away from a drive without a Trash: the original is removed only if the copy is complete.
+    private func finishMoveWithoutTrash(_ item: TransferItem, changes: inout [FileChange]) throws {
+        let source = FolderStats.compute([item.source]) { false }, copy = FolderStats.compute([item.destination]) { false }
+        guard source.files == copy.files, source.folders == copy.folders, source.bytes == copy.bytes else {
+            changes.append(.created(item.destination))
+            throw OpError(message: L("Die Kopie ist nicht vollständig. Das Original wurde deshalb nicht gelöscht."))
+        }
+        do {
+            try fm.removeItem(at: item.source)
+            changes.append(.moved(from: item.source, to: item.destination))
+        } catch {
+            changes.append(.created(item.destination))
+            throw error
         }
     }
 
@@ -479,7 +556,10 @@ final class FileOps {
         let result = copyfile(source.path, destination.path, state, flags)
         if result != 0 {
             let code = errno
-            if exists(destination) { _ = try? trash(destination) }   // remove our half-finished copy
+            // Remove our half-finished copy (EEXIST: the item there is not ours).
+            if code != EEXIST, exists(destination), (try? trash(destination)) == nil, !TrashBin.isAvailable(for: destination) {
+                _ = try? fm.removeItem(at: destination)
+            }
             if job.isCancelled { throw OpError(message: L("Abgebrochen")) }
             throw NSError(domain: NSPOSIXErrorDomain, code: Int(code))
         }
@@ -800,6 +880,9 @@ enum DropRules {
 
     static func operation(_ info: NSDraggingInfo, into folder: URL) -> NSDragOperation {
         let list = urls(info)
+        if TrashBin.contains(folder) {
+            return list.contains { TrashBin.contains($0) || DirectoryReader.isSystemItem($0) } || list.isEmpty ? [] : .move
+        }
         if list.isEmpty { return hasPromises(info) ? .copy : [] }
         let target = folder.standardizedFileURL.path
         for url in list {
@@ -849,7 +932,7 @@ enum DropRules {
     static func accept(_ info: NSDraggingInfo, into folder: URL, completion: (([URL]) -> Void)? = nil) -> Bool {
         let list = urls(info)
         if !list.isEmpty {
-            let kind = kind(for: list, into: folder, info: info)
+            let kind = TrashBin.contains(folder) ? .move : kind(for: list, into: folder, info: info)
             // Let the drag finish first, then ask questions / show progress.
             DispatchQueue.main.async {
                 FileOps.shared.transfer(list, into: folder, kind: kind, completion: completion)

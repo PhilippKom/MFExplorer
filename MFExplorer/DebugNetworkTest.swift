@@ -67,11 +67,48 @@ final class DebugNetworkTest {
             lines.append("  Meldungen beim Kopieren: \(FileOps.collectedErrors ?? [])")
 
             FileOps.collectedErrors = []
+            FileOps.debugDeleteAnswer = false
             FileOps.shared.trashItems([folder.appendingPathComponent("vomServer.txt")])
             let exists = FileManager.default.fileExists(atPath: folder.appendingPathComponent("vomServer.txt").path)
+            await pause(0.5)
             lines.append("  Papierkorb auf dem Server: Datei noch da=\(exists), Meldung=\(FileOps.collectedErrors ?? [])")
-            check("Ohne Papierkorb wird nichts gelöscht", !exists || FileOps.collectedErrors?.isEmpty == false)
-            if !exists { FileOps.shared.undoManager.undo() }
+            check("Ohne Papierkorb wird erst gefragt", exists && FileOps.debugQuestions.count == 1)
+            FileOps.collectedErrors = []
+
+            // Drive without a Trash: everything only after the question
+            let fm = FileManager.default
+            let remote = folder.appendingPathComponent("vomServer.txt"), remoteCopy = folder.appendingPathComponent("lokal.txt")
+            check("Ganzes Laufwerk darf nie gelöscht werden", !TrashBin.mayDeleteForGood(folder) && !TrashBin.mayDeleteForGood(URL(fileURLWithPath: "/Volumes")))
+            FileOps.debugDeleteAnswer = false
+            FileOps.shared.askAndDelete([remote])
+            await pause(1)
+            check("Sofort löschen: Abbrechen lässt die Datei da", fm.fileExists(atPath: remote.path))
+
+            FileOps.debugReplaceConflicts = true
+            try? Data("neuer Inhalt".utf8).write(to: root.appendingPathComponent("lokal.txt"))
+            done = false
+            FileOps.shared.transfer([root.appendingPathComponent("lokal.txt")], into: folder, kind: .copy) { _ in done = true }
+            await expect("Ersetzen auf dem Server") { done && (try? String(contentsOf: remoteCopy, encoding: .utf8)) == "neuer Inhalt" }
+            let hidden = ((try? fm.contentsOfDirectory(atPath: folder.path)) ?? []).filter { $0.hasPrefix(".MFExplorer") }
+            check("Ersetzen lässt keine Reste liegen", hidden.isEmpty)
+            FileOps.debugReplaceConflicts = false
+
+            let local = root.appendingPathComponent("ziel")
+            try? fm.createDirectory(at: local, withIntermediateDirectories: true)
+            done = false
+            FileOps.shared.transfer([remote], into: local, kind: .move) { _ in done = true }
+            let moved = local.appendingPathComponent("vomServer.txt")
+            await expect("Vom Server wegverschieben") { done && fm.fileExists(atPath: moved.path) && !fm.fileExists(atPath: remote.path) }
+            FileOps.shared.undoManager.undo()
+            await expect("Wegverschieben rückgängig") { !fm.fileExists(atPath: moved.path) && fm.fileExists(atPath: remote.path) }
+
+            FileOps.debugDeleteAnswer = true
+            FileOps.shared.trashItems([remoteCopy])
+            await expect("Sofort löschen mit Ja") { !fm.fileExists(atPath: remoteCopy.path) }
+            check("Andere Datei auf dem Server ist noch da", fm.fileExists(atPath: remote.path))
+            lines.append("  Fragen: \(FileOps.debugQuestions)")
+            lines.append("  Meldungen: \(FileOps.collectedErrors ?? [])")
+            FileOps.debugDeleteAnswer = nil
             FileOps.collectedErrors = []
 
             var ejected: Bool?

@@ -370,6 +370,29 @@
         }
       }
     },
+    "Alles im Papierkorb endgültig löschen (⇧⌘⌫)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles im Papierkorb endgültig löschen (⇧⌘⌫)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permanently delete everything in the Trash (⇧⌘⌫)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar definitivamente todo el contenido de la papelera (⇧⌘⌫)"
+          }
+        }
+      }
+    },
     "Als ZIP komprimieren": {
       "extractionState": "manual",
       "localizations": {
@@ -577,6 +600,29 @@
         }
       }
     },
+    "Auf diesem Laufwerk gibt es keinen Papierkorb.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Laufwerk gibt es keinen Papierkorb."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This drive has no Trash."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta unidad no tiene papelera."
+          }
+        }
+      }
+    },
     "Aufsteigend": {
       "extractionState": "manual",
       "localizations": {
@@ -734,6 +780,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Si eliges «Reemplazar», el elemento existente se traslada a la papelera."
+          }
+        }
+      }
+    },
+    "Bei „Ersetzen“ wird das vorhandene Element endgültig gelöscht, denn auf diesem Laufwerk gibt es keinen Papierkorb.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei „Ersetzen“ wird das vorhandene Element endgültig gelöscht, denn auf diesem Laufwerk gibt es keinen Papierkorb."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you choose “Replace”, the existing item is permanently deleted, because this drive has no Trash."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si eliges «Reemplazar», el elemento existente se eliminará definitivamente, porque esta unidad no tiene papelera."
           }
         }
       }
@@ -922,6 +991,29 @@
         }
       }
     },
+    "Das betrifft auch gelöschte Dateien aus iCloud Drive und auf angeschlossenen Laufwerken.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das betrifft auch gelöschte Dateien aus iCloud Drive und auf angeschlossenen Laufwerken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This includes deleted files from iCloud Drive and on connected drives."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto incluye los archivos eliminados de iCloud Drive y de las unidades conectadas."
+          }
+        }
+      }
+    },
     "Datei": {
       "extractionState": "manual",
       "localizations": {
@@ -1106,6 +1198,52 @@
         }
       }
     },
+    "Der Papierkorb ist leer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Papierkorb ist leer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Trash is empty."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La papelera está vacía."
+          }
+        }
+      }
+    },
+    "Der Papierkorb ist schon leer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Papierkorb ist schon leer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Trash is already empty."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La papelera ya está vacía."
+          }
+        }
+      }
+    },
     "Der leere Quellordner liegt im Papierkorb.": {
       "extractionState": "manual",
       "localizations": {
@@ -1171,6 +1309,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "La tecla Suprimir (fn + ⌫) siempre traslada a la papelera."
+          }
+        }
+      }
+    },
+    "Die Kopie ist nicht vollständig. Das Original wurde deshalb nicht gelöscht.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kopie ist nicht vollständig. Das Original wurde deshalb nicht gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The copy is incomplete, so the original was not deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia no está completa, por eso no se ha eliminado el original."
           }
         }
       }
@@ -1631,6 +1792,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elementos dentro"
+          }
+        }
+      }
+    },
+    "Endgültig löschen?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endgültig löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Permanently?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar definitivamente?"
           }
         }
       }
@@ -2785,6 +2969,29 @@
         }
       }
     },
+    "Kein Zugriff auf den Papierkorb": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Zugriff auf den Papierkorb"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Access to the Trash"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay acceso a la papelera"
+          }
+        }
+      }
+    },
     "Kein Zugriff auf diesen Ordner. macOS erlaubt das erst nach deiner Freigabe.": {
       "extractionState": "manual",
       "localizations": {
@@ -3636,6 +3843,29 @@
         }
       }
     },
+    "Nicht alles konnte gelöscht werden": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht alles konnte gelöscht werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Everything Could Be Deleted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido eliminar todo"
+          }
+        }
+      }
+    },
     "Nicht alles konnte rückgängig gemacht werden.": {
       "extractionState": "manual",
       "localizations": {
@@ -3839,6 +4069,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ubicación"
+          }
+        }
+      }
+    },
+    "Papierkorb": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papierkorb"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trash"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papelera"
+          }
+        }
+      }
+    },
+    "Papierkorb leeren": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papierkorb leeren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty Trash"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaciar papelera"
+          }
+        }
+      }
+    },
+    "Papierkorb leeren …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papierkorb leeren …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty Trash…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaciar papelera…"
+          }
+        }
+      }
+    },
+    "Papierkorb leeren?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papierkorb leeren?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty Trash?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Vaciar la papelera?"
           }
         }
       }
@@ -4161,6 +4483,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Una dirección tiene este aspecto: {Beispiel}"
+          }
+        }
+      }
+    },
+    "Sofort löschen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofort löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Immediately"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar inmediatamente"
+          }
+        }
+      }
+    },
+    "Sofort löschen (⌫)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofort löschen (⌫)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete immediately (⌫)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar inmediatamente (⌫)"
+          }
+        }
+      }
+    },
+    "Sofort löschen …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofort löschen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Immediately…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar inmediatamente…"
           }
         }
       }
@@ -5407,6 +5798,29 @@
         }
       }
     },
+    "Wird gelöscht …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird gelöscht …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminando…"
+          }
+        }
+      }
+    },
     "Wähle eine Datei aus, um hier eine Vorschau zu sehen.": {
       "extractionState": "manual",
       "localizations": {
@@ -5637,6 +6051,29 @@
         }
       }
     },
+    "macOS erlaubt das erst mit dem Festplattenvollzugriff (Systemeinstellungen → Datenschutz & Sicherheit).": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS erlaubt das erst mit dem Festplattenvollzugriff (Systemeinstellungen → Datenschutz & Sicherheit)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS only allows this with Full Disk Access (System Settings → Privacy & Security)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS solo lo permite con el acceso total al disco (Ajustes del Sistema → Privacidad y seguridad)."
+          }
+        }
+      }
+    },
     "{Anzahl} Dateien, {Anzahl} Ordner": {
       "extractionState": "manual",
       "localizations": {
@@ -5725,6 +6162,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "{Anzahl} elementos seleccionados, {Größe} (sin contar el contenido de las carpetas)"
+          }
+        }
+      }
+    },
+    "{Anzahl} Elemente werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{Anzahl} Elemente werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{Anzahl} items will be permanently deleted. You can’t undo this."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{Anzahl} elementos se eliminarán definitivamente. Esta acción no se puede deshacer."
           }
         }
       }
@@ -6143,6 +6603,29 @@
         }
       }
     },
+    "„{Name}“ ist nicht mehr im Papierkorb.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„{Name}“ ist nicht mehr im Papierkorb."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“{Name}” is no longer in the Trash."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{Name}» ya no está en la papelera."
+          }
+        }
+      }
+    },
     "„{Name}“ kann nicht in sich selbst kopiert werden.": {
       "extractionState": "manual",
       "localizations": {
@@ -6231,6 +6714,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido trasladar «{Name}» a la papelera. No se ha eliminado nada. ({Grund})"
+          }
+        }
+      }
+    },
+    "„{Name}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„{Name}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“{Name}” will be permanently deleted. You can’t undo this."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{Name}» se eliminará definitivamente. Esta acción no se puede deshacer."
           }
         }
       }

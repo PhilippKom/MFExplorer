@@ -312,6 +312,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     private func updateChrome() {
         setFolderTitle(FileManager.default.displayName(atPath: currentURL.path))
+        commandBar.setShowsTrash(TrashBin.contains(currentURL))
         // No proxy icon (representedURL): in tabs it sat where the close "x" appears and pushed it away on hover.
         window?.tab.toolTip = currentURL.path
         addressBar.update(url: currentURL, canGoBack: !backStack.isEmpty,
@@ -544,12 +545,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     @objc func newFolder(_ sender: Any?) {
         let folder = context(sender).folder
+        guard !TrashBin.contains(folder) else { NSSound.beep(); return }
         guard let url = FileOps.shared.createFolder(in: folder) else { return }
         showNewItem(url, in: folder)
     }
 
     @objc func newTextFile(_ sender: Any?) {
         let folder = context(sender).folder
+        guard !TrashBin.contains(folder) else { NSSound.beep(); return }
         guard let url = FileOps.shared.createTextFile(in: folder) else { return }
         showNewItem(url, in: folder)
     }
@@ -589,6 +592,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func moveToTrash(_ sender: Any?) {
         let ctx = context(sender)
         guard !ctx.urls.isEmpty, !ctx.isProtected else { NSSound.beep(); return }
+        // In the Trash, or on a drive without one: only "delete for good" is possible (always asks).
+        if ctx.urls.allSatisfy(TrashBin.mayDeleteForGood) {
+            FileOps.shared.askAndDelete(ctx.urls) { [weak self] in self?.leaveDeletedFolders(ctx.urls) }
+            return
+        }
         if Settings.shared.confirmTrash {
             let alert = NSAlert()
             alert.messageText = L("In den Papierkorb legen?")
@@ -603,8 +611,18 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             if alert.suppressionButton?.state == .on && answer == .alertFirstButtonReturn { Settings.shared.confirmTrash = false }
             guard answer == .alertFirstButtonReturn else { return }
         }
-        FileOps.shared.trashItems(ctx.urls)
-        ctx.urls.forEach { fixCurrentFolder(old: $0, new: nil) }
+        FileOps.shared.trashItems(ctx.urls) { [weak self] in self?.leaveDeletedFolders(ctx.urls) }
+    }
+
+    private func leaveDeletedFolders(_ urls: [URL]) {
+        for url in urls where !FileOps.shared.exists(url) { fixCurrentFolder(old: url, new: nil) }
+    }
+
+    @objc func emptyTrash(_ sender: Any?) {
+        FileOps.shared.emptyTrash { [weak self] in
+            guard let self, TrashBin.contains(self.currentURL), !FileOps.shared.exists(self.currentURL) else { return }
+            self.navigate(to: TrashBin.home, record: false)
+        }
     }
 
     @objc func toggleConfirmTrash(_ sender: Any?) {
@@ -811,6 +829,21 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     /// Right-click menu for the list (on items or on the empty background).
     func fileList(_ list: FileListViewController, buildMenu menu: NSMenu, clicked: FileItem?) {
+        if TrashBin.contains(currentURL) {
+            if clicked != nil {
+                let ctx = ActionContext(urls: list.selectedItems.map(\.url), folder: currentURL)
+                menu.addItem(menuItem(L("Öffnen"), #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
+                menu.addItem(.separator())
+                menu.addItem(menuItem(L("Ausschneiden"), #selector(cut(_:)), ctx, symbol: "scissors"))
+                menu.addItem(menuItem(L("Kopieren"), #selector(copy(_:)), ctx, symbol: "doc.on.doc"))
+                menu.addItem(.separator())
+                menu.addItem(menuItem(L("Sofort löschen …"), #selector(moveToTrash(_:)), ctx, symbol: "trash.slash"))
+                menu.addItem(menuItem(L("Eigenschaften"), #selector(showProperties(_:)), ctx, symbol: "info.circle"))
+                menu.addItem(.separator())
+            }
+            menu.addItem(menuItem(L("Papierkorb leeren …"), #selector(emptyTrash(_:)), symbol: "trash"))
+            return
+        }
         guard clicked != nil else {
             let ctx = ActionContext(urls: [], folder: currentURL)
             menu.addItem(submenuItem(L("Ansicht"), symbol: "rectangle.split.3x1", makeViewMenu()))
@@ -891,7 +924,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             menu.addItem(item)
             return
         }
-        guard node.url != nil, let ctx = treeContext(node) else { return }
+        guard let nodeURL = node.url, let ctx = treeContext(node) else { return }
+        if TrashBin.contains(nodeURL) {
+            menu.addItem(menuItem(L("Öffnen"), #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
+            if node.kind == .entry { menu.addItem(menuItem(L("Sofort löschen …"), #selector(moveToTrash(_:)), ctx, symbol: "trash.slash")) }
+            menu.addItem(.separator())
+            menu.addItem(menuItem(L("Papierkorb leeren …"), #selector(emptyTrash(_:)), symbol: "trash"))
+            return
+        }
         menu.addItem(menuItem(L("Öffnen"), #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
         if node.isFolder {
             menu.addItem(menuItem(L("In neuem Tab öffnen"), #selector(openInNewTab(_:)), ctx, symbol: "plus.square.on.square"))
@@ -937,12 +977,18 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         case #selector(cut(_:)), #selector(moveToTrash(_:)), #selector(renameItem(_:)):
             let ctx = context(item)
             return !renaming && !ctx.urls.isEmpty && !ctx.isProtected
-        case #selector(copy(_:)), #selector(compressItems(_:)):
+        case #selector(newFolder(_:)), #selector(newTextFile(_:)):
+            return !TrashBin.contains(context(item).folder)
+        case #selector(compressItems(_:)):
+            let ctx = context(item)
+            return !renaming && !ctx.urls.isEmpty && !TrashBin.contains(ctx.folder)
+        case #selector(copy(_:)):
             return !renaming && !context(item).urls.isEmpty
         case #selector(paste(_:)):
             return !renaming && FileClipboard.shared.hasFiles
         case #selector(extractItem(_:)):
-            return context(item).urls.contains(where: isZip)
+            let ctx = context(item)
+            return ctx.urls.contains(where: isZip) && !TrashBin.contains(ctx.folder)
         case #selector(toggleConfirmTrash(_:)):
             item.state = Settings.shared.confirmTrash ? .on : .off
         case #selector(toggleHiddenFiles(_:)):
