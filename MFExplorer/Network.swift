@@ -65,6 +65,7 @@ final class NetworkBrowser {
                 // Services on the loopback interface are this Mac itself.
                 #if DEBUG
                 let isTestDevice = "\(result.endpoint)".hasPrefix("MFTest")
+                    || "\(result.endpoint)".hasPrefix(UserDefaults.standard.string(forKey: "debugDevice") ?? "MFTest")
                 #else
                 let isTestDevice = false
                 #endif

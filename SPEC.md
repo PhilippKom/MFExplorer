@@ -10,7 +10,7 @@ Aussehen: Aufbau und Verhalten wie der Windows-Explorer, aber im macOS-Look mit 
 
 ## Sicherheitsregeln (gelten immer)
 
-- Löschen heißt immer „in den Papierkorb legen“, nie endgültig löschen.
+- Löschen heißt „in den Papierkorb legen“. Endgültig gelöscht wird nur im Papierkorb selbst und auf Laufwerken ohne Papierkorb, immer nach einer Nachfrage.
 - Nie still überschreiben: Bei Namenskonflikten fragen – „Ersetzen / Überspringen / Beide behalten“.
 - Jede Dateioperation lässt sich mit Cmd+Z rückgängig machen.
 
@@ -24,7 +24,7 @@ Aussehen: Aufbau und Verhalten wie der Windows-Explorer, aber im macOS-Look mit 
 - Statusleiste unten: Anzahl Elemente, Anzahl und Größe der ausgewählten Elemente
 
 ## 2. Seitenleiste
-- Bereiche: Favoriten (Ordner per Hineinziehen anheften), Benutzerordner, Schreibtisch, Dokumente, Downloads, iCloud Drive, alle Laufwerke inkl. externer.
+- Bereiche: Favoriten (Ordner per Hineinziehen anheften), Benutzerordner, Schreibtisch, Dokumente, Downloads, Programme, iCloud Drive, Papierkorb, alle Laufwerke inkl. externer (mit Auswerfen), Geräte im Netzwerk und „Mit Server verbinden …“.
 - Aufklappbarer Baum mit Pfeilen; zeigt Ordner UND Dateien (Einstellung: Dateien im Baum ausblenden).
 - Unabhängig von der Hauptansicht: Auf-/Zuklappen oder Scrollen in der Seitenleiste ändert nie die Hauptansicht; Navigieren in der Hauptansicht klappt den Baum nie zu und verschiebt ihn nicht.
 - Einfachklick wählt aus; Doppelklick oder Enter öffnet den Ordner in der Hauptansicht.
@@ -66,8 +66,12 @@ Aussehen: Aufbau und Verhalten wie der Windows-Explorer, aber im macOS-Look mit 
   - Rückschritt-Taste (⌫) = in den Papierkorb (Rückfrage abschaltbar)
   - Alt+Pfeil hoch oder Cmd+Pfeil hoch = eine Ebene nach oben
 
-## 10. Später (M4)
-- Tabs, Suche, Symbolansicht, Einstellungen (inkl. optionaler Windows-Strg-Kürzel).
+## 10. Weitere Funktionen
+- Tabs, Suche (Namen und Inhalt), Symbolansicht, Einstellungen (inkl. optionaler Windows-Strg-Kürzel).
+- Netzwerk: Geräte erscheinen von selbst, Verbinden per Doppelklick, macOS fragt nach dem Passwort.
+- Papierkorb leeren und sofort löschen, immer mit Nachfrage.
+- Sprachen: Deutsch, Englisch, Spanisch, je nach Systemsprache.
+- Änderungen durch andere Programme erscheinen sofort.
 
 ---
 

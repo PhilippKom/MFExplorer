@@ -6,11 +6,26 @@ Für alle, die von Windows auf den Mac umsteigen und den Finder ungewohnt finden
 MFExplorer übernimmt den Aufbau und die Gewohnheiten des Windows Explorers: Ordnerbaum links, Detailansicht mit Spalten, Adressleiste mit klickbarem Pfad, Befehlsleiste, Statusleiste und die Tastenkürzel. Aussehen und Symbole sind dabei ganz macOS.
 
 > Die App gibt es auf **Deutsch, Englisch und Spanisch**. Sie richtet sich nach der Sprache deines Macs.
-> *Available in English, German and Spanish. Disponible en español, inglés y alemán.*
+> [English](#in-english) · [Español](#en-español)
 
-![Detailansicht mit Ordnerbaum und Vorschau](docs/screenshots/details.png)
+![Detailansicht mit Ordnerbaum, Netzwerk und Vorschau](docs/screenshots/details.png)
 
 ![Symbolansicht mit Vorschaubildern](docs/screenshots/symbole.png)
+
+![Papierkorb mit dem Knopf „Papierkorb leeren“](docs/screenshots/papierkorb.png)
+
+*Alle Bilder zeigen Version 1.4.1 mit Beispieldateien und einem Beispielgerät im Netzwerk.*
+
+## Neu in Version 1.4
+
+- **Netzwerk:** Computer und Netzlaufwerke (NAS) erscheinen von selbst in der Seitenleiste.
+- **Englisch und Spanisch:** Die App richtet sich nach der Sprache deines Macs.
+- **Papierkorb** in der Seitenleiste, mit „Papierkorb leeren“ und „Sofort löschen“
+- **Programme** in der Seitenleiste, mit allen Apps, auch denen von macOS
+- **Behoben:** Neue Dateien, zum Beispiel Downloads, erscheinen sofort. Die Vorschau mit der Leertaste öffnet sich in voller Größe.
+- **1.4.1:** Hinweis, wenn der Festplattenvollzugriff trotz Freigabe nicht wirkt ([mehr dazu](#papierkorb-kein-zugriff))
+
+Alle Änderungen seit Version 1.0 stehen im [Änderungsprotokoll](CHANGELOG.md).
 
 ## Funktionen
 
@@ -43,6 +58,24 @@ MFExplorer übernimmt den Aufbau und die Gewohnheiten des Windows Explorers: Ord
 
 **Netzwerk:** macOS fragt einmal, ob MFExplorer Geräte im lokalen Netzwerk finden darf. Ohne diese Erlaubnis funktioniert alles andere weiter.
 
+### Papierkorb: „Kein Zugriff“?
+
+Der Papierkorb braucht den Festplattenvollzugriff. Hast du ihn schon mit **Version 1.2 oder früher** erlaubt, sieht der Eintrag eingeschaltet aus, wirkt aber nicht mehr. Aus- und Einschalten hilft dann nicht. So geht es wieder:
+
+1. MFExplorer beenden.
+2. Unter *Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff* MFExplorer markieren und mit **−** entfernen.
+3. Mit **+** neu hinzufügen, einschalten und MFExplorer wieder öffnen.
+
+Das ist nur einmal nötig.
+
+## Bekannte Grenzen
+
+- **Netzwerk ist neu:** Getestet ist es bisher nur mit einem simulierten Gerät, noch nicht mit echten Netzlaufwerken. Klappt etwas nicht, freuen wir uns über [Feedback](#feedback).
+- Manche Windows-PCs melden sich im Netzwerk nicht von selbst. Dafür gibt es „Mit Server verbinden …“ (⌘K).
+- „Zurücklegen“ im Papierkorb gibt es noch nicht. Dateien lassen sich herausziehen oder direkt nach dem Löschen mit ⌘Z zurückholen.
+- Ein angeschlossenes iPhone oder iPad wird noch nicht angezeigt. Das ist geplant.
+- Die App ist nicht von Apple beglaubigt, siehe [Installation](#installation).
+
 ## Updates
 
 Ab Version 1.1 sucht MFExplorer selbst nach neuen Versionen. Dafür nutzt die App [Sparkle](https://sparkle-project.org), den Standard für Mac-Apps außerhalb des App Stores. Gibt es ein Update, fragt die App, ob sie es installieren soll. Updates sind digital unterschrieben, gefälschte Updates werden abgelehnt.
@@ -56,7 +89,21 @@ Ideen, Wünsche oder Fehler? Im Menü **Hilfe → Feedback senden …** öffnet 
 
 MFExplorer sammelt keine Daten und hat keine Werbung. Von sich aus verbindet sich die App nur für die Update-Suche mit dem Internet. Dabei lädt die App einmal täglich die Datei `appcast.xml` aus diesem GitHub-Projekt, oder wenn du selbst suchst. Persönliche Daten werden dabei nicht gesendet.
 
-Im lokalen Netzwerk sucht die App nach Geräten, die Dateien freigeben. Mit einem Server verbindet sie sich nur, wenn du es willst. Name und Passwort fragt macOS ab, MFExplorer speichert keine Passwörter.
+Im lokalen Netzwerk sucht die App nach Geräten, die Dateien freigeben. Mit einem Server verbindet sie sich nur, wenn du es willst. Name und Passwort fragt macOS ab, MFExplorer speichert keine Passwörter. Bei „Mit Server verbinden …“ merkt sich die App nur die letzten Adressen, und zwar auf deinem Mac.
+
+## In English
+
+**A file manager for the Mac that works like Windows Explorer**, made for people switching from Windows: folder tree on the left, details view with columns, clickable address bar, tabs, search, preview, network drives and the familiar shortcuts. The app follows the language of your Mac (English, German, Spanish).
+
+![MFExplorer in English](docs/screenshots/english.png)
+
+Download the latest ZIP from [Releases](../../releases), unzip it and drag `MFExplorer.app` to *Applications*. The app is not notarized by Apple, so macOS warns you the first time: open *System Settings → Privacy & Security* and click **Open Anyway**. Requires macOS 15 or later. Network support is new and has only been tested with a simulated device so far. Feedback is welcome: MFExplorer@icloud.com
+
+## En español
+
+**Un gestor de archivos para Mac que funciona como el Explorador de Windows**, pensado para quienes vienen de Windows: árbol de carpetas a la izquierda, vista de detalles con columnas, barra de direcciones, pestañas, búsqueda, vista previa, unidades de red y los atajos de siempre. La app usa el idioma de tu Mac (español, inglés, alemán).
+
+Descarga el último ZIP en [Releases](../../releases), descomprímelo y arrastra `MFExplorer.app` a *Aplicaciones*. Apple no ha certificado la app, así que macOS te avisará la primera vez: abre *Ajustes del Sistema → Privacidad y seguridad* y haz clic en **Abrir igualmente**. Requiere macOS 15 o posterior. La función de red es nueva y hasta ahora solo se ha probado con un dispositivo simulado. Tus comentarios son bienvenidos: MFExplorer@icloud.com
 
 ## Selbst bauen
 
@@ -67,7 +114,7 @@ xcodebuild -project MFExplorer.xcodeproj -target MFExplorer -configuration Relea
 open build/Release/MFExplorer.app
 ```
 
-Das App-Symbol wird aus `Tools/make_icon.swift` erzeugt.
+Das App-Symbol wird aus `Tools/make_icon.swift` erzeugt, die Übersetzungen aus `Localization/Texte.csv`.
 
 ## Lizenz
 

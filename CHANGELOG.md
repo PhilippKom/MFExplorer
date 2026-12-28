@@ -2,11 +2,9 @@
 
 ## Unveröffentlicht (für das nächste Update gesammelt)
 
-## Ideen (noch nicht umgesetzt)
-- **„Zurücklegen“ im Papierkorb.** Gelöschte Dateien an ihren alten Ort zurücklegen, wie im Finder. macOS bietet dafür keine öffentliche Funktion an, der alte Ort müsste aus einer versteckten Datei des Papierkorbs gelesen werden. Bis dahin: herausziehen oder ⌘Z.
-- **iPhone/iPad anzeigen (nächste Aufgabe).** Ein eingestecktes iPhone erscheint in MFExplorer bisher gar nicht. Grund: Es ist kein Laufwerk. Der Finder zeigt es über eigene, nicht öffentliche Apple-Technik an; Backup und Sync gibt es nur dort.
-  Plan: Über Apples öffentliche Bildübertragung (ImageCaptureCore, wie die App „Digitale Bilder“) das Gerät im Baum unter „Geräte“ zeigen, mit Fotos und Videos (DCIM). Diese kann man ansehen und herausziehen bzw. kopieren, so wie Windows ein iPhone als „Apple iPhone → Interner Speicher → DCIM“ zeigt.
-  Dazu ein Knopf „Im Finder öffnen“ für Backup und Sync. Beachten: Auf dem iPhone „Vertrauen“ antippen. macOS fragt einmal nach dem Zugriff auf Fotos von Geräten. Gerät nur lesen, nichts auf dem iPhone löschen. Vor dem Bauen mit dem Nutzer abstimmen.
+## Geplant
+- **iPhone und iPad anzeigen:** Fotos und Videos eines angeschlossenen Geräts ansehen und herauskopieren.
+- **„Zurücklegen“ im Papierkorb:** Gelöschte Dateien an ihren alten Ort zurücklegen, wie im Finder.
 
 ## 1.4.1 – 29.12.2026
 - Hinweis bei „Kein Zugriff“: Wer den Festplattenvollzugriff schon mit Version 1.2 oder früher erlaubt hat, muss MFExplorer dort einmal mit „−“ entfernen und mit „+“ neu hinzufügen. Der alte Eintrag sieht eingeschaltet aus, gilt aber nicht mehr.
@@ -25,6 +23,7 @@ Behoben:
 
 ## 1.3 – 25.11.2026
 - MFExplorer hat jetzt eine feste digitale Unterschrift. Nach diesem Update fragt macOS noch ein letztes Mal nach Festplattenvollzugriff und Ordnern, danach bleiben die Erlaubnisse auch bei künftigen Updates erhalten.
+  - Korrektur vom 29.12.2026: Beim Festplattenvollzugriff fragt macOS nicht von selbst neu. Wer ihn schon mit Version 1.2 oder früher erlaubt hatte, muss MFExplorer dort einmal mit „−“ entfernen und mit „+“ neu hinzufügen (Hinweis dazu in der App seit 1.4.1).
 
 ## 1.2 – 25.11.2026
 - Der Fenstertitel zeigt „MFExplorer – v<Version>“. Die Tabs zeigen weiter den Ordnernamen.

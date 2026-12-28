@@ -36,6 +36,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = updaterController
+        #if DEBUG
+        // `-debugTrashRoot <folder>`: show a dummy folder as the Trash (README pictures)
+        if let path = UserDefaults.standard.string(forKey: "debugTrashRoot") { TrashBin.testRoot = URL(fileURLWithPath: path) }
+        #endif
         NSApp.mainMenu = MainMenu.build()
         openWindow(at: startURL())
         NSApp.activate(ignoringOtherApps: true)
@@ -286,7 +290,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 controller.fileListVC.load(controller.currentURL, select: [controller.currentURL.appendingPathComponent(name)])
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + max(0.8, defaults.double(forKey: "debugSnapDelay"))) {
-                guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+                // `-debugScale 2`: sharp pictures also when the window is on a normal (non-Retina) screen
+                let scale = Int(defaults.double(forKey: "debugScale"))
+                let sharp = scale > 1 ? NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width) * scale, pixelsHigh: Int(view.bounds.height) * scale,
+                                                         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                         colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) : nil
+                sharp?.size = view.bounds.size
+                guard let rep = sharp ?? view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+                if defaults.bool(forKey: "debugNeedsActive"), !NSApp.isActive { NSApp.terminate(nil); return }   // the script tries again
                 view.cacheDisplay(in: view.bounds, to: rep)
                 try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
             }

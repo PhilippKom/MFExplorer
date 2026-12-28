@@ -34,7 +34,8 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - Selbsttest (nur Debug-Build): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -snapshotPath <scratchpad>/bild.png [-debugReveal YES]`
   speichert nach dem Start ein Bild des Fensters (Bildschirmaufnahme von außen ist nicht erlaubt).
   Weitere Test-Argumente: `-debugSelect <Name>`, `-debugSearch <Text>`, `-debugSettings YES`, `-debugSnapDelay <Sek.>`, `-defaultViewMode large`, `-showPreviewPane YES`.
-  README-Bilder (ganzes Fenster mit Titelleiste, feste Größe, Sortierung nach Name): `-snapshotWindowFrame YES -debugWindowSize 1320x760 -sortKey name -sortAscending YES -debugPreview on|off`.
+  README-Bilder: `Tools/screenshots.sh` macht alle neu (heller Look, doppelte Schärfe, Beispielgerät im Netzwerk). Nach jeder Version mit sichtbaren Änderungen laufen lassen, Bilder ansehen und im README die Versionsnummer unter den Bildern sowie „Neu in Version …“ und „Bekannte Grenzen“ anpassen.
+  Einzelne Argumente dafür (ganzes Fenster mit Titelleiste, feste Größe, Sortierung nach Name): `-snapshotWindowFrame YES -debugWindowSize 1320x760 -sortKey name -sortAscending YES -debugPreview on|off`.
   Inhalte, die macOS in einem eigenen Prozess zeichnet (Bild-/HTML-Vorschau), erscheinen auf diesen Bildern leer.
 - Selbsttest der Dateioperationen (nur Debug-Build, arbeitet nur in `~/ExplorerTest/_selftest`):
   `open -n build/Debug/MFExplorer.app --args -selfTest <scratchpad>/selftest.log`
@@ -78,4 +79,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - Neue Version veröffentlichen, nur mit ausdrücklichem OK des Nutzers: `Tools/release.sh <Version> <notizen.md>`. Das Skript erhöht die Build-Nummer, baut, unterschreibt, erstellt das GitHub-Release und ergänzt danach `appcast.xml`.
 - Git-Absender in diesem Repo: `PhilippKom <72168776+PhilippKom@users.noreply.github.com>`. Niemals die private E-Mail-Adresse verwenden.
 
+- Das CHANGELOG ist öffentlich: unter „Geplant“ nur kurz und verständlich, interne Notizen gehören hierher.
+- Notizen iPhone-Anzeige (nächste große Aufgabe, vor dem Bauen mit dem Nutzer abstimmen): Der Finder nutzt nicht öffentliche Apple-Technik, Backup und Sync gibt es nur dort. Plan: ImageCaptureCore, Bereich „Geräte“ im Baum, Fotos und Videos (DCIM) ansehen und herauskopieren, Knopf „Im Finder öffnen“. Gerät nur lesen, nichts löschen. Auf dem iPhone „Vertrauen“ antippen, macOS fragt einmal nach dem Zugriff.
+- Notizen „Zurücklegen“: keine öffentliche Funktion in macOS, der alte Ort steht nur in der `.DS_Store` des Papierkorbs.
 - Gesammelte, noch nicht veröffentlichte Änderungen stehen in `CHANGELOG.md` unter „Unveröffentlicht“. Beim Release daraus die Notizen machen (nur Neuerungen, keine Installationsanleitung – sie erscheinen im Update-Fenster der App) und den Abschnitt in die neue Version umbenennen.
