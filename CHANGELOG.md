@@ -8,7 +8,7 @@
   Plan: Über Apples öffentliche Bildübertragung (ImageCaptureCore, wie die App „Digitale Bilder“) das Gerät im Baum unter „Geräte“ zeigen, mit Fotos und Videos (DCIM). Diese kann man ansehen und herausziehen bzw. kopieren, so wie Windows ein iPhone als „Apple iPhone → Interner Speicher → DCIM“ zeigt.
   Dazu ein Knopf „Im Finder öffnen“ für Backup und Sync. Beachten: Auf dem iPhone „Vertrauen“ antippen. macOS fragt einmal nach dem Zugriff auf Fotos von Geräten. Gerät nur lesen, nichts auf dem iPhone löschen. Vor dem Bauen mit dem Nutzer abstimmen.
 
-## 1.4 – fertig, noch nicht veröffentlicht
+## 1.4 – 28.12.2026
 Neu:
 - Netzwerk: Computer und Netzlaufwerke (NAS) im lokalen Netzwerk erscheinen von selbst in der Seitenleiste. Doppelklick verbindet, nach Name und Passwort fragt macOS. Dazu „Mit Server verbinden …“ (⌘K) und „Auswerfen“ für Netzlaufwerke, USB-Sticks und externe Festplatten.
 - MFExplorer gibt es jetzt auch auf Englisch und Spanisch. Die App richtet sich nach der Sprache des Macs.
