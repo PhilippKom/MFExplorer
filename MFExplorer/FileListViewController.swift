@@ -128,6 +128,8 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     private let iconScroll = NSScrollView()
     private let messageLabel = NSTextField(labelWithString: "")
     private let messageButton = NSButton(title: L("Festplattenvollzugriff erlauben …"), target: nil, action: nil)
+    /// macOS keeps an old entry (from version 1.2 or earlier) that looks switched on but no longer fits the app.
+    private let messageHint = NSTextField(wrappingLabelWithString: L("Schon eingeschaltet? Dann entferne MFExplorer dort mit „−“, füge es mit „+“ neu hinzu und starte die App neu."))
     private let messageStack = NSStackView()
     private let headerMenu = NSMenu()
     private let rowMenu = NSMenu()
@@ -298,6 +300,12 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         messageStack.spacing = 10
         messageStack.addArrangedSubview(messageLabel)
         messageStack.addArrangedSubview(messageButton)
+        messageHint.textColor = .secondaryLabelColor
+        messageHint.alignment = .center
+        messageHint.font = .systemFont(ofSize: 11)
+        messageHint.isSelectable = false
+        messageHint.widthAnchor.constraint(lessThanOrEqualToConstant: 360).isActive = true
+        messageStack.addArrangedSubview(messageHint)
         messageStack.translatesAutoresizingMaskIntoConstraints = false
         messageStack.isHidden = true
 
@@ -455,6 +463,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     private func showMessage(_ text: String, button: Bool) {
         messageLabel.stringValue = text
         messageButton.isHidden = !button
+        messageHint.isHidden = !button
         messageStack.isHidden = false
     }
 

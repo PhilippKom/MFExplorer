@@ -4372,6 +4372,29 @@
         }
       }
     },
+    "Schon eingeschaltet? Dann entferne MFExplorer dort mit „−“, füge es mit „+“ neu hinzu und starte die App neu.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schon eingeschaltet? Dann entferne MFExplorer dort mit „−“, füge es mit „+“ neu hinzu und starte die App neu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already turned on? Then remove MFExplorer there with “−”, add it again with “+” and restart the app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ya está activado? Entonces quita MFExplorer allí con «−», añádelo de nuevo con «+» y reinicia la app."
+          }
+        }
+      }
+    },
     "Schreib dein Feedback gern an: {Adresse}": {
       "extractionState": "manual",
       "localizations": {

@@ -1,6 +1,7 @@
 # Änderungen
 
 ## Unveröffentlicht (für das nächste Update gesammelt)
+- Hinweis bei „Kein Zugriff“: Wer den Festplattenvollzugriff schon mit Version 1.2 oder früher erlaubt hat, muss MFExplorer dort einmal mit „−“ entfernen und mit „+“ neu hinzufügen. Der alte Eintrag sieht eingeschaltet aus, gilt aber nicht mehr.
 
 ## Ideen (noch nicht umgesetzt)
 - **„Zurücklegen“ im Papierkorb.** Gelöschte Dateien an ihren alten Ort zurücklegen, wie im Finder. macOS bietet dafür keine öffentliche Funktion an, der alte Ort müsste aus einer versteckten Datei des Papierkorbs gelesen werden. Bis dahin: herausziehen oder ⌘Z.

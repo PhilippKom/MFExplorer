@@ -115,7 +115,8 @@ extension FileOps {
     func emptyTrash(completion: (() -> Void)? = nil) {
         let items: [URL]
         do { items = try TrashBin.items() } catch {
-            Self.showErrors(L("Kein Zugriff auf den Papierkorb"), [L("macOS erlaubt das erst mit dem Festplattenvollzugriff (Systemeinstellungen → Datenschutz & Sicherheit).")])
+            Self.showErrors(L("Kein Zugriff auf den Papierkorb"), [L("macOS erlaubt das erst mit dem Festplattenvollzugriff (Systemeinstellungen → Datenschutz & Sicherheit)."),
+                                                                L("Schon eingeschaltet? Dann entferne MFExplorer dort mit „−“, füge es mit „+“ neu hinzu und starte die App neu.")])
             return
         }
         guard !items.isEmpty else {
