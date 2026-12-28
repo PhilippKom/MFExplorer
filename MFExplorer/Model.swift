@@ -142,6 +142,12 @@ final class FileItem {
         tags = v?.tagNames ?? []
     }
 
+    /// True if a list row would look exactly the same.
+    func looksSame(as other: FileItem) -> Bool {
+        name == other.name && isFolder == other.isFolder && isHidden == other.isHidden && size == other.size
+            && modified == other.modified && created == other.created && typeName == other.typeName && tags == other.tags
+    }
+
     /// Compare two items by a column key ("name", "modified", "type", "size", "created", "accessed").
     static func compare(_ a: FileItem, _ b: FileItem, key: String) -> ComparisonResult {
         func dates(_ x: Date?, _ y: Date?) -> ComparisonResult {

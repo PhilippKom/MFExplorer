@@ -46,10 +46,25 @@ final class TreeNode {
     func loadChildren() {
         guard kind != .section else { return }
         guard let url, isFolder else { children = []; return }
+        apply(Self.read(url))
+    }
+
+    /// Reads the folder (safe on a background thread).
+    static func read(_ url: URL) -> [FileItem] {
         let settings = Settings.shared
         var items = (try? DirectoryReader.contents(of: url, includeHidden: settings.showHiddenFiles)) ?? []
         if settings.hideFilesInTree { items = items.filter(\.isFolder) }
         items.sort(by: FileItem.folderFirstNameOrder)
+        return items
+    }
+
+    /// True if the tree already shows exactly these entries.
+    func showsSame(_ items: [FileItem]) -> Bool {
+        guard let children, children.count == items.count else { return false }
+        return zip(children, items).allSatisfy { $0.url == $1.url && $0.title == $1.name && $0.isFolder == $1.isFolder && $0.isHiddenFile == $1.isHidden }
+    }
+
+    func apply(_ items: [FileItem]) {
         var existing: [URL: TreeNode] = [:]
         for child in children ?? [] { if let u = child.url { existing[u] = child } }
         children = items.map { item in
@@ -99,6 +114,8 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     private let places = TreeNode(section: "Dieser Mac")
     private let drives = TreeNode(section: "Laufwerke")
     private var roots: [TreeNode] { [favorites, places, drives] }
+    /// Watches every opened folder of the tree for changes made by other programs.
+    private lazy var watcher = FolderWatcher { [weak self] paths in self?.foldersChanged(paths) }
     private var hoverNode: TreeNode?
     private var hoverTimer: Timer?
 
@@ -196,6 +213,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
             (home.appendingPathComponent("Desktop"), "menubar.dock.rectangle"),
             (home.appendingPathComponent("Documents"), "doc"),
             (home.appendingPathComponent("Downloads"), "arrow.down.circle"),
+            (URL(fileURLWithPath: "/Applications"), "square.grid.3x3"),
         ]
         let iCloud = home.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs")
         if DirectoryReader.isDirectory(iCloud) { list.append((iCloud, "icloud")) }
@@ -246,7 +264,63 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         let visible = outline.visibleRect
         outline.reloadItem(nil, reloadChildren: true)
         outline.scrollToVisible(visible)
+        updateWatcher()
     }
+
+    private var openFolders: [TreeNode] {
+        (0..<outline.numberOfRows).compactMap { outline.item(atRow: $0) as? TreeNode }
+            .filter { $0.kind != .section && $0.url != nil && outline.isItemExpanded($0) }
+    }
+
+    private func updateWatcher() { watcher.watch(openFolders.compactMap(\.url)) }
+
+    func outlineViewItemDidExpand(_ notification: Notification) { updateWatcher() }
+    func outlineViewItemDidCollapse(_ notification: Notification) { updateWatcher() }
+
+    /// Another program changed something: re-read only these folders, keep selection and scroll position.
+    private func foldersChanged(_ paths: Set<String>) {
+        let urls = Set(openFolders.compactMap(\.url).filter { paths.contains($0.path) })
+        guard !urls.isEmpty else { return }
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let contents = Dictionary(uniqueKeysWithValues: urls.map { ($0, TreeNode.read($0)) })
+            DispatchQueue.main.async { self?.show(contents) }
+        }
+    }
+
+    private func show(_ contents: [URL: [FileItem]]) {
+        if NSEvent.pressedMouseButtons != 0 {   // don't move rows away under a click or drag
+            let paths = Set(contents.keys.map(\.path))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.foldersChanged(paths) }
+            return
+        }
+        let selected = selectedNode
+        let origin = outline.visibleRect.origin
+        var changed = false
+        for node in openFolders {
+            guard let url = node.url, let items = contents[url], !node.showsSame(items) else { continue }
+            node.apply(items)
+            outline.reloadItem(node, reloadChildren: true)
+            changed = true
+        }
+        guard changed else { return }
+        if let selected, selectedNode !== selected {
+            let row = outline.row(forItem: selected)
+            if row >= 0 { outline.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) } else { outline.deselectAll(nil) }
+        }
+        outline.scroll(origin)
+        updateWatcher()
+    }
+
+    #if DEBUG
+    /// Test helper: what the tree shows inside `folder` right now (without reading the disk).
+    func debugNames(in folder: URL) -> [String] {
+        for row in 0..<outline.numberOfRows {
+            guard let node = outline.item(atRow: row) as? TreeNode, node.url?.path == folder.path, outline.isItemExpanded(node) else { continue }
+            return (node.children ?? []).compactMap { $0.url?.lastPathComponent }
+        }
+        return []
+    }
+    #endif
 
     // MARK: - Data source
 
@@ -296,7 +370,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     func outlineViewItemWillExpand(_ notification: Notification) {
         guard let node = notification.userInfo?["NSObject"] as? TreeNode,
               node.kind != .section, node.children != nil else { return }
-        node.loadChildren()
+        node.refreshLoaded()
     }
 
     // MARK: - Opening

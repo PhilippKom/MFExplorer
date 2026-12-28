@@ -46,6 +46,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let path = UserDefaults.standard.string(forKey: "closeTest") { runCloseTest(log: path) }
         if let path = UserDefaults.standard.string(forKey: "searchTest") { runSearchTest(log: path) }
         if let path = UserDefaults.standard.string(forKey: "feedbackTest") { Feedback.runTest(log: path) }
+        if let path = UserDefaults.standard.string(forKey: "watchTest"), let controller = windowControllers.first {
+            let test = DebugWatchTest(controller: controller, logPath: path)
+            Task { @MainActor in await test.run() }
+        }
         if let path = UserDefaults.standard.string(forKey: "selfTest") {
             selfTest = DebugSelfTest(logPath: path)
             selfTest?.run()
@@ -422,6 +426,7 @@ enum MainMenu {
             item(fm.displayName(atPath: home.appendingPathComponent("Desktop").path), #selector(MainWindowController.goToPlace(_:)), "d", [.command, .shift], object: home.appendingPathComponent("Desktop")),
             item(fm.displayName(atPath: home.appendingPathComponent("Documents").path), #selector(MainWindowController.goToPlace(_:)), "o", [.command, .shift], object: home.appendingPathComponent("Documents")),
             item(fm.displayName(atPath: home.appendingPathComponent("Downloads").path), #selector(MainWindowController.goToPlace(_:)), "l", [.command, .option], object: home.appendingPathComponent("Downloads")),
+            item(fm.displayName(atPath: "/Applications"), #selector(MainWindowController.goToPlace(_:)), "a", [.command, .shift], object: URL(fileURLWithPath: "/Applications")),
             sep(),
             item("Adresse eingeben …", #selector(MainWindowController.focusAddressBar(_:)), "l"),
             item("Im Baum zeigen", #selector(MainWindowController.revealInTree(_:)), "r", [.command, .control]),

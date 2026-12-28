@@ -135,7 +135,11 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     private(set) var items: [FileItem] = []
     private(set) var folderURL: URL?
     private var loadGeneration = 0
-    private var watcher: DispatchSourceFileSystemObject?
+    /// Changes on this Mac (any program). `networkWatcher` additionally covers servers, where macOS keeps no change log.
+    private lazy var watcher = FolderWatcher { [weak self] _ in self?.scheduleReload() }
+    private var networkWatcher: DispatchSourceFileSystemObject?
+    private var networkWatchedURL: URL?
+    private var isLoading = false
     private var pendingReload: DispatchWorkItem?
 
     private var renamingURL: URL?
@@ -326,11 +330,15 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         let nc = NotificationCenter.default
         nc.addObserver(self, selector: #selector(settingsChanged), name: .settingsChanged, object: nil)
         nc.addObserver(self, selector: #selector(clipboardChanged), name: .clipboardChanged, object: nil)
+        nc.addObserver(self, selector: #selector(appBecameActive), name: NSApplication.didBecomeActiveNotification, object: nil)
     }
+
+    /// Safety net: coming back to the app always shows the current state.
+    @objc private func appBecameActive() { scheduleReload() }
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-        watcher?.cancel()
+        networkWatcher?.cancel()
     }
 
     @objc private func settingsChanged() {
@@ -369,22 +377,33 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
 
     /// Shows the contents of `url`. `select` highlights items (e.g. the folder you came from),
     /// `rename` starts renaming the first of them (used for "Neuer Ordner").
-    func load(_ url: URL, select: [URL] = [], rename: Bool = false, preserveSelection: Bool = false) {
+    /// `automatic`: something changed on disk – update quietly, without scrolling, and only if the list really differs.
+    func load(_ url: URL, select: [URL] = [], rename: Bool = false, preserveSelection: Bool = false, automatic: Bool = false) {
         if searchQuery != nil { endSearchMode() }
-        let sameFolder = url == folderURL
         folderURL = url
+        watcher.watch([url])   // before reading, so no change in between gets lost
         loadGeneration += 1
+        isLoading = true
         let generation = loadGeneration
         let includeHidden = Settings.shared.showHiddenFiles
         var wanted = Set(select.map(\.standardizedFileURL))
-        if preserveSelection { wanted.formUnion(selectedItems.map(\.url.standardizedFileURL)) }
+        if preserveSelection && !automatic { wanted.formUnion(selectedItems.map(\.url.standardizedFileURL)) }
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let result = Result { try DirectoryReader.contents(of: url, includeHidden: includeHidden) }
             DispatchQueue.main.async { [weak self] in
                 guard let self, generation == self.loadGeneration else { return }
+                self.isLoading = false
+                self.watchNetworkFolder(url)
+                if automatic {
+                    // The user may have clicked or started renaming while we were reading.
+                    if self.isBusy { self.scheduleReload(after: 1); return }
+                    if case .success(let list) = result, self.showsSame(list) { return }
+                    let selection = Set(self.selectedItems.map(\.url.standardizedFileURL))
+                    self.apply(result, select: selection, scrollToTop: false, scrollToSelection: false)
+                    return
+                }
                 self.apply(result, select: wanted, scrollToTop: !preserveSelection && select.isEmpty)
-                if !sameFolder || self.watcher == nil { self.watch(url) }
                 if rename, let first = select.first { self.beginRename(first) }
             }
         }
@@ -395,7 +414,13 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         load(folderURL, preserveSelection: true)
     }
 
-    private func apply(_ result: Result<[FileItem], Error>, select wanted: Set<URL>, scrollToTop: Bool) {
+    private func showsSame(_ list: [FileItem]) -> Bool {
+        guard !items.isEmpty, list.count == items.count else { return false }
+        let current = Dictionary(items.map { ($0.url, $0) }, uniquingKeysWith: { first, _ in first })
+        return list.allSatisfy { current[$0.url]?.looksSame(as: $0) == true }
+    }
+
+    private func apply(_ result: Result<[FileItem], Error>, select wanted: Set<URL>, scrollToTop: Bool, scrollToSelection: Bool = true) {
         switch result {
         case .success(let list):
             items = list
@@ -419,7 +444,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         reloadViews(keepSelection: false)
 
         let rows = IndexSet(items.indices.filter { wanted.contains(items[$0].url.standardizedFileURL) })
-        setSelection(rows, scroll: !rows.isEmpty)
+        setSelection(rows, scroll: scrollToSelection && !rows.isEmpty)
         if rows.isEmpty, scrollToTop, !items.isEmpty {
             if viewMode == .details { tableView.scrollRowToVisible(0) } else { iconView.scroll(.zero) }
         }
@@ -438,25 +463,37 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         }
     }
 
-    /// Reload automatically when something changes inside the folder (also from Finder or other apps).
-    private func watch(_ url: URL) {
-        watcher?.cancel()
-        watcher = nil
+    private func watchNetworkFolder(_ url: URL) {
+        guard url != networkWatchedURL else { return }
+        networkWatcher?.cancel()
+        networkWatcher = nil
+        networkWatchedURL = url
+        guard (try? url.resourceValues(forKeys: [.volumeIsLocalKey]))?.volumeIsLocal == false else { return }
         let fd = Darwin.open(url.path, O_EVTONLY)
         guard fd >= 0 else { return }
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: .main)
         source.setEventHandler { [weak self] in self?.scheduleReload() }
         source.setCancelHandler { close(fd) }
         source.resume()
-        watcher = source
+        networkWatcher = source
     }
 
+    /// Don't change the list under the user's hands: while typing a name or while a mouse button is held down.
+    private var isBusy: Bool {
+        if isRenaming, !(view.window?.firstResponder is NSText) { renamingURL = nil }   // typing ended without notice
+        return isRenaming || NSEvent.pressedMouseButtons != 0
+    }
+
+    /// Collects changes for a moment, then reloads. A reload that is already planned is never pushed back,
+    /// otherwise steady changes (a running download) would keep the list from ever updating.
     private func scheduleReload(after delay: Double = 0.3) {
-        pendingReload?.cancel()
+        guard pendingReload == nil else { return }
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
-            if self.isRenaming { self.scheduleReload(after: 1); return }   // don't disturb typing
-            self.reload()
+            self.pendingReload = nil
+            guard let folderURL = self.folderURL, self.searchQuery == nil else { return }
+            if self.isLoading || self.isBusy { self.scheduleReload(after: 0.5); return }
+            self.load(folderURL, preserveSelection: true, automatic: true)
         }
         pendingReload = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)

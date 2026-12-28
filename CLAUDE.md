@@ -38,6 +38,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - Such-Test (wartet bis die Suche fertig ist, schreibt Treffer + Fundstelle): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest/Inhaltstest -searchContent YES -searchTestWord Umsatz -searchTest <scratchpad>/search.log`
 - Vorschaufenster-Tests (eigenes Fenster statt macOS-Schnellansicht; `-closeTest` simuliert ↑/↓, X, Esc, ←/→): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -spaceTest <scratchpad>/spacetest.log` und `-closeTest <scratchpad>/closetest.log`
 - Feedback-Test (schreibt die vorbereitete Mail ins Protokoll, öffnet nichts): `open -n build/Debug/MFExplorer.app --args -feedbackTest <scratchpad>/feedback.log [-feedbackAddress test@example.com]`. Die echte Empfänger-Adresse steht in `Config/Info.plist` unter `MFFeedbackEmail` (nie die private Adresse des Nutzers).
+- Aktualisierungs-Test (erscheinen Änderungen anderer Programme in Liste und Baum? arbeitet nur in `~/ExplorerTest/_watchtest`, Dauer ca. 25 Sek.): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -watchTest <scratchpad>/watch.log`
 - Tab-Test (öffnet 3 Tabs, schließt einen, prüft dass die App weiterläuft): `open -n build/Debug/MFExplorer.app --args -tabTest <scratchpad>/tabtest.log`
 - Absturzprotokolle: `~/Library/Logs/DiagnosticReports/MFExplorer-*.ips`. QLPreviewView nie selbst `close()` aufrufen (schließt sich mit dem Fenster). – schreibt PASS/FAIL ins Protokoll und beendet sich. Nach Änderungen an `FileOperations.swift` immer laufen lassen.
 
@@ -46,6 +47,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - `MainWindowController.swift`: Fenster, Navigation, alle Befehle und Kontextmenüs.
 - `FileListViewController.swift`: Detailansicht (Auswahlrechteck, Umbenennen, Drag & Drop).
 - `SidebarViewController.swift`: Baum (unabhängig von der Hauptansicht).
+- `FolderWatcher.swift`: meldet Änderungen in den angezeigten Ordnern (FSEvents), benutzt von Liste und Baum.
 - `Bars.swift`: Adress- (mit Suchfeld), Befehls- und Statusleiste. `PropertiesWindow.swift`: Eigenschaften-Fenster.
 - `IconView.swift`: Symbolansicht mit Vorschaubildern. `Preview.swift`: Vorschaubereich und Schnellansicht. `SettingsWindow.swift`: Einstellungen.
 - Tabs sind native macOS-Fenster-Tabs (jeder Tab = ein `MainWindowController`).
