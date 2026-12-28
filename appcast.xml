@@ -7,6 +7,15 @@
     <language>de</language>
     <!-- Neue Versionen fügt Tools/release.sh hier oben ein. -->
     <item>
+      <title>Version 1.4</title>
+      <pubDate>Mon, 28 Dec 2026 23:54:12 +0100</pubDate>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>1.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h3>Neu in Version 1.4</h3><ul><li>Netzwerk: Computer und Netzlaufwerke (NAS) erscheinen von selbst in der Seitenleiste. Ein Doppelklick verbindet. Dazu „Mit Server verbinden …“ (⌘K) und „Auswerfen“, auch für USB-Sticks.</li><li>Englisch und Spanisch: MFExplorer richtet sich jetzt nach der Sprache deines Macs.</li><li>Papierkorb in der Seitenleiste, mit „Papierkorb leeren“ und „Sofort löschen“. Beides fragt immer nach.</li><li>Programme in der Seitenleiste: Apps aus den Downloads direkt hineinziehen.</li><li>Laufwerke ohne Papierkorb: Löschen, Ersetzen und Wegverschieben gehen jetzt auch dort, endgültig gelöscht wird nur nach einer Nachfrage.</li></ul><h3>Behoben</h3><ul><li>Neue, geänderte und gelöschte Dateien (z. B. Downloads) erscheinen jetzt sofort.</li><li>Die Vorschau mit der Leertaste öffnet sich immer in voller Größe.</li></ul><h3>Gut zu wissen</h3><ul><li>macOS fragt einmal, ob MFExplorer Geräte im lokalen Netzwerk finden darf.</li></ul>]]></description>
+      <enclosure url="https://github.com/PhilippKom/MFExplorer/releases/download/v1.4/MFExplorer-1.4.zip" type="application/octet-stream" sparkle:edSignature="gDNMueu6kXIk5wIcApH8tJakTNlT1AgQTYSR9tVRlGIou28iHYftGyKgRAWRX7eUPiFucJ7/3Kx/Eg3p9jJgCA==" length="2296043" />
+    </item>
+    <item>
       <title>Version 1.3</title>
       <pubDate>Wed, 25 Nov 2026 22:39:14 +0100</pubDate>
       <sparkle:version>4</sparkle:version>
