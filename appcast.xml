@@ -7,6 +7,15 @@
     <language>de</language>
     <!-- Neue Versionen fügt Tools/release.sh hier oben ein. -->
     <item>
+      <title>Version 1.4.1</title>
+      <pubDate>Tue, 29 Dec 2026 00:11:00 +0100</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h3>Neu in Version 1.4.1</h3><ul><li>Kein Zugriff auf den Papierkorb, obwohl der Festplattenvollzugriff eingeschaltet ist? Das betrifft alle, die ihn schon mit Version 1.2 oder früher erlaubt haben. MFExplorer zeigt jetzt einen Hinweis, wie es wieder geht.</li><li>So geht es: Unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Festplattenvollzugriff MFExplorer mit „−“ entfernen, mit „+“ neu hinzufügen und die App neu starten. Das ist nur einmal nötig.</li></ul>]]></description>
+      <enclosure url="https://github.com/PhilippKom/MFExplorer/releases/download/v1.4.1/MFExplorer-1.4.1.zip" type="application/octet-stream" sparkle:edSignature="nVzqkxSwb0Dg/NMpAed8ozcMmRFilMdSVi+/hK7e4cSidDThwJwx6WgQAXXUQCYxa9webAMxwMF+QXMl6g5rCQ==" length="2297402" />
+    </item>
+    <item>
       <title>Version 1.4</title>
       <pubDate>Mon, 28 Dec 2026 23:54:12 +0100</pubDate>
       <sparkle:version>5</sparkle:version>
