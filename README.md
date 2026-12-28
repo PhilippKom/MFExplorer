@@ -5,7 +5,8 @@ Für alle, die von Windows auf den Mac umsteigen und den Finder ungewohnt finden
 
 MFExplorer übernimmt den Aufbau und die Gewohnheiten des Windows Explorers: Ordnerbaum links, Detailansicht mit Spalten, Adressleiste mit klickbarem Pfad, Befehlsleiste, Statusleiste und die Tastenkürzel. Aussehen und Symbole sind dabei ganz macOS.
 
-> Die App ist zurzeit nur auf **Deutsch** verfügbar.
+> Die App gibt es auf **Deutsch, Englisch und Spanisch**. Sie richtet sich nach der Sprache deines Macs.
+> *Available in English, German and Spanish. Disponible en español, inglés y alemán.*
 
 ![Detailansicht mit Ordnerbaum und Vorschau](docs/screenshots/details.png)
 
@@ -16,7 +17,9 @@ MFExplorer übernimmt den Aufbau und die Gewohnheiten des Windows Explorers: Ord
 - **Ordnerbaum, der stillhält:** Seitenleiste und Hauptansicht navigieren unabhängig voneinander. So zieht man Dateien mühelos von einem Ort an einen anderen.
 - **Detailansicht** mit Spalten (Name, Änderungsdatum, Typ, Größe, Erstellungsdatum …), die man verbreitern, verschieben und ein- und ausblenden kann. Dazu kommen **Symbolansichten** mit Vorschaubildern.
 - **Drag & Drop** zwischen Liste, Baum, Finder, Schreibtisch und Mail. Gleiches Laufwerk heißt verschieben, anderes Laufwerk heißt kopieren. Mit ⌥ wird immer kopiert, mit ⌘ immer verschoben.
-- **Sicher:** Löschen legt immer in den Papierkorb. Nichts wird ungefragt überschrieben, die App fragt dann „Beide behalten / Ersetzen / Überspringen“. **Jede Aktion lässt sich mit ⌘Z rückgängig machen.**
+- **Sicher:** Löschen legt in den Papierkorb. Endgültig gelöscht wird nur im Papierkorb selbst und auf Laufwerken ohne Papierkorb, und immer erst nach einer Nachfrage. Nichts wird ungefragt überschrieben, die App fragt dann „Beide behalten / Ersetzen / Überspringen“. **Alles andere lässt sich mit ⌘Z rückgängig machen.**
+- **Netzwerk:** Computer und Netzlaufwerke (NAS) erscheinen von selbst in der Seitenleiste. Dazu „Mit Server verbinden …“ (⌘K) und Auswerfen per Klick.
+- **Papierkorb und Programme** in der Seitenleiste: Papierkorb leeren, Apps direkt in den Programme-Ordner ziehen
 - **Ausschneiden, Kopieren, Einfügen**, Umbenennen mit F2, neuer Ordner, Rechtsklick-Menüs, Auswahlrechteck
 - **Vorschaubereich** und **Schnellansicht mit der Leertaste**, für Ordner mit Anzahl, Größe und Datum
 - **Tabs**, **Suche** nach Namen oder im Dateiinhalt (über den macOS-Suchindex) in allen Unterordnern, ZIP packen und entpacken, Tags, Eigenschaften-Fenster
@@ -36,7 +39,9 @@ MFExplorer übernimmt den Aufbau und die Gewohnheiten des Windows Explorers: Ord
 
 **Voraussetzung:** macOS 15 (Sequoia) oder neuer.
 
-**Zugriff auf Ordner:** Beim ersten Öffnen von Schreibtisch, Dokumenten oder Downloads fragt macOS nach einer Erlaubnis. Für alle Ordner auf einmal kannst du MFExplorer unter *Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff* freigeben.
+**Zugriff auf Ordner:** Beim ersten Öffnen von Schreibtisch, Dokumenten oder Downloads fragt macOS nach einer Erlaubnis. Für alle Ordner auf einmal kannst du MFExplorer unter *Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff* freigeben. Der Papierkorb braucht diese Freigabe.
+
+**Netzwerk:** macOS fragt einmal, ob MFExplorer Geräte im lokalen Netzwerk finden darf. Ohne diese Erlaubnis funktioniert alles andere weiter.
 
 ## Updates
 
@@ -49,7 +54,9 @@ Ideen, Wünsche oder Fehler? Im Menü **Hilfe → Feedback senden …** öffnet 
 
 ## Datenschutz
 
-MFExplorer sammelt keine Daten und hat keine Werbung. Die einzige Internetverbindung ist die Update-Suche. Dabei lädt die App einmal täglich die Datei `appcast.xml` aus diesem GitHub-Projekt, oder wenn du selbst suchst. Persönliche Daten werden dabei nicht gesendet.
+MFExplorer sammelt keine Daten und hat keine Werbung. Von sich aus verbindet sich die App nur für die Update-Suche mit dem Internet. Dabei lädt die App einmal täglich die Datei `appcast.xml` aus diesem GitHub-Projekt, oder wenn du selbst suchst. Persönliche Daten werden dabei nicht gesendet.
+
+Im lokalen Netzwerk sucht die App nach Geräten, die Dateien freigeben. Mit einem Server verbindet sie sich nur, wenn du es willst. Name und Passwort fragt macOS ab, MFExplorer speichert keine Passwörter.
 
 ## Selbst bauen
 
