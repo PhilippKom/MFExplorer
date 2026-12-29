@@ -7,6 +7,15 @@
     <language>de</language>
     <!-- Neue Versionen fügt Tools/release.sh hier oben ein. -->
     <item>
+      <title>Version 1.5.1</title>
+      <pubDate>Wed, 30 Dec 2026 00:06:17 +0100</pubDate>
+      <sparkle:version>8</sparkle:version>
+      <sparkle:shortVersionString>1.5.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h3>Neu in Version 1.5.1</h3><ul><li>Leere Ordner auf iPhone und iPad: Sie verschwinden jetzt sofort, zum Beispiel nach dem Löschen der Fotos.</li><li>Auf das iPhone oder iPad kopieren: Über das Kabel erlaubt Apple das nicht. Die App erklärt das jetzt und bietet an, die Dateien mit AirDrop zu senden.</li><li>Vor dem Löschen vom Gerät steht jetzt dabei, dass man die Fotos nicht über das Kabel zurückkopieren kann.</li><li>Neue Lizenz: Die fertige App darf weiterhin jeder kostenlos benutzen, auch bei der Arbeit. Weitergeben, verkaufen oder verändern ist nicht mehr erlaubt.</li></ul>]]></description>
+      <enclosure url="https://github.com/PhilippKom/MFExplorer/releases/download/v1.5.1/MFExplorer-1.5.1.zip" type="application/octet-stream" sparkle:edSignature="lnE4seEUgKVPAZ98BO+/XWz0a6utmkIbCtSKrW6C1PNM9Zh4nHJTAoJFXp/nPBL9IRkFzYQBSEz4geOQPJZpCw==" length="2691082" />
+    </item>
+    <item>
       <title>Version 1.5</title>
       <pubDate>Tue, 29 Dec 2026 01:27:02 +0100</pubDate>
       <sparkle:version>7</sparkle:version>
