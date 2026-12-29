@@ -16,6 +16,10 @@ MFExplorer übernimmt den Aufbau und die Gewohnheiten des Windows Explorers: Ord
 
 *Alle Bilder zeigen Version 1.5 mit Beispieldateien, einem Beispiel-iPhone und einem Beispielgerät im Netzwerk.*
 
+## Neu in Version 1.5.1
+
+- **iPhone und iPad:** Leere Ordner verschwinden sofort. Wer Dateien auf das Gerät kopieren möchte, kann sie jetzt direkt mit AirDrop senden, denn über das Kabel erlaubt Apple das nicht.
+
 ## Neu in Version 1.5
 
 - **iPhone, iPad und iPod touch:** Per Kabel angeschlossen erscheinen sie in der Seitenleiste. Fotos und Videos ansehen, auf den Mac kopieren (auch als JPG) und löschen.
