@@ -255,7 +255,7 @@ Feedback,Adresse kopieren,Copy Address,Copiar dirección,Knopf
 Feedback,Schließen,Close,Cerrar,Knopf
 Feedback,Feedback ist noch nicht eingerichtet.,Feedback isn’t set up yet.,Los comentarios aún no están configurados.,"Erscheint nur, wenn die Adresse fehlt"
 Feedback,In dieser Version ist noch keine Feedback-Adresse hinterlegt.,This version doesn’t have a feedback address yet.,Esta versión aún no tiene una dirección para comentarios.,"Erscheint nur, wenn die Adresse fehlt"
-Über-Fenster,© 2026 PhilippKom · MIT-Lizenz,© 2026 PhilippKom · MIT License,© 2026 PhilippKom · Licencia MIT,
+Über-Fenster,© 2026 PhilippKom · Alle Rechte vorbehalten,© 2026 PhilippKom · All rights reserved,© 2026 PhilippKom · Todos los derechos reservados,
 Netzwerk,Netzwerk,Network,Red,Abschnitt in der Seitenleiste
 Netzwerk,Mit Server verbinden …,Connect to Server…,Conectarse a un servidor…,In der Seitenleiste und im Menü „Gehe zu“
 Netzwerk,Netzwerkzugriff erlauben …,Allow Network Access…,Permitir acceso a la red…,"In der Seitenleiste, nur wenn macOS den Zugriff sperrt"

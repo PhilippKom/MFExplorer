@@ -11,7 +11,7 @@ import csv, glob, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGUAGES = {"Deutsch": "de", "Englisch": "en", "Spanisch": "es"}
 INFO_PLIST = {   # texts macOS reads itself
-    "NSHumanReadableCopyright": "© 2026 PhilippKom · MIT-Lizenz",
+    "NSHumanReadableCopyright": "© 2026 PhilippKom · Alle Rechte vorbehalten",
     "NSLocalNetworkUsageDescription": "MFExplorer zeigt Computer und Netzlaufwerke in deinem lokalen Netzwerk, damit du ihre Dateien öffnen kannst.",
 }
 

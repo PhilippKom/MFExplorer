@@ -123,6 +123,15 @@ Das App-Symbol wird aus `Tools/make_icon.swift` erzeugt, die Übersetzungen aus 
 
 ## Lizenz
 
-[MIT](LICENSE) © 2026 PhilippKom
+© 2026 PhilippKom. Alle Rechte vorbehalten, soweit hier nichts anderes erlaubt ist.
+
+- **Die fertige App** von dieser Seite darf jeder kostenlos benutzen, privat und bei der Arbeit.
+- **Der Quellcode** ist zum Ansehen und für nicht-kommerzielle eigene Zwecke offen. App und Code weitergeben, verkaufen oder verändern ist nicht erlaubt.
+
+Es gilt die [PolyForm Strict License 1.0.0 mit einem Zusatz für die fertige App](LICENSE). Verbindlich ist der englische Text. Die Versionen 1.0 bis 1.5 sind unter der MIT-Lizenz erschienen, für sie gilt diese weiter.
+
+*License: the finished app is free to use for everyone, also at work. The source code may be viewed and used for noncommercial purposes, but not redistributed, sold or changed. See [LICENSE](LICENSE).*
+
+MFExplorer enthält [Sparkle](https://sparkle-project.org) mit [eigener Lizenz](MFExplorer/Sparkle-LICENSE.txt).
 
 „Windows“ ist eine Marke der Microsoft Corporation, „Mac“ und „macOS“ sind Marken von Apple Inc. Dieses Projekt steht mit keinem der beiden Unternehmen in Verbindung.

@@ -1,6 +1,7 @@
 # Änderungen
 
 ## Unveröffentlicht (für das nächste Update gesammelt)
+- Neue Lizenz: Die fertige App darf weiterhin jeder kostenlos benutzen, auch bei der Arbeit. App und Quellcode weitergeben, verkaufen oder verändern ist nicht mehr erlaubt (PolyForm Strict 1.0.0 mit Zusatz). Die Versionen 1.0 bis 1.5 bleiben unter der MIT-Lizenz.
 
 ## Geplant
 - **„Zurücklegen“ im Papierkorb:** Gelöschte Dateien an ihren alten Ort zurücklegen, wie im Finder.
