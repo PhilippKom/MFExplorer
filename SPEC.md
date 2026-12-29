@@ -10,7 +10,7 @@ Aussehen: Aufbau und Verhalten wie der Windows-Explorer, aber im macOS-Look mit 
 
 ## Sicherheitsregeln (gelten immer)
 
-- Löschen heißt „in den Papierkorb legen“. Endgültig gelöscht wird nur im Papierkorb selbst und auf Laufwerken ohne Papierkorb, immer nach einer Nachfrage.
+- Löschen heißt „in den Papierkorb legen“. Endgültig gelöscht wird nur im Papierkorb selbst, auf Laufwerken ohne Papierkorb und auf angeschlossenen Geräten, immer nach einer Nachfrage.
 - Nie still überschreiben: Bei Namenskonflikten fragen – „Ersetzen / Überspringen / Beide behalten“.
 - Jede Dateioperation lässt sich mit Cmd+Z rückgängig machen.
 
@@ -32,7 +32,7 @@ Aussehen: Aufbau und Verhalten wie der Windows-Explorer, aber im macOS-Look mit 
 - Einträge im Baum sind ziehbar und Ablageziele. Beim Ziehen über einen Ordner klappt er nach kurzer Verzögerung auf.
 
 ## 3. Hauptansicht (Detailansicht)
-- Spalten: Name, Änderungsdatum, Typ, Größe.
+- Spalten: Name, Änderungsdatum, Hinzugefügt am, Typ, Größe; weitere über „Spalten auswählen“ (⌘J).
 - Spalten in der Breite verstellbar und per Ziehen umsortierbar; Klick auf Spaltenkopf sortiert; Rechtsklick auf Spaltenkopf blendet weitere Spalten ein/aus (z. B. Erstellungsdatum).
 - Doppelklick öffnet einen Ordner bzw. eine Datei mit dem Standardprogramm.
 
@@ -70,6 +70,7 @@ Aussehen: Aufbau und Verhalten wie der Windows-Explorer, aber im macOS-Look mit 
 - Tabs, Suche (Namen und Inhalt), Symbolansicht, Einstellungen (inkl. optionaler Windows-Strg-Kürzel).
 - Netzwerk: Geräte erscheinen von selbst, Verbinden per Doppelklick, macOS fragt nach dem Passwort.
 - Papierkorb leeren und sofort löschen, immer mit Nachfrage.
+- iPhone, iPad, Kameras: Fotos und Videos ansehen, kopieren (auch als JPG), löschen mit Nachfrage.
 - Sprachen: Deutsch, Englisch, Spanisch, je nach Systemsprache.
 - Änderungen durch andere Programme erscheinen sofort.
 

@@ -89,6 +89,9 @@ final class DeviceStore: NSObject {
         guard !started else { return }
         started = true
         try? FileManager.default.removeItem(at: Self.cacheFolder)   // our own temporary copies from last time
+        #if DEBUG
+        if let folder = UserDefaults.standard.string(forKey: "debugFakeDevice") { addFakeDevice(URL(fileURLWithPath: folder)); return }
+        #endif
         browser.delegate = self
         if let mask = ICDeviceTypeMask(rawValue: ICDeviceTypeMask.camera.rawValue | ICDeviceLocationTypeMask.local.rawValue) {
             browser.browsedDeviceTypeMask = mask
@@ -100,6 +103,7 @@ final class DeviceStore: NSObject {
     /// When quitting: give the device back properly, otherwise the next start has to wait for it.
     func stop() {
         guard started else { return }
+        try? FileManager.default.removeItem(at: Self.cacheFolder)   // temporary copies of photos don't stay behind
         cameras.values.filter(\.hasOpenSession).forEach { $0.requestCloseSession() }
         browser.stop()
         RunLoop.main.run(until: Date().addingTimeInterval(cameras.isEmpty ? 0 : 0.3))
@@ -191,6 +195,9 @@ final class DeviceStore: NSObject {
 
     /// Main thread.
     func thumbnail(_ url: URL, pixels: CGFloat, urgency: @escaping () -> Urgency? = { .first }, done: @escaping (NSImage?) -> Void) {
+        #if DEBUG
+        if let file = fakePictures[url] { DispatchQueue.main.async { done(NSImage(contentsOf: file)) }; return }
+        #endif
         thumbnailJobs.append(ThumbnailJob(url: url, pixels: pixels, urgency: urgency, done: done))
         // Collect a whole screen first, so the order is right.
         DispatchQueue.main.async { self.nextThumbnail() }
@@ -392,6 +399,37 @@ final class DeviceStore: NSObject {
             }
         }
     }
+
+    #if DEBUG
+    /// `-debugFakeDevice <folder with pictures>`: an example iPhone for the README pictures. Real devices are ignored then.
+    private var fakePictures: [URL: URL] = [:]
+
+    private func addFakeDevice(_ folder: URL) {
+        let id = "beispiel"
+        var s = Snapshot(name: "iPhone", isApple: true, symbol: "iphone", state: .ready)
+        func addFolder(_ path: String, in parent: String) {
+            s.entries[path] = Entry(url: Self.url(id, path), name: (path as NSString).lastPathComponent, isFolder: true)
+            s.children[parent, default: []].append(path)
+        }
+        addFolder("/DCIM", in: "/")
+        for month in ["202610_a", "202611_a", "202612_a"] { addFolder("/DCIM/" + month, in: "/DCIM") }
+        let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension == "png" }.sorted { $0.path < $1.path }
+        for (index, file) in files.enumerated() {
+            let name = file.deletingPathExtension().lastPathComponent + ".HEIC", path = "/DCIM/202612_a/" + name
+            var entry = Entry(url: Self.url(id, path), name: name, isFolder: false)
+            entry.size = Int64(1_900_000 + index * 137_000)
+            entry.created = Date(timeIntervalSince1970: 1_797_000_000 + Double(index) * 9_400)
+            entry.width = 4032
+            entry.height = 3024
+            entry.type = .heic
+            s.entries[path] = entry
+            s.children["/DCIM/202612_a", default: []].append(path)
+            fakePictures[entry.url] = file
+        }
+        lock.withLock { snapshots[id] = s }
+    }
+    #endif
 
     // MARK: Building the snapshot (main thread)
 

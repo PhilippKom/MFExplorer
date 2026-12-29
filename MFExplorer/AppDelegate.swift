@@ -298,6 +298,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 SettingsWindowController.show()
                 if let settingsView = NSApp.windows.first(where: { $0.title == L("Einstellungen") })?.contentView { view = settingsView }
             }
+            if let path = defaults.string(forKey: "debugDevicePath"), let device = DeviceStore.shared.devices.first, let id = device.url.host {
+                let url = DeviceStore.url(id, path)
+                controller.navigate(to: url, record: false)
+                controller.sidebarVC.reveal(url.deletingLastPathComponent())
+                controller.sidebarVC.outline.deselectAll(nil)
+            }
             if defaults.bool(forKey: "debugColumns") {
                 controller.chooseColumns(nil)
                 if let chooser = ColumnChooserWindowController.debugView { view = chooser }

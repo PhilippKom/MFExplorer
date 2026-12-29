@@ -8,31 +8,30 @@ MFExplorer übernimmt den Aufbau und die Gewohnheiten des Windows Explorers: Ord
 > Die App gibt es auf **Deutsch, Englisch und Spanisch**. Sie richtet sich nach der Sprache deines Macs.
 > [English](#in-english) · [Español](#en-español)
 
-![Detailansicht mit Ordnerbaum, Netzwerk und Vorschau](docs/screenshots/details.png)
+![Detailansicht mit Ordnerbaum, Geräten, Netzwerk und Vorschau](docs/screenshots/details.png)
 
-![Symbolansicht mit Vorschaubildern](docs/screenshots/symbole.png)
+![Fotos auf einem iPhone mit großen Symbolen](docs/screenshots/geraet.png)
 
 ![Papierkorb mit dem Knopf „Papierkorb leeren“](docs/screenshots/papierkorb.png)
 
-*Alle Bilder zeigen Version 1.4.1 mit Beispieldateien und einem Beispielgerät im Netzwerk.*
+*Alle Bilder zeigen Version 1.5 mit Beispieldateien, einem Beispiel-iPhone und einem Beispielgerät im Netzwerk.*
 
-## Neu in Version 1.4
+## Neu in Version 1.5
 
-- **Netzwerk:** Computer und Netzlaufwerke (NAS) erscheinen von selbst in der Seitenleiste.
-- **Englisch und Spanisch:** Die App richtet sich nach der Sprache deines Macs.
-- **Papierkorb** in der Seitenleiste, mit „Papierkorb leeren“ und „Sofort löschen“
-- **Programme** in der Seitenleiste, mit allen Apps, auch denen von macOS
-- **Behoben:** Neue Dateien, zum Beispiel Downloads, erscheinen sofort. Die Vorschau mit der Leertaste öffnet sich in voller Größe.
-- **1.4.1:** Hinweis, wenn der Festplattenvollzugriff trotz Freigabe nicht wirkt ([mehr dazu](#papierkorb-kein-zugriff))
+- **iPhone, iPad und iPod touch:** Per Kabel angeschlossen erscheinen sie in der Seitenleiste. Fotos und Videos ansehen, auf den Mac kopieren (auch als JPG) und löschen.
+- **Spalten selbst auswählen:** 23 Spalten stehen zur Wahl, zum Beispiel **„Hinzugefügt am“**, „Zuletzt geöffnet“, „Dateiendung“ oder „Abmessungen“.
+
+Neu in Version 1.4 waren Netzwerk, Papierkorb, Programme sowie Englisch und Spanisch.
 
 Alle Änderungen seit Version 1.0 stehen im [Änderungsprotokoll](CHANGELOG.md).
 
 ## Funktionen
 
 - **Ordnerbaum, der stillhält:** Seitenleiste und Hauptansicht navigieren unabhängig voneinander. So zieht man Dateien mühelos von einem Ort an einen anderen.
-- **Detailansicht** mit Spalten (Name, Änderungsdatum, Typ, Größe, Erstellungsdatum …), die man verbreitern, verschieben und ein- und ausblenden kann. Dazu kommen **Symbolansichten** mit Vorschaubildern.
+- **Detailansicht** mit 23 Spalten zur Auswahl (Änderungsdatum, Hinzugefügt am, Typ, Größe, Zuletzt geöffnet …). Rechtsklick auf die Spaltentitel oder ⌘J. Spalten lassen sich verbreitern und verschieben. Dazu kommen **Symbolansichten** mit Vorschaubildern.
 - **Drag & Drop** zwischen Liste, Baum, Finder, Schreibtisch und Mail. Gleiches Laufwerk heißt verschieben, anderes Laufwerk heißt kopieren. Mit ⌥ wird immer kopiert, mit ⌘ immer verschoben.
-- **Sicher:** Löschen legt in den Papierkorb. Endgültig gelöscht wird nur im Papierkorb selbst und auf Laufwerken ohne Papierkorb, und immer erst nach einer Nachfrage. Nichts wird ungefragt überschrieben, die App fragt dann „Beide behalten / Ersetzen / Überspringen“. **Alles andere lässt sich mit ⌘Z rückgängig machen.**
+- **Sicher:** Löschen legt in den Papierkorb. Endgültig gelöscht wird nur im Papierkorb selbst, auf Laufwerken ohne Papierkorb und auf angeschlossenen Geräten, und immer erst nach einer Nachfrage. Nichts wird ungefragt überschrieben, die App fragt dann „Beide behalten / Ersetzen / Überspringen“. **Alles andere lässt sich mit ⌘Z rückgängig machen.**
+- **iPhone und iPad:** Fotos und Videos per Kabel ansehen, suchen, auf den Mac ziehen oder als JPG kopieren. Die Ordner sehen aus wie auf dem Gerät, dazu gibt es „Alle Fotos und Videos“ auf einmal. Endgültiges Löschen geht mit Nachfrage.
 - **Netzwerk:** Computer und Netzlaufwerke (NAS) erscheinen von selbst in der Seitenleiste. Dazu „Mit Server verbinden …“ (⌘K) und Auswerfen per Klick.
 - **Papierkorb und Programme** in der Seitenleiste: Papierkorb leeren, Apps direkt in den Programme-Ordner ziehen
 - **Ausschneiden, Kopieren, Einfügen**, Umbenennen mit F2, neuer Ordner, Rechtsklick-Menüs, Auswahlrechteck
@@ -58,6 +57,8 @@ Alle Änderungen seit Version 1.0 stehen im [Änderungsprotokoll](CHANGELOG.md).
 
 **Netzwerk:** macOS fragt einmal, ob MFExplorer Geräte im lokalen Netzwerk finden darf. Ohne diese Erlaubnis funktioniert alles andere weiter.
 
+**iPhone und iPad:** Gerät anschließen, entsperren und auf „Vertrauen“ tippen. macOS braucht danach manchmal bis zu einer Minute, bis die Fotos erscheinen.
+
 ### Papierkorb: „Kein Zugriff“?
 
 Der Papierkorb braucht den Festplattenvollzugriff. Hast du ihn schon mit **Version 1.2 oder früher** erlaubt, sieht der Eintrag eingeschaltet aus, wirkt aber nicht mehr. Aus- und Einschalten hilft dann nicht. So geht es wieder:
@@ -73,7 +74,9 @@ Das ist nur einmal nötig.
 - **Netzwerk ist neu:** Getestet ist es bisher nur mit einem simulierten Gerät, noch nicht mit echten Netzlaufwerken. Klappt etwas nicht, freuen wir uns über [Feedback](#feedback).
 - Manche Windows-PCs melden sich im Netzwerk nicht von selbst. Dafür gibt es „Mit Server verbinden …“ (⌘K).
 - „Zurücklegen“ im Papierkorb gibt es noch nicht. Dateien lassen sich herausziehen oder direkt nach dem Löschen mit ⌘Z zurückholen.
-- Ein angeschlossenes iPhone oder iPad wird noch nicht angezeigt. Das ist geplant.
+- **iPhone und iPad:** Über das Kabel gibt Apple nur Fotos und Videos frei, keine anderen Dateien. Dateien auf das Gerät kopieren geht nicht. Tipp: Was in iCloud Drive liegt, ist auf beiden Seiten sichtbar.
+- Ist auf dem Gerät **iCloud-Fotos** eingeschaltet, erlaubt Apple das Löschen über das Kabel nicht. Bilder, die nur in iCloud liegen, fehlen in der Liste.
+- Kameras und Android-Handys (Einstellung „Fotos übertragen“) sollten ebenfalls erscheinen, das ist aber noch nicht ausprobiert.
 - Die App ist nicht von Apple beglaubigt, siehe [Installation](#installation).
 
 ## Updates
@@ -91,9 +94,11 @@ MFExplorer sammelt keine Daten und hat keine Werbung. Von sich aus verbindet sic
 
 Im lokalen Netzwerk sucht die App nach Geräten, die Dateien freigeben. Mit einem Server verbindet sie sich nur, wenn du es willst. Name und Passwort fragt macOS ab, MFExplorer speichert keine Passwörter. Bei „Mit Server verbinden …“ merkt sich die App nur die letzten Adressen, und zwar auf deinem Mac.
 
+Fotos von einem iPhone oder iPad bleiben auf deinem Mac. Zum Ansehen legt die App kurzzeitig Kopien an und löscht sie beim Beenden wieder.
+
 ## In English
 
-**A file manager for the Mac that works like Windows Explorer**, made for people switching from Windows: folder tree on the left, details view with columns, clickable address bar, tabs, search, preview, network drives and the familiar shortcuts. The app follows the language of your Mac (English, German, Spanish).
+**A file manager for the Mac that works like Windows Explorer**, made for people switching from Windows: folder tree on the left, details view with columns, clickable address bar, tabs, search, preview, network drives, photos on your iPhone or iPad and the familiar shortcuts. The app follows the language of your Mac (English, German, Spanish).
 
 ![MFExplorer in English](docs/screenshots/english.png)
 
@@ -101,7 +106,7 @@ Download the latest ZIP from [Releases](../../releases), unzip it and drag `MFEx
 
 ## En español
 
-**Un gestor de archivos para Mac que funciona como el Explorador de Windows**, pensado para quienes vienen de Windows: árbol de carpetas a la izquierda, vista de detalles con columnas, barra de direcciones, pestañas, búsqueda, vista previa, unidades de red y los atajos de siempre. La app usa el idioma de tu Mac (español, inglés, alemán).
+**Un gestor de archivos para Mac que funciona como el Explorador de Windows**, pensado para quienes vienen de Windows: árbol de carpetas a la izquierda, vista de detalles con columnas, barra de direcciones, pestañas, búsqueda, vista previa, unidades de red, las fotos de tu iPhone o iPad y los atajos de siempre. La app usa el idioma de tu Mac (español, inglés, alemán).
 
 Descarga el último ZIP en [Releases](../../releases), descomprímelo y arrastra `MFExplorer.app` a *Aplicaciones*. Apple no ha certificado la app, así que macOS te avisará la primera vez: abre *Ajustes del Sistema → Privacidad y seguridad* y haz clic en **Abrir igualmente**. Requiere macOS 15 o posterior. La función de red es nueva y hasta ahora solo se ha probado con un dispositivo simulado. Tus comentarios son bienvenidos: MFExplorer@icloud.com
 

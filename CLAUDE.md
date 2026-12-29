@@ -35,7 +35,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - Selbsttest (nur Debug-Build): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -snapshotPath <scratchpad>/bild.png [-debugReveal YES]`
   speichert nach dem Start ein Bild des Fensters (Bildschirmaufnahme von außen ist nicht erlaubt).
   Weitere Test-Argumente: `-debugSelect <Name>`, `-debugSearch <Text>`, `-debugSettings YES`, `-debugSnapDelay <Sek.>`, `-defaultViewMode large`, `-showPreviewPane YES`.
-  README-Bilder: `Tools/screenshots.sh` macht alle neu (heller Look, doppelte Schärfe, Beispielgerät im Netzwerk). Nach jeder Version mit sichtbaren Änderungen laufen lassen, Bilder ansehen und im README die Versionsnummer unter den Bildern sowie „Neu in Version …“ und „Bekannte Grenzen“ anpassen.
+  README-Bilder: `Tools/screenshots.sh` macht alle neu (heller Look, doppelte Schärfe, Beispielgerät im Netzwerk, Beispiel-iPhone; echte Geräte erscheinen nie). Vorher Debug-Build mit `MARKETING_VERSION=<neue Version>` bauen. Nach jeder Version mit sichtbaren Änderungen laufen lassen, Bilder ansehen und im README die Versionsnummer unter den Bildern sowie „Neu in Version …“ und „Bekannte Grenzen“ anpassen.
   Einzelne Argumente dafür (ganzes Fenster mit Titelleiste, feste Größe, Sortierung nach Name): `-snapshotWindowFrame YES -debugWindowSize 1320x760 -sortKey name -sortAscending YES -debugPreview on|off`.
   Inhalte, die macOS in einem eigenen Prozess zeichnet (Bild-/HTML-Vorschau), erscheinen auf diesen Bildern leer.
 - Selbsttest der Dateioperationen (nur Debug-Build, arbeitet nur in `~/ExplorerTest/_selftest`):
