@@ -74,7 +74,7 @@ Das ist nur einmal nötig.
 - **Netzwerk ist neu:** Getestet ist es bisher nur mit einem simulierten Gerät, noch nicht mit echten Netzlaufwerken. Klappt etwas nicht, freuen wir uns über [Feedback](#feedback).
 - Manche Windows-PCs melden sich im Netzwerk nicht von selbst. Dafür gibt es „Mit Server verbinden …“ (⌘K).
 - „Zurücklegen“ im Papierkorb gibt es noch nicht. Dateien lassen sich herausziehen oder direkt nach dem Löschen mit ⌘Z zurückholen.
-- **iPhone und iPad:** Über das Kabel gibt Apple nur Fotos und Videos frei, keine anderen Dateien. Dateien auf das Gerät kopieren geht nicht. Tipp: Was in iCloud Drive liegt, ist auf beiden Seiten sichtbar.
+- **iPhone und iPad:** Über das Kabel gibt Apple nur Fotos und Videos frei, keine anderen Dateien. Dateien auf das Gerät kopieren geht nicht, Fotos kann man aber mit AirDrop senden. Tipp: Was in iCloud Drive liegt, ist auf beiden Seiten sichtbar.
 - Ist auf dem Gerät **iCloud-Fotos** eingeschaltet, erlaubt Apple das Löschen über das Kabel nicht. Bilder, die nur in iCloud liegen, fehlen in der Liste.
 - Kameras und Android-Handys (Einstellung „Fotos übertragen“) sollten ebenfalls erscheinen, das ist aber noch nicht ausprobiert.
 - Die App ist nicht von Apple beglaubigt, siehe [Installation](#installation).

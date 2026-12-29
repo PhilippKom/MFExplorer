@@ -623,6 +623,29 @@
         }
       }
     },
+    "Apple erlaubt über das Kabel nur, Fotos und Videos vom Gerät auf den Mac zu kopieren, nicht umgekehrt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple erlaubt über das Kabel nur, Fotos und Videos vom Gerät auf den Mac zu kopieren, nicht umgekehrt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over the cable, Apple only allows copying photos and videos from the device to the Mac, not the other way around."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por cable, Apple solo permite copiar fotos y vídeos del dispositivo al Mac, no al revés."
+          }
+        }
+      }
+    },
     "Archiv.zip": {
       "extractionState": "manual",
       "localizations": {
@@ -757,6 +780,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta unidad no tiene papelera."
+          }
+        }
+      }
+    },
+    "Auf „{Gerät}“ kopieren geht über das Kabel nicht": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „{Gerät}“ kopieren geht über das Kabel nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t Copy to “{Gerät}” over the Cable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede copiar a «{Gerät}» por cable"
           }
         }
       }
@@ -4027,6 +4073,75 @@
         }
       }
     },
+    "MFExplorer kann Fotos und Videos nur von diesem Gerät auf den Mac kopieren, nicht umgekehrt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MFExplorer kann Fotos und Videos nur von diesem Gerät auf den Mac kopieren, nicht umgekehrt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MFExplorer can only copy photos and videos from this device to the Mac, not the other way around."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MFExplorer solo puede copiar fotos y vídeos de este dispositivo al Mac, no al revés."
+          }
+        }
+      }
+    },
+    "Mit AirDrop geht es ohne Kabel. Fotos und Videos landen dann auf dem Gerät in der App „Fotos“.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit AirDrop geht es ohne Kabel. Fotos und Videos landen dann auf dem Gerät in der App „Fotos“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AirDrop works without a cable. Photos and videos then appear in the Photos app on the device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con AirDrop se puede hacer sin cable. Las fotos y los vídeos aparecen después en la app Fotos del dispositivo."
+          }
+        }
+      }
+    },
+    "Mit AirDrop senden …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit AirDrop senden …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send with AirDrop…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar con AirDrop…"
+          }
+        }
+      }
+    },
     "Mit Server verbinden": {
       "extractionState": "manual",
       "localizations": {
@@ -6346,6 +6461,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Eliminar del dispositivo?"
+          }
+        }
+      }
+    },
+    "Vom Mac zurückkopieren geht über das Kabel nicht.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Mac zurückkopieren geht über das Kabel nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can’t copy them back from the Mac over the cable."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pueden volver a copiar desde el Mac por cable."
           }
         }
       }

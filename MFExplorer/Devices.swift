@@ -175,6 +175,20 @@ final class DeviceStore: NSObject {
         return result
     }
 
+    /// Unplugged, or the device is read completely and this item is no longer on it.
+    func isGone(_ url: URL) -> Bool {
+        guard let s = snapshot(url) else { return true }
+        return s.state == .ready && entry(url) == nil
+    }
+
+    /// The folder itself, or the closest one above that still exists. nil = device unplugged.
+    func nearestFolder(_ url: URL) -> URL? {
+        guard snapshot(url) != nil, let id = url.host else { return nil }
+        var result = url
+        while isGone(result) { result = Self.url(id, (Self.path(result) as NSString).deletingLastPathComponent) }
+        return result
+    }
+
     func explainsICloud(_ url: URL) -> Bool { snapshot(url)?.usesICloud ?? false }
 
     // MARK: Thumbnails, copies (any thread)
@@ -358,6 +372,47 @@ final class DeviceStore: NSObject {
         try FileManager.default.removeItem(at: file)   // the temporary HEIC copy, not the photo on the device
     }
 
+    // MARK: Copy to the device (not possible: say so and offer AirDrop)
+
+    private var airDrop: NSSharingService?   // kept while its window is open
+    #if DEBUG
+    static var debugRefusals: [String]?      // tests: collect the text instead of showing a window
+    #endif
+
+    /// Apple switched off writing over the cable (`requestUploadFile` does nothing since macOS 14).
+    func refuseCopy(_ urls: [URL], onto device: URL) {
+        guard let info = info(device) else { NSSound.beep(); return }
+        let service = info.isApple ? NSSharingService(named: .sendViaAirDrop) : nil
+        let files = Self.filesToSend(urls)
+        let canSend = !files.isEmpty && service?.canPerform(withItems: files) == true
+        let title = L("Auf „{Gerät}“ kopieren geht über das Kabel nicht", info.name)
+        var text = info.isApple ? L("Apple erlaubt über das Kabel nur, Fotos und Videos vom Gerät auf den Mac zu kopieren, nicht umgekehrt.")
+                                : L("MFExplorer kann Fotos und Videos nur von diesem Gerät auf den Mac kopieren, nicht umgekehrt.")
+        if canSend { text += "\n\n" + L("Mit AirDrop geht es ohne Kabel. Fotos und Videos landen dann auf dem Gerät in der App „Fotos“.") }
+        #if DEBUG
+        if Self.debugRefusals != nil { Self.debugRefusals?.append("\(title) | \(text) | AirDrop: \(canSend), \(files.count)"); return }
+        #endif
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        if canSend {   // otherwise macOS adds "OK" itself
+            alert.addButton(withTitle: L("Mit AirDrop senden …"))
+            alert.addButton(withTitle: L("Abbrechen")).keyEquivalent = "\u{1b}"
+        }
+        guard alert.runModal() == .alertFirstButtonReturn, canSend else { return }
+        airDrop = service
+        service?.perform(withItems: files)   // macOS shows its own window to choose the device
+    }
+
+    /// Sent as a folder, pictures would not end up in "Fotos": send the files inside instead.
+    static func filesToSend(_ urls: [URL]) -> [URL] {
+        urls.filter(\.isFileURL).flatMap { url -> [URL] in
+            guard DirectoryReader.isDirectory(url), FileOps.shared.isPlainFolder(url) else { return [url] }
+            return ((try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [])
+                .filter { !DirectoryReader.isDirectory($0) }.sorted { $0.path < $1.path }
+        }
+    }
+
     // MARK: Delete on the device (always asks, cannot be undone)
 
     /// Photos, videos and folders inside DCIM – never the whole device, "Alle Fotos und Videos" or DCIM itself.
@@ -381,7 +436,8 @@ final class DeviceStore: NSObject {
         let text = shown.count == 1
             ? L("„{Name}“ wird endgültig von „{Gerät}“ gelöscht. Das lässt sich nicht rückgängig machen.", shown[0].name, s.name)
             : L("{Anzahl} Fotos und Videos werden endgültig von „{Gerät}“ gelöscht. Das lässt sich nicht rückgängig machen.", "\(shown.count)", s.name)
-        guard FileOps.shared.confirmDelete(L("Vom Gerät löschen?"), text, button: L("Endgültig löschen")) else { return }
+        let warning = L("Vom Mac zurückkopieren geht über das Kabel nicht.")
+        guard FileOps.shared.confirmDelete(L("Vom Gerät löschen?"), text + "\n\n" + warning, button: L("Endgültig löschen")) else { return }
         guard let camera = cameras[id] else { return }
         let items = files.compactMap(\.item)
         let job = ProgressJob(title: L("Wird gelöscht …"), itemCount: 1)
@@ -395,12 +451,46 @@ final class DeviceStore: NSObject {
                 if failed > 0 || (error != nil && !job.isCancelled) {
                     FileOps.showErrors(L("Nicht alles konnte gelöscht werden"), [error?.localizedDescription ?? L("{Anzahl} Elemente", "\(failed)")])
                 }
+                // Show it right away, macOS sometimes reports the change later.
+                let gone = Set(result[.successful] ?? [])
+                self?.deletedItems[id, default: []].formUnion(gone)
+                self?.change(id) { s in
+                    s.entries = s.entries.filter { $0.value.item.map { !gone.contains($0) } ?? true }
+                    Self.tidy(&s)
+                }
                 self?.planRebuild(id)
             }
         }
     }
 
+    /// Removes folders without any photo or video left in them (they stay on the device after deleting).
+    /// The top level (DCIM) always stays.
+    private static func tidy(_ s: inout Snapshot) {
+        func keep(_ path: String) -> Bool {
+            guard let entry = s.entries[path] else { return false }
+            guard entry.isFolder else { return true }
+            let inside = (s.children[path] ?? []).filter(keep)
+            s.children[path] = inside
+            let hasMedia = inside.contains { s.entries[$0].map { !$0.isHidden } ?? false }
+            if hasMedia || path.split(separator: "/").count <= 1 { return true }
+            inside.forEach { s.entries[$0] = nil }
+            s.entries[path] = nil
+            s.children[path] = nil
+            return false
+        }
+        s.children["/"] = (s.children["/"] ?? []).filter(keep)
+    }
+
     #if DEBUG
+    /// Tests with the example iPhone only: as if these photos had been deleted.
+    func debugRemove(_ urls: [URL]) {
+        guard let id = urls.first?.host, cameras.isEmpty else { return }
+        change(id) { s in
+            urls.forEach { s.entries[Self.path($0)] = nil }
+            Self.tidy(&s)
+        }
+    }
+
     /// `-debugFakeDevice <folder with pictures>`: an example iPhone for the README pictures. Real devices are ignored then.
     private var fakePictures: [URL: URL] = [:]
 
@@ -460,8 +550,9 @@ final class DeviceStore: NSObject {
         }
         var entries: [String: Entry] = [:]
         var children: [String: [String]] = [:]
+        let deleted = deletedItems[id] ?? []
         func add(_ item: ICCameraItem, _ parent: String) {
-            guard let name = item.name, !name.isEmpty else { return }
+            guard !deleted.contains(item), let name = item.name, !name.isEmpty else { return }
             var path = (parent as NSString).appendingPathComponent(name)
             var n = 2
             while entries[path] != nil { path = (parent as NSString).appendingPathComponent("\(n)-\(name)"); n += 1 }
@@ -483,12 +574,14 @@ final class DeviceStore: NSObject {
         change(id) {
             $0.entries = entries
             $0.children = children
+            Self.tidy(&$0)
             $0.state = .ready
             updateFacts(camera, &$0)
         }
     }
 
     private var isComplete = Set<String>()
+    private var deletedItems: [String: Set<ICCameraItem>] = [:]   // main thread only
 
     private func updateFacts(_ camera: ICCameraDevice, _ s: inout Snapshot) {
         s.canDelete = camera.capabilities.contains(ICDeviceCapability.cameraDeviceCanDeleteOneFile.rawValue)
@@ -539,6 +632,7 @@ extension DeviceStore: ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
         let id = id(device)
         guard cameras.removeValue(forKey: id) != nil else { return }
         isComplete.remove(id)
+        deletedItems[id] = nil
         lock.withLock { snapshots[id] = nil }
         NotificationCenter.default.post(name: .devicesChanged, object: nil)
     }

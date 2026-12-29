@@ -139,14 +139,15 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         navigate(to: FileManager.default.homeDirectoryForCurrentUser, record: false)
     }
 
-    /// The device shown here was unplugged.
+    /// The device shown here was unplugged, or the folder shown here is empty now and gone: go up.
     @objc private func devicesChanged() {
-        if currentURL.isDevice, DeviceStore.shared.info(currentURL) == nil {
+        if currentURL.isDevice, DeviceStore.shared.isGone(currentURL) {
             quickLook.close()
-            navigate(to: FileManager.default.homeDirectoryForCurrentUser, record: false)
+            navigate(to: DeviceStore.shared.nearestFolder(currentURL) ?? FileManager.default.homeDirectoryForCurrentUser, record: false)
         }
-        backStack.removeAll { $0.isDevice && DeviceStore.shared.info($0) == nil }
-        forwardStack.removeAll { $0.isDevice && DeviceStore.shared.info($0) == nil }
+        backStack.removeAll { $0.isDevice && DeviceStore.shared.isGone($0) }
+        forwardStack.removeAll { $0.isDevice && DeviceStore.shared.isGone($0) }
+        while backStack.last == currentURL { backStack.removeLast() }
         updateChrome()
     }
 
@@ -563,7 +564,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func paste(_ sender: Any?) {
         let ctx = context(sender)
         let clipboard = FileClipboard.shared
-        guard !ctx.folder.isDevice else { NSSound.beep(); return }
+        if ctx.folder.isDevice {
+            guard clipboard.hasFiles else { NSSound.beep(); return }
+            DeviceStore.shared.refuseCopy(clipboard.deviceItems == nil ? clipboard.readURLs() : [], onto: ctx.folder)
+            return
+        }
         if let device = clipboard.deviceItems {
             let folder = ctx.folder
             DeviceStore.shared.copy(device.urls, into: folder, asJPG: device.asJPG) { [weak self] results in
@@ -1076,7 +1081,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         case #selector(copy(_:)):
             return !renaming && !context(item).urls.isEmpty
         case #selector(paste(_:)):
-            return !renaming && !context(item).folder.isDevice && FileClipboard.shared.hasFiles
+            return !renaming && FileClipboard.shared.hasFiles   // onto a device: explains why not
         case #selector(extractItem(_:)):
             let ctx = context(item)
             return !ctx.isDevice && ctx.urls.contains(where: isZip) && !TrashBin.contains(ctx.folder)

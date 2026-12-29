@@ -141,6 +141,40 @@ final class DebugDeviceTest {
         finish()
     }
 
+    /// `-deviceEmptyTest <log> -debugFakeDevice <folder with pictures>`: example iPhone only, no real device is touched.
+    @MainActor func emptyFolders() async {
+        let store = DeviceStore.shared
+        await pause(1)
+        guard let device = store.devices.first, device.url.host == "beispiel" else { lines.append("FAIL Beispiel-iPhone fehlt"); finish(); return }
+        let dcim = DeviceStore.url("beispiel", "/DCIM"), month = DeviceStore.url("beispiel", "/DCIM/202612_a")
+        controller.sidebarVC.reveal(month)
+        controller.navigate(to: dcim)
+        controller.navigate(to: month)
+        await pause(0.5)
+        let photos = list.items.map(\.url)
+        check("Ordner mit Fotos sichtbar (\(photos.count))", photos.count > 1 && controller.sidebarVC.debugTitles().contains("202612_a"))
+        store.debugRemove(Array(photos.dropLast()))
+        await pause(0.5)
+        check("Ein Foto übrig: Ordner bleibt offen", controller.currentURL == month && list.items.count == 1)
+        store.debugRemove([photos.last!])
+        await pause(0.5)
+        check("Letztes Foto weg: Anzeige springt nach DCIM", controller.currentURL == dcim)
+        check("Leerer Ordner in der Liste weg", list.items.isEmpty)
+        check("Leerer Ordner im Baum weg", !controller.sidebarVC.debugTitles().contains("202612_a"))
+        check("DCIM bleibt", store.entry(dcim) != nil && !store.isGone(device.url))
+
+        DeviceStore.debugRefusals = []
+        let folder = root.appendingPathComponent("zurueck")
+        try? fm.createDirectory(at: folder.appendingPathComponent("Unterordner"), withIntermediateDirectories: true)
+        for name in ["a.jpg", "b.jpg", ".versteckt"] { try? Data("x".utf8).write(to: folder.appendingPathComponent(name)) }
+        check("Aus einem Ordner werden die Dateien gesendet", DeviceStore.filesToSend([folder]).map(\.lastPathComponent) == ["a.jpg", "b.jpg"])
+        store.refuseCopy([folder], onto: dcim)
+        store.refuseCopy([], onto: dcim)
+        check("Kopieren aufs Gerät wird erklärt", DeviceStore.debugRefusals?.count == 2)
+        lines += (DeviceStore.debugRefusals ?? []).map { "  " + $0 }
+        finish()
+    }
+
     /// `-deviceSpeed <log>`: how long do thumbnails and opening take, alone and while many thumbnails are loading?
     @MainActor func measure() async {
         let store = DeviceStore.shared

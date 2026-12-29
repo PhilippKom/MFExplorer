@@ -922,7 +922,8 @@ enum DropRules {
 
     static func operation(_ info: NSDraggingInfo, into folder: URL) -> NSDragOperation {
         let list = urls(info)
-        if folder.isDevice { return [] }   // Apple does not allow copying onto the device
+        // Copying onto a device is not possible. Accept the drop anyway, to explain it and offer AirDrop.
+        if folder.isDevice { return list.isEmpty || !deviceURLs(info).isEmpty ? [] : .copy }
         if !deviceURLs(info).isEmpty { return TrashBin.contains(folder) ? [] : .copy }
         if TrashBin.contains(folder) {
             return list.contains { TrashBin.contains($0) || DirectoryReader.isSystemItem($0) } || list.isEmpty ? [] : .move
@@ -980,6 +981,10 @@ enum DropRules {
             return true
         }
         let list = urls(info)
+        if folder.isDevice {
+            DispatchQueue.main.async { DeviceStore.shared.refuseCopy(list, onto: folder) }
+            return true
+        }
         if !list.isEmpty {
             let kind = TrashBin.contains(folder) ? .move : kind(for: list, into: folder, info: info)
             // Let the drag finish first, then ask questions / show progress.

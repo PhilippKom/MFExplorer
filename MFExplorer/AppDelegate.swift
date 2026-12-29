@@ -66,6 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let test = DebugDeviceTest(controller: controller, logPath: path)
             Task { @MainActor in await test.run() }
         }
+        if let path = UserDefaults.standard.string(forKey: "deviceEmptyTest"), let controller = windowControllers.first {
+            let test = DebugDeviceTest(controller: controller, logPath: path)
+            Task { @MainActor in await test.emptyFolders() }
+        }
         if let path = UserDefaults.standard.string(forKey: "deviceSpeed"), let controller = windowControllers.first {
             let test = DebugDeviceTest(controller: controller, logPath: path)
             Task { @MainActor in await test.measure() }

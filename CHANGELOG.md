@@ -1,6 +1,9 @@
 # Änderungen
 
 ## Unveröffentlicht (für das nächste Update gesammelt)
+- iPhone und iPad: Ordner ohne Fotos (zum Beispiel nach dem Löschen) verschwinden sofort aus der Liste und dem Ordnerbaum.
+- Wer Dateien auf ein iPhone oder iPad kopieren möchte, bekommt jetzt eine Erklärung statt nur eines Tons: Über das Kabel erlaubt Apple das nicht. Ein Knopf sendet die Dateien stattdessen mit AirDrop.
+- Die Frage vor dem Löschen vom Gerät sagt jetzt dazu, dass man die Fotos nicht über das Kabel zurückkopieren kann.
 - Neue Lizenz: Die fertige App darf weiterhin jeder kostenlos benutzen, auch bei der Arbeit. App und Quellcode weitergeben, verkaufen oder verändern ist nicht mehr erlaubt (PolyForm Strict 1.0.0 mit Zusatz). Die Versionen 1.0 bis 1.5 bleiben unter der MIT-Lizenz.
 
 ## Geplant
