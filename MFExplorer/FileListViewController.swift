@@ -319,12 +319,15 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         let ascending = defaults.object(forKey: "sortAscending") as? Bool ?? true
         tableView.sortDescriptors = [NSSortDescriptor(key: key, ascending: ascending)]
         let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(devicesChanged), name: .devicesChanged, object: nil)
         nc.addObserver(self, selector: #selector(columnsChanged), name: .columnsChanged, object: nil)
         nc.addObserver(self, selector: #selector(settingsChanged), name: .settingsChanged, object: nil)
         nc.addObserver(self, selector: #selector(clipboardChanged), name: .clipboardChanged, object: nil)
         nc.addObserver(self, selector: #selector(appBecameActive), name: .filesChanged, object: nil)   // also covers servers
         nc.addObserver(self, selector: #selector(appBecameActive), name: NSApplication.didBecomeActiveNotification, object: nil)
     }
+
+    @objc private func devicesChanged() { if folderURL?.isDevice == true { scheduleReload(after: 0.1) } }
 
     /// Safety net: coming back to the app always shows the current state.
     @objc private func appBecameActive() { scheduleReload() }
@@ -428,8 +431,10 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
             }
         case .failure(let error):
             items = []
-            let code = (error as NSError).code
-            if code == NSFileReadNoPermissionError {
+            let code = error is DeviceError ? 0 : (error as NSError).code
+            if let error = error as? DeviceError {
+                showMessage(error.message, button: false)
+            } else if code == NSFileReadNoPermissionError {
                 showMessage(L("Kein Zugriff auf diesen Ordner. macOS erlaubt das erst nach deiner Freigabe.").replacingOccurrences(of: ". ", with: ".\n"), button: true)
             } else if code == NSFileReadNoSuchFileError {
                 showMessage(L("Dieser Ordner existiert nicht (mehr)."), button: false)
@@ -522,6 +527,18 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         messageStack.isHidden = true
         reloadViews(keepSelection: false)
         delegate?.fileListDidChange(self)
+
+        if root.isDevice {   // names only, everything is already known
+            contentSearchDone = true
+            let found = DeviceStore.shared.files(below: [root])
+                .filter { Settings.shared.showHiddenFiles || !$0.isHidden }
+                .filter { $0.name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil }.map(FileItem.init)
+            nameHits = Set(found.map(\.url))
+            nameSearchDone = true
+            addSearchResults(found)
+            searchStateChanged(query)
+            return
+        }
 
         let includeHidden = Settings.shared.showHiddenFiles
         let options: FileManager.DirectoryEnumerationOptions = includeHidden ? [.skipsPackageDescendants] : [.skipsHiddenFiles, .skipsPackageDescendants]
@@ -742,6 +759,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         case "size": text = Format.size(item.size)
         case "tags": text = item.tags.joined(separator: ", ")
         case "extension": text = item.fileExtension
+        case "location" where item.url.isDevice: text = item.url.deletingLastPathComponent().path
         case "location": text = locationText(item)
         case "snippet":
             cell.textField?.alignment = .left
@@ -777,7 +795,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         if !item.isFolder, let cached = thumbnails.cached(item.url, size: size) {
             tile.configure(item, size: size, image: cached, dimmed: dimmed)
         } else {
-            tile.configure(item, size: size, image: NSWorkspace.shared.icon(forFile: item.url.path), dimmed: dimmed)
+            tile.configure(item, size: size, image: fileIcon(of: item.url), dimmed: dimmed)
             if !item.isFolder {
                 let url = item.url
                 thumbnails.request(url, size: size, scale: view.window?.backingScaleFactor ?? 2) { [weak tile] image in
@@ -813,7 +831,15 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     func openSelection() { open(selectedItems) }
 
     private func open(_ list: [FileItem]) {
-        for file in list where !file.isFolder { NSWorkspace.shared.open(file.url) }
+        for file in list where !file.isFolder {
+            guard file.url.isDevice else { NSWorkspace.shared.open(file.url); continue }
+            DeviceStore.shared.localCopy(file.url) { result in
+                switch result {
+                case .success(let copy): NSWorkspace.shared.open(copy)
+                case .failure(let error): FileOps.showErrors(L("Das konnte nicht geöffnet werden"), [error.localizedDescription])
+                }
+            }
+        }
         if let folder = list.first(where: \.isFolder) { delegate?.fileList(self, openFolder: folder.url) }
     }
 
@@ -884,7 +910,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
 
     func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
         guard row < items.count, !isRenaming else { return nil }
-        return items[row].url as NSURL
+        return items[row].url.isDevice ? DeviceDragItem(items[row].url) : items[row].url as NSURL
     }
 
     func tableView(_ tableView: NSTableView, updateDraggingItemsForDrag info: NSDraggingInfo) {
@@ -931,7 +957,9 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
     }
 
     func collectionView(_ collectionView: NSCollectionView, pasteboardWriterForItemAt indexPath: IndexPath) -> NSPasteboardWriting? {
-        indexPath.item < items.count ? items[indexPath.item].url as NSURL : nil
+        guard indexPath.item < items.count else { return nil }
+        let url = items[indexPath.item].url
+        return url.isDevice ? DeviceDragItem(url) : url as NSURL
     }
 
     func collectionView(_ collectionView: NSCollectionView, validateDrop info: NSDraggingInfo,
@@ -1057,7 +1085,7 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
         // The rows on screen first
         let visible = tableView.rows(in: tableView.visibleRect)
         let first = max(0, min(visible.location, items.count)), last = min(items.count, first + max(0, visible.length))
-        let current = Array(items[first..<last] + items[..<first] + items[last...])
+        let current = Array(items[first..<last] + items[..<first] + items[last...]).filter { !$0.url.isDevice }   // devices: already known
         detailQueue.async { [weak self] in
             func show(_ batch: [(FileItem, FileDetails)], done: Bool) {
                 DispatchQueue.main.async {

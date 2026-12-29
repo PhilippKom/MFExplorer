@@ -10,7 +10,7 @@ protocol SidebarDelegate: AnyObject {
 
 /// One row in the sidebar tree. Children of folders are loaded lazily on first expand.
 final class TreeNode {
-    enum Kind { case section, favorite, place, volume, entry, computer, action }
+    enum Kind { case section, favorite, place, volume, entry, computer, action, device }
 
     let kind: Kind
     let url: URL?
@@ -49,7 +49,7 @@ final class TreeNode {
         if let symbolName { return NSImage(systemSymbolName: symbolName, accessibilityDescription: title) }
         guard let url else { return nil }
         if cachedIcon == nil {
-            let image = NSWorkspace.shared.icon(forFile: url.path)
+            let image = fileIcon(of: url)
             image.size = NSSize(width: 16, height: 16)
             cachedIcon = image
         }
@@ -70,6 +70,9 @@ final class TreeNode {
 
     /// Reads the folder (safe on a background thread).
     static func read(_ url: URL) -> [FileItem] {
+        if url.isDevice {   // folders only: a photo folder can hold thousands of pictures
+            return ((try? DirectoryReader.contents(of: url, includeHidden: false)) ?? []).filter(\.isFolder).sorted(by: FileItem.folderFirstNameOrder)
+        }
         let settings = Settings.shared
         var items = (try? DirectoryReader.contents(of: url, includeHidden: settings.showHiddenFiles)) ?? []
         if settings.hideFilesInTree { items = items.filter(\.isFolder) }
@@ -96,6 +99,13 @@ final class TreeNode {
             node.loadRemote = loadRemote
             return node
         }
+    }
+
+    /// Devices: photos appear after unlocking, so what is open must be read again.
+    func loadIfOpen() {
+        guard children != nil else { return }
+        loadChildren()
+        children?.forEach { $0.loadIfOpen() }
     }
 
     func ensureChildren() -> [TreeNode] {
@@ -179,7 +189,9 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     private let places = TreeNode(section: L("Dieser Mac"))
     private let drives = TreeNode(section: L("Laufwerke"))
     private let network = TreeNode(section: L("Netzwerk"))
-    private var roots: [TreeNode] { [favorites, places, drives, network] }
+    /// iPhone, iPad, cameras – only visible while something is connected.
+    private let devices = TreeNode(section: L("Geräte"))
+    private var roots: [TreeNode] { [favorites, places, drives] + ((devices.children ?? []).isEmpty ? [] : [devices]) + [network] }
     /// Watches every opened folder of the tree for changes made by other programs.
     private lazy var watcher = FolderWatcher { [weak self] paths in self?.foldersChanged(paths) }
     private var hoverNode: TreeNode?
@@ -236,6 +248,8 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         buildDrives()
         buildNetwork()
         NetworkBrowser.shared.start()
+        buildDevices()
+        DeviceStore.shared.start()
         outline.reloadData()
         roots.forEach { outline.expandItem($0) }
 
@@ -243,6 +257,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         nc.addObserver(self, selector: #selector(settingsChanged), name: .settingsChanged, object: nil)
         nc.addObserver(self, selector: #selector(favoritesChanged), name: .favoritesChanged, object: nil)
         nc.addObserver(self, selector: #selector(settingsChanged), name: .filesChanged, object: nil)
+        nc.addObserver(self, selector: #selector(devicesChanged), name: .devicesChanged, object: nil)
         nc.addObserver(self, selector: #selector(networkChanged), name: .networkChanged, object: nil)
         let ws = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
@@ -271,7 +286,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     private func buildFavorites() {
         let fm = FileManager.default
         reuse(favorites, Settings.shared.favorites.map { url in
-            (url, { TreeNode(kind: .favorite, url: url, title: fm.displayName(atPath: url.path)) })
+            (url, { TreeNode(kind: .favorite, url: url, title: displayName(of: url)) })
         })
     }
 
@@ -289,7 +304,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         if DirectoryReader.isDirectory(iCloud) { list.append((iCloud, "icloud")) }
         list.append((TrashBin.home, "trash"))
         reuse(places, list.map { url, symbol in
-            let title = url == iCloud ? "iCloud Drive" : url == TrashBin.home ? L("Papierkorb") : fm.displayName(atPath: url.path)
+            let title = url == iCloud ? "iCloud Drive" : url == TrashBin.home ? L("Papierkorb") : displayName(of: url)
             return (url, { TreeNode(kind: .place, url: url, title: title, symbol: symbol) })
         })
     }
@@ -352,6 +367,30 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
             self?.delegate?.connectToServer(nil)
         })
         network.children = rows
+    }
+
+    private func buildDevices() {
+        let old = devices.children ?? []
+        devices.children = DeviceStore.shared.devices.map { info in
+            let node = old.first { $0.url == info.url } ?? TreeNode(kind: .device, url: info.url, title: info.name, symbol: info.symbol)
+            node.title = info.battery.map { "\(info.name)  \($0) %" } ?? info.name
+            return node
+        }
+    }
+
+    @objc private func devicesChanged() {
+        let selected = selectedNode
+        let hadSection = roots.contains { $0 === devices }
+        buildDevices()
+        let hasSection = roots.contains { $0 === devices }
+        if hadSection != hasSection {
+            outline.reloadItem(nil, reloadChildren: true)
+            if hasSection { outline.expandItem(devices) }
+        } else if hasSection {
+            for node in devices.children ?? [] { node.loadIfOpen() }
+            outline.reloadItem(devices, reloadChildren: true)
+        }
+        restoreSelection(selected)
     }
 
     @objc private func networkChanged() {
@@ -497,7 +536,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         cell.textField?.stringValue = node.title
         cell.imageView?.image = node.icon
         cell.alphaValue = node.isHiddenFile ? 0.5 : 1
-        cell.toolTip = node.url?.path
+        cell.toolTip = node.url?.isDevice == true ? node.title : node.url?.path
         return cell
     }
 
@@ -544,6 +583,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
 
     /// Expands the tree down to `url` and selects it. Does not touch the main view.
     func reveal(_ url: URL) {
+        if url.isDevice { revealOnDevice(url); return }
         let target = Self.resolved(url)
         let candidates = (places.children ?? []) + (drives.children ?? [])
         let best = candidates
@@ -579,6 +619,20 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         }
     }
 
+    private func revealOnDevice(_ url: URL) {
+        guard var node = devices.children?.first(where: { $0.url?.host == url.host }) else { NSSound.beep(); return }
+        outline.expandItem(devices)
+        while node.url?.path != url.path {
+            outline.expandItem(node)
+            guard let next = node.ensureChildren().first(where: { $0.url.map { url.path == $0.path || url.path.hasPrefix($0.path + "/") } ?? false }) else { break }
+            node = next
+        }
+        let row = outline.row(forItem: node)
+        guard row >= 0 else { return }
+        outline.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+        outline.scrollRowToVisible(row)
+    }
+
     // MARK: - Context menu
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -587,7 +641,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         guard row >= 0, let node = outline.item(atRow: row) as? TreeNode, node.kind != .section, node.kind != .action else { return }
         delegate?.sidebar(self, buildMenu: menu, node: node)
 
-        guard node.isFolder, let url = node.url, !TrashBin.contains(url) else { return }
+        guard node.isFolder, let url = node.url, !TrashBin.contains(url), !url.isDevice else { return }
         menu.addItem(.separator())
         let isFavorite = Settings.shared.favorites.contains(url)
         let pin = NSMenuItem(title: isFavorite ? L("Von Favoriten lösen") : L("An Favoriten anheften"),
@@ -606,7 +660,7 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
     func outlineView(_ outlineView: NSOutlineView, pasteboardWriterForItem item: Any) -> NSPasteboardWriting? {
         // Only real entries can be dragged – never the shortcuts like "Dokumente" or whole drives.
         guard let node = item as? TreeNode, node.kind == .entry, let url = node.url else { return nil }
-        return url as NSURL
+        return url.isDevice ? DeviceDragItem(url) : url as NSURL
     }
 
     /// Hovering over a closed folder during a drag opens it after a short moment.

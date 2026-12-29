@@ -1,12 +1,15 @@
 # Änderungen
 
 ## Unveröffentlicht (für das nächste Update gesammelt)
+- iPhone, iPad und iPod touch: Per Kabel angeschlossene Geräte erscheinen in der Seitenleiste unter „Geräte“, auch Kameras und viele Android-Handys (Einstellung „Fotos übertragen“). Die Ordner sehen aus wie auf dem Gerät, dazu gibt es „Alle Fotos und Videos“ auf einmal.
+- Fotos und Videos vom Gerät ansehen, öffnen, suchen und auf den Mac kopieren: herausziehen oder ⌘C und ⌘V, auch als JPG (Rechtsklick → „Als JPG kopieren“).
+- Fotos und Videos vom Gerät endgültig löschen, immer mit Nachfrage. Ist auf dem Gerät iCloud-Fotos eingeschaltet, erlaubt Apple das nicht. Die App erklärt das dann.
+- Knopf „Im Finder öffnen für Backup und Synchronisieren“.
 - Spalten selbst auswählen: Rechtsklick auf die Spaltentitel, „Ansicht → Spalten“ oder „Darstellung → Spalten auswählen …“ (⌘J). Die Auswahl gilt für alle Fenster und Tabs.
 - Neue Spalte „Hinzugefügt am“, gleich sichtbar neben dem Änderungsdatum. Sie zeigt, wann eine Datei in den Ordner kam, zum Beispiel beim Herunterladen, und man kann danach sortieren.
 - Weitere neue Spalten: Zuletzt geöffnet, Dateiendung, Kommentar, Heruntergeladen von, Attribute, Besitzer, Titel, Autor / Interpret, Seiten, Version, Aufnahmedatum, Abmessungen, Kamera, Länge und Album.
 
 ## Geplant
-- **iPhone und iPad anzeigen:** Fotos und Videos eines angeschlossenen Geräts ansehen und herauskopieren.
 - **„Zurücklegen“ im Papierkorb:** Gelöschte Dateien an ihren alten Ort zurücklegen, wie im Finder.
 
 ## 1.4.1 – 29.12.2026

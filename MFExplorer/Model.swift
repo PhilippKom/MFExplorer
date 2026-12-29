@@ -121,7 +121,7 @@ final class FileItem {
 
     var icon: NSImage {
         if let cachedIcon { return cachedIcon }
-        let image = NSWorkspace.shared.icon(forFile: url.path)
+        let image = fileIcon(of: url)
         image.size = NSSize(width: FileItem.listIconSize, height: FileItem.listIconSize)
         cachedIcon = image
         return image
@@ -156,6 +156,27 @@ final class FileItem {
             && modified == other.modified && created == other.created && added == other.added && typeName == other.typeName && tags == other.tags
     }
 
+    /// Photo, video or folder on a connected device.
+    init(_ entry: DeviceStore.Entry) {
+        url = entry.url
+        name = entry.name
+        isFolder = entry.isFolder
+        isHidden = entry.isHidden
+        modified = entry.modified ?? entry.created
+        created = entry.created
+        accessed = nil
+        added = nil
+        size = entry.size
+        typeName = entry.isFolder ? L("Ordner") : (entry.type?.localizedDescription ?? L("Datei"))
+        tags = []
+        var d = FileDetails()
+        d.width = entry.width
+        d.height = entry.height
+        d.duration = entry.duration
+        d.taken = entry.isFolder ? nil : entry.created
+        details = d
+    }
+
     /// Compare two items by a column key ("name", "modified", "type", "size", "created", "accessed").
     static func compare(_ a: FileItem, _ b: FileItem, key: String) -> ComparisonResult {
         func dates(_ x: Date?, _ y: Date?) -> ComparisonResult {
@@ -186,6 +207,7 @@ final class FileItem {
 
 enum DirectoryReader {
     static func contents(of url: URL, includeHidden: Bool) throws -> [FileItem] {
+        if url.isDevice { return try DeviceStore.shared.contents(of: url).filter { includeHidden || !$0.isHidden }.map(FileItem.init) }
         let options: FileManager.DirectoryEnumerationOptions = includeHidden ? [] : [.skipsHiddenFiles]
         func read(_ folder: URL) throws -> [URL] {
             try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: FileItem.resourceKeys, options: options)
@@ -221,6 +243,7 @@ enum DirectoryReader {
     static func isSystemItem(_ url: URL) -> Bool { url.path.hasPrefix("/System/") }
 
     static func isDirectory(_ url: URL) -> Bool {
+        if url.isDevice { return DeviceStore.shared.entry(url)?.isFolder ?? false }
         var isDir: ObjCBool = false
         return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) && isDir.boolValue
     }

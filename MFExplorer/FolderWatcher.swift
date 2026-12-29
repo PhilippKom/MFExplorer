@@ -43,7 +43,7 @@ final class FolderWatcher {
 
     /// Replaces the list of watched folders.
     func watch(_ urls: [URL]) {
-        let paths = Set(urls.map(\.path))
+        let paths = Set(urls.filter(\.isFileURL).map(\.path))
         guard paths != watched else { return }
         stop()
         watched = paths

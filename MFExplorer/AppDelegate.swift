@@ -62,6 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let test = DebugTrashTest(controller: controller, logPath: path)
             Task { @MainActor in await test.run() }
         }
+        if let path = UserDefaults.standard.string(forKey: "deviceTest"), let controller = windowControllers.first {
+            let test = DebugDeviceTest(controller: controller, logPath: path)
+            Task { @MainActor in await test.run() }
+        }
         if let path = UserDefaults.standard.string(forKey: "columnTest"), let controller = windowControllers.first {
             let test = DebugColumnTest(controller: controller, logPath: path)
             Task { @MainActor in await test.run() }

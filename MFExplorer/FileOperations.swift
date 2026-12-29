@@ -35,6 +35,8 @@ final class FileOps {
         return manager
     }()
     private let fm = FileManager.default
+    /// False once the last `transfer` really started working.
+    private var isTransferIdle = true
     #if DEBUG
     /// Self-test: collect error messages instead of showing alerts.
     static var collectedErrors: [String]?
@@ -49,6 +51,7 @@ final class FileOps {
     }
 
     func isPlainFolder(_ url: URL) -> Bool {
+        if url.isDevice { return DirectoryReader.isDirectory(url) }
         let v = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
         return (v?.isDirectory ?? false) && !(v?.isPackage ?? false)
     }
@@ -62,6 +65,7 @@ final class FileOps {
 
     @discardableResult
     func trash(_ url: URL) throws -> URL {
+        guard url.isFileURL else { throw OpError(message: L("Dieses Gerät erlaubt das Löschen über das Kabel nicht.")) }
         var result: NSURL?
         do {
             try fm.trashItem(at: url, resultingItemURL: &result)
@@ -199,6 +203,7 @@ final class FileOps {
 
     /// Returns the new URL, or nil if nothing was renamed.
     func rename(_ url: URL, to newName: String) -> URL? {
+        guard url.isFileURL else { return nil }
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name != url.lastPathComponent else { return nil }
         if name.contains("/") || name.contains(":") || name == "." || name == ".." {
@@ -416,18 +421,22 @@ final class FileOps {
     }
 
     /// Copies or moves `sources` into `folder`. Big jobs show a progress window with "Abbrechen".
-    func transfer(_ sources: [URL], into folder: URL, kind: TransferKind, completion: (([URL]) -> Void)? = nil) {
+    /// `ownCopies`: the sources are temporary copies of ours (from a device). For the user this is a copy; undo trashes the results.
+    func transfer(_ sources: [URL], into folder: URL, kind: TransferKind, ownCopies: Bool = false, completion: (([URL]) -> Void)? = nil) {
+        guard folder.isFileURL, sources.allSatisfy(\.isFileURL) else { NSSound.beep(); return }   // devices: see DeviceStore.copy
         if TrashBin.contains(folder) {   // cut + paste or dragged into the Trash
             let outside = sources.filter { !TrashBin.contains($0) && !DirectoryReader.isSystemItem($0) }
             if kind == .move, !outside.isEmpty { trashItems(outside) } else { NSSound.beep() }
             completion?([])
             return
         }
+        isTransferIdle = true
         guard let transferPlan = plan(sources, into: folder, kind: kind),
               !transferPlan.items.isEmpty || !transferPlan.merged.isEmpty else { return }
+        isTransferIdle = false
         let items = transferPlan.items
         let target = FileManager.default.displayName(atPath: folder.path)
-        let verb = kind == .copy ? L("Kopieren") : L("Verschieben")
+        let verb = kind == .copy || ownCopies ? L("Kopieren") : L("Verschieben")
         let job = ProgressJob(title: kind == .copy ? L("Kopieren nach „{Ordner}“", target) : L("Verschieben nach „{Ordner}“", target), itemCount: items.count)
         let panel = ProgressPanel(job: job)
         panel.showAfterDelay()
@@ -470,7 +479,7 @@ final class FileOps {
                     if instant[index] {
                         try self.fm.moveItem(at: item.source, to: item.destination)
                         arrived = true
-                        changes.append(.moved(from: item.source, to: item.destination))
+                        changes.append(ownCopies ? .created(item.destination) : .moved(from: item.source, to: item.destination))
                     } else {
                         let sourceHasTrash = kind == .copy || TrashBin.isAvailable(for: item.source)
                         try self.copyWithProgress(item.source, to: item.destination, job: job)
@@ -492,7 +501,7 @@ final class FileOps {
                 job.endItem(addingBytes: sizes[index])
             }
             // Moving merged folders: the emptied source folders go to the Trash (only if really empty).
-            if kind == .move && !job.isCancelled {
+            if kind == .move && !ownCopies && !job.isCancelled {
                 for source in transferPlan.emptiedSources {
                     let left = ((try? self.fm.contentsOfDirectory(atPath: source.path)) ?? []).filter { $0 != ".DS_Store" }
                     guard left.isEmpty else { continue }
@@ -509,7 +518,7 @@ final class FileOps {
                 panel.close()
                 self.registerUndo(changes, name: verb)
                 Self.showErrors(kind == .copy ? L("Beim Kopieren gab es Probleme") : L("Beim Verschieben gab es Probleme"), errors)
-                if !cancelled { self.showMergeNotice(transferPlan.merged, kind: kind) }
+                if !cancelled { self.showMergeNotice(transferPlan.merged, kind: ownCopies ? .copy : kind) }
                 completion?(results)
             }
         }
@@ -529,6 +538,13 @@ final class FileOps {
             changes.append(.created(item.destination))
             throw error
         }
+    }
+
+    /// Finished temporary copies from a device move to their place, with the usual questions about existing names.
+    func takeOver(_ files: [URL], into folder: URL, completion: @escaping ([URL]) -> Void) {
+        var called = false
+        transfer(files, into: folder, kind: .move, ownCopies: true) { called = true; completion($0) }
+        if !called, isTransferIdle { completion([]) }   // cancelled in the first question: transfer never calls back
     }
 
     static func totalSize(of url: URL) -> Int64 {
@@ -839,7 +855,29 @@ final class FileClipboard {
         isCutActive && cutURLs.contains(url.standardizedFileURL)
     }
 
+    // Photos on a device: kept as addresses, the copying happens when pasting.
+    private static let deviceType = NSPasteboard.PasteboardType("io.github.philippkom.mfexplorer.device-copy")
+
+    func write(device urls: [URL], asJPG: Bool) {
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setPropertyList(["urls": urls.map(\.absoluteString), "jpg": asJPG], forType: Self.deviceType)
+        cutURLs = []
+        NotificationCenter.default.post(name: .clipboardChanged, object: nil)
+    }
+
+    var deviceItems: (urls: [URL], asJPG: Bool)? {
+        guard let list = NSPasteboard.general.propertyList(forType: Self.deviceType) as? [String: Any],
+              let urls = (list["urls"] as? [String])?.compactMap(URL.init(string:)), !urls.isEmpty else { return nil }
+        return (urls, list["jpg"] as? Bool ?? false)
+    }
+
     var hasFiles: Bool {
+        if deviceItems != nil { return true }
+        return hasNormalFiles
+    }
+
+    private var hasNormalFiles: Bool {
         NSPasteboard.general.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
     }
 
@@ -861,6 +899,10 @@ enum DropRules {
         (info.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []
     }
 
+    static func deviceURLs(_ info: NSDraggingInfo) -> [URL] {
+        (info.draggingPasteboard.pasteboardItems ?? []).compactMap { $0.string(forType: DeviceDragItem.type) }.compactMap(URL.init(string:))
+    }
+
     static func hasPromises(_ info: NSDraggingInfo) -> Bool {
         let types = Set(NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) })
         return !(info.draggingPasteboard.types ?? []).filter(types.contains).isEmpty
@@ -880,6 +922,8 @@ enum DropRules {
 
     static func operation(_ info: NSDraggingInfo, into folder: URL) -> NSDragOperation {
         let list = urls(info)
+        if folder.isDevice { return [] }   // Apple does not allow copying onto the device
+        if !deviceURLs(info).isEmpty { return TrashBin.contains(folder) ? [] : .copy }
         if TrashBin.contains(folder) {
             return list.contains { TrashBin.contains($0) || DirectoryReader.isSystemItem($0) } || list.isEmpty ? [] : .move
         }
@@ -930,6 +974,11 @@ enum DropRules {
     }
 
     static func accept(_ info: NSDraggingInfo, into folder: URL, completion: (([URL]) -> Void)? = nil) -> Bool {
+        let fromDevice = deviceURLs(info)
+        if !fromDevice.isEmpty {
+            DispatchQueue.main.async { DeviceStore.shared.copy(fromDevice, into: folder, asJPG: false, completion: completion) }
+            return true
+        }
         let list = urls(info)
         if !list.isEmpty {
             let kind = TrashBin.contains(folder) ? .move : kind(for: list, into: folder, info: info)

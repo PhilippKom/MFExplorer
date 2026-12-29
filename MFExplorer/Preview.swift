@@ -53,9 +53,9 @@ struct FolderInfoView: View {
         let v = try? model.url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
         ScrollView {
             VStack(spacing: 14) {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: model.url.path))
+                Image(nsImage: fileIcon(of: model.url))
                     .resizable().frame(width: 96, height: 96)
-                Text(FileManager.default.displayName(atPath: model.url.path))
+                Text(displayName(of: model.url))
                     .font(.title3.weight(.semibold)).multilineTextAlignment(.center).textSelection(.enabled)
                 Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
                     row(L("Elemente darin"), model.directCount.map(Format.count) ?? L("kein Zugriff"))
@@ -154,6 +154,23 @@ final class PreviewPaneViewController: NSViewController {
         message.isHidden = false
     }
 
+    /// Instead of the macOS preview: folder facts, or a photo on a device.
+    private func showOwnView(_ hosting: NSView) {
+        hosting.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(hosting)
+        NSLayoutConstraint.activate([
+            hosting.topAnchor.constraint(equalTo: view.topAnchor),
+            hosting.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            hosting.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            hosting.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ])
+        folderView = hosting
+        builder.cancel()
+        previewView.previewItem = nil
+        previewView.isHidden = true
+        message.isHidden = true
+    }
+
     private func display(_ urls: [URL]) {
         guard urls != shown else { return }
         shown = urls
@@ -171,23 +188,14 @@ final class PreviewPaneViewController: NSViewController {
             return
         }
         removeFolderInfo()
+        if let entry = urls[0].isDevice ? DeviceStore.shared.entry(urls[0]) : nil, !entry.isFolder {
+            showOwnView(NSHostingView(rootView: DevicePreviewView(entry: entry)))
+            return
+        }
         if DirectoryReader.isDirectory(urls[0]) && FileOps.shared.isPlainFolder(urls[0]) {
             let model = FolderInfoModel(url: urls[0])
-            let hosting = NSHostingView(rootView: FolderInfoView(model: model))
-            hosting.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(hosting)
-            NSLayoutConstraint.activate([
-                hosting.topAnchor.constraint(equalTo: view.topAnchor),
-                hosting.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-                hosting.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-                hosting.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            ])
             folderModel = model
-            folderView = hosting
-            builder.cancel()
-            previewView.previewItem = nil
-            previewView.isHidden = true
-            message.isHidden = true
+            showOwnView(NSHostingView(rootView: FolderInfoView(model: model)))
             return
         }
         let items = builder.items(for: urls) { [weak self] item in
@@ -274,7 +282,7 @@ final class QuickLookWindowController: NSObject, NSWindowDelegate {
         guard let panel, let url = currentURL else { return }
         folderModel?.cancel()
         folderModel = nil
-        let name = FileManager.default.displayName(atPath: url.path)
+        let name = displayName(of: url)
         panel.title = urls.count > 1 ? L("{Name}  ({Nummer} von {Anzahl})", name, "\(index + 1)", "\(urls.count)") : name
 
         if DirectoryReader.isDirectory(url) && FileOps.shared.isPlainFolder(url) {
@@ -284,7 +292,27 @@ final class QuickLookWindowController: NSObject, NSWindowDelegate {
             folderModel = model
             let hosting = NSHostingView(rootView: FolderInfoView(model: model))
             install(hosting)
+        } else if url.isDevice {
+            // Fetch the photo or video first, show its small picture meanwhile.
+            guard let entry = DeviceStore.shared.entry(url) else { return }
+            fileView?.previewItem = nil
+            install(NSHostingView(rootView: DevicePreviewView(entry: entry, loading: true)))
+            let stillWanted = { [weak self] in self?.currentURL == url && self?.isVisible != false }
+            DeviceStore.shared.localCopy(url, stillWanted: stillWanted) { [weak self] result in
+                guard stillWanted(), let self else { return }
+                switch result {
+                case .success(let copy): self.showFile(copy)
+                case .failure(let error): self.install(NSTextField(wrappingLabelWithString: error.localizedDescription))
+                }
+            }
         } else {
+            showFile(url)
+        }
+    }
+
+    private func showFile(_ url: URL) {
+        guard let panel else { return }
+        do {
             let view = fileView ?? {
                 let view = QLPreviewView(frame: panel.contentView?.bounds ?? .zero, style: .normal)!
                 view.shouldCloseWithWindow = false   // reused; closed once in shutdown()

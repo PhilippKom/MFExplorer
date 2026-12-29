@@ -60,6 +60,7 @@ enum TrashBin {
 
     /// The only items that may ever be deleted for good: things inside the Trash, or on a drive that has none.
     static func mayDeleteForGood(_ url: URL) -> Bool {
+        guard url.isFileURL else { return false }
         // Never a whole drive, and no folder that has a drive connected inside it.
         let path = url.standardizedFileURL.path
         let volumes = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil, options: []) ?? []
@@ -90,7 +91,7 @@ extension FileOps {
     #endif
 
     /// Always asks – this can't be switched off, because there is no way back.
-    private func confirmDelete(_ title: String, _ text: String, button: String) -> Bool {
+    func confirmDelete(_ title: String, _ text: String, button: String) -> Bool {
         #if DEBUG
         Self.debugQuestions.append(title + " " + text)
         if let answer = Self.debugDeleteAnswer { return answer }

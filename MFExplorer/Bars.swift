@@ -123,7 +123,7 @@ final class AddressBarView: NSView {
         forwardButton.isEnabled = canGoForward
         upButton.isEnabled = canGoUp
         breadcrumb.url = url
-        searchField.placeholderString = L("Durchsuchen: {Ordner}", FileManager.default.displayName(atPath: url.path))
+        searchField.placeholderString = L("Durchsuchen: {Ordner}", displayName(of: url))
     }
 }
 
@@ -214,7 +214,7 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
         var current = url.standardizedFileURL
         while true {
             list.insert(current, at: 0)
-            if current.path == "/" { break }
+            if current.path == "/" || current.path.isEmpty { break }
             if (try? current.resourceValues(forKeys: [.isVolumeKey]))?.isVolume == true { break }
             current = current.deletingLastPathComponent()
         }
@@ -224,14 +224,14 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
     private func rebuild() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         guard let url else { return }
-        let icon = NSWorkspace.shared.icon(forFile: url.path)
+        let icon = fileIcon(of: url)
         icon.size = NSSize(width: 16, height: 16)
         iconView.image = icon
 
         segmentURLs = Self.segments(for: url)
         let fm = FileManager.default
         for (index, segment) in segmentURLs.enumerated() {
-            let button = NSButton(title: fm.displayName(atPath: segment.path), target: self, action: #selector(segmentClicked(_:)))
+            let button = NSButton(title: displayName(of: segment), target: self, action: #selector(segmentClicked(_:)))
             button.bezelStyle = .accessoryBarAction
             button.showsBorderOnlyWhileMouseInside = true
             button.font = .systemFont(ofSize: 13)
@@ -297,7 +297,7 @@ final class BreadcrumbView: NSView, NSTextFieldDelegate {
         isEditing = true
         clip.isHidden = true
         field.isHidden = false
-        field.stringValue = url?.path ?? ""
+        field.stringValue = url?.isDevice == true ? "" : url?.path ?? ""
         window?.makeFirstResponder(field)
         field.currentEditor()?.selectAll(nil)
         needsDisplay = true
@@ -371,6 +371,10 @@ final class CommandBarView: NSView {
     /// Only visible while the Trash is shown.
     private let emptyTrashButton = BarButton.make(symbol: "trash.slash", title: L("Papierkorb leeren"), tip: L("Alles im Papierkorb endgültig löschen (⇧⌘⌫)"),
                                                   action: #selector(MainWindowController.emptyTrash(_:)))
+    /// Only visible while an iPhone or iPad is shown.
+    private let finderButton = BarButton.make(symbol: "arrow.triangle.2.circlepath", title: L("Im Finder öffnen für Backup und Synchronisieren"),
+                                              tip: L("Öffnet den Finder. Klicke dort in der Seitenleiste auf dein Gerät."),
+                                              action: #selector(MainWindowController.openDeviceInFinder(_:)))
     private let previewButton = BarButton.make(symbol: "sidebar.right", title: L("Vorschau"), tip: L("Vorschaubereich ein/aus (⌥⌘P)"),
                                                action: #selector(MainWindowController.togglePreviewPane(_:)))
 
@@ -407,6 +411,8 @@ final class CommandBarView: NSView {
         stack.addView(BarButton.separator(), in: .leading)
         stack.addView(undoButton, in: .leading)
         stack.addView(more, in: .leading)
+        stack.addView(finderButton, in: .trailing)
+        finderButton.isHidden = true
         stack.addView(emptyTrashButton, in: .trailing)
         emptyTrashButton.isHidden = true
         stack.addView(reveal, in: .trailing)
@@ -425,12 +431,14 @@ final class CommandBarView: NSView {
         trashButton.toolTip = inTrash ? L("Sofort löschen (⌫)") : L("In den Papierkorb legen (⌫)")
     }
 
-    func update(hasSelection: Bool, canModify: Bool, canPaste: Bool, canUndo: Bool) {
+    func setShowsDevice(_ isApple: Bool) { finderButton.isHidden = !isApple }
+
+    func update(hasSelection: Bool, canModify: Bool, canDelete: Bool, canPaste: Bool, canUndo: Bool) {
         cutButton.isEnabled = canModify
         copyButton.isEnabled = hasSelection
         pasteButton.isEnabled = canPaste
         renameButton.isEnabled = canModify
-        trashButton.isEnabled = canModify
+        trashButton.isEnabled = canDelete
         shareButton.isEnabled = true
         undoButton.isEnabled = canUndo
     }
@@ -458,7 +466,7 @@ final class StatusBarView: NSView {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    func update(total: Int, selected: Int, selectedSize: Int64?, searching: Bool? = nil) {
+    func update(total: Int, selected: Int, selectedSize: Int64?, searching: Bool? = nil, note: String? = nil) {
         var text = Format.count(total)
         if let searching {
             if searching {
@@ -471,6 +479,8 @@ final class StatusBarView: NSView {
             text += "     |     " + (selected == 1 ? L("1 Element ausgewählt") : L("{Anzahl} Elemente ausgewählt", "\(selected)"))
             if let selectedSize { text += "   " + Format.size(selectedSize) }
         }
+        if let note { text += "     |     " + note }
         label.stringValue = text
+        label.toolTip = note
     }
 }

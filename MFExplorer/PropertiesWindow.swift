@@ -21,7 +21,12 @@ struct FolderStats {
                 stats.allocated += Int64(v?.totalFileAllocatedSize ?? 0)
             }
         }
-        for url in urls {
+        for entry in DeviceStore.shared.files(below: urls.filter(\.isDevice)) {
+            stats.files += 1
+            stats.bytes += entry.size ?? 0
+            stats.allocated += entry.size ?? 0
+        }
+        for url in urls where !url.isDevice {
             let v = try? url.resourceValues(forKeys: Set(keys))
             guard v?.isDirectory == true else { add(url); continue }
             guard let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: keys, options: [], errorHandler: { _, _ in true }) else { continue }
@@ -57,7 +62,7 @@ struct PropertiesView: View {
 
     private var single: URL? { model.urls.count == 1 ? model.urls[0] : nil }
     private var values: URLResourceValues? {
-        try? single?.resourceValues(forKeys: [.localizedTypeDescriptionKey, .creationDateKey, .contentModificationDateKey,
+        single?.isDevice == true ? nil : try? single?.resourceValues(forKeys: [.localizedTypeDescriptionKey, .creationDateKey, .contentModificationDateKey,
                                               .contentAccessDateKey, .isHiddenKey, .isDirectoryKey, .isPackageKey, .tagNamesKey])
     }
     private var isFolderSelection: Bool {
@@ -71,9 +76,9 @@ struct PropertiesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                Image(nsImage: single.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSWorkspace.shared.icon(for: .folder))
+                Image(nsImage: single.map { fileIcon(of: $0) } ?? NSWorkspace.shared.icon(for: .folder))
                     .resizable().frame(width: 40, height: 40)
-                Text(single.map { FileManager.default.displayName(atPath: $0.path) } ?? Format.count(model.urls.count))
+                Text(single.map { displayName(of: $0) } ?? Format.count(model.urls.count))
                     .font(.title3).textSelection(.enabled).lineLimit(2)
             }
             Divider()
@@ -137,7 +142,7 @@ final class PropertiesWindowController: NSWindowController, NSWindowDelegate {
         let window = NSWindow(contentViewController: hosting)
         window.styleMask = [.titled, .closable]
         window.title = urls.count == 1
-            ? L("Eigenschaften von „{Name}“", FileManager.default.displayName(atPath: urls[0].path))
+            ? L("Eigenschaften von „{Name}“", displayName(of: urls[0]))
             : L("Eigenschaften ({Anzahl} Elemente)", "\(urls.count)")
         window.isReleasedWhenClosed = false
         super.init(window: window)

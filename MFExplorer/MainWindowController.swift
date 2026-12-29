@@ -14,12 +14,15 @@ final class ActionContext: NSObject {
     let folder: URL
     /// Shortcuts like "Dokumente" or drives must never be cut, renamed or trashed.
     let isProtected: Bool
+    /// On an iPhone, iPad or camera: only open, copy and (if the device allows it) delete.
+    let isDevice: Bool
     let fromTree: Bool
 
     init(urls: [URL], folder: URL, isProtected: Bool = false, fromTree: Bool = false) {
         self.urls = urls
         self.folder = folder
-        self.isProtected = isProtected || urls.contains(where: DirectoryReader.isSystemItem)
+        isDevice = folder.isDevice || urls.contains(where: \.isDevice)
+        self.isProtected = isProtected || isDevice || urls.contains(where: DirectoryReader.isSystemItem)
         self.fromTree = fromTree
     }
 }
@@ -108,6 +111,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
         let nc = NotificationCenter.default
         nc.addObserver(self, selector: #selector(volumeGoesAway(_:)), name: .willEject, object: nil)
+        nc.addObserver(self, selector: #selector(devicesChanged), name: .devicesChanged, object: nil)
         for name in [NSWorkspace.willUnmountNotification, NSWorkspace.didUnmountNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(volumeGoesAway(_:)), name: name, object: nil)
         }
@@ -133,6 +137,27 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         quickLook.close()
         previewVC.clear()
         navigate(to: FileManager.default.homeDirectoryForCurrentUser, record: false)
+    }
+
+    /// The device shown here was unplugged.
+    @objc private func devicesChanged() {
+        if currentURL.isDevice, DeviceStore.shared.info(currentURL) == nil {
+            quickLook.close()
+            navigate(to: FileManager.default.homeDirectoryForCurrentUser, record: false)
+        }
+        backStack.removeAll { $0.isDevice && DeviceStore.shared.info($0) == nil }
+        forwardStack.removeAll { $0.isDevice && DeviceStore.shared.info($0) == nil }
+        updateChrome()
+    }
+
+    @objc func openDeviceInFinder(_ sender: Any?) {
+        NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: "/Volumes")
+    }
+
+    @objc private func copyAsJPG(_ sender: Any?) {
+        let ctx = context(sender)
+        guard ctx.isDevice, !ctx.urls.isEmpty else { NSSound.beep(); return }
+        FileClipboard.shared.write(device: ctx.urls, asJPG: true)
     }
 
     @objc func connectToServer(_ sender: Any?) {
@@ -282,7 +307,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     // MARK: - Navigation (main view only)
 
     private var parentURL: URL? {
-        currentURL.path == "/" ? nil : currentURL.deletingLastPathComponent()
+        currentURL.path == "/" || currentURL.path.isEmpty ? nil : currentURL.deletingLastPathComponent()
     }
 
     func navigate(to url: URL, record: Bool = true, select: [URL] = [], rename: Bool = false) {
@@ -294,7 +319,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         currentURL = url
         addressBar.clearSearch()
         fileListVC.load(url, select: select, rename: rename)
-        Settings.shared.lastFolderPath = url.path
+        if url.isFileURL { Settings.shared.lastFolderPath = url.path }
         updateChrome()
     }
 
@@ -311,8 +336,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     }
 
     private func updateChrome() {
-        setFolderTitle(FileManager.default.displayName(atPath: currentURL.path))
-        commandBar.setShowsTrash(TrashBin.contains(currentURL))
+        setFolderTitle(displayName(of: currentURL))
+        commandBar.setShowsTrash(currentURL.isFileURL && TrashBin.contains(currentURL))
+        commandBar.setShowsDevice(currentURL.isDevice && DeviceStore.shared.info(currentURL)?.isApple == true)
         // No proxy icon (representedURL): in tabs it sat where the close "x" appears and pushed it away on hover.
         window?.tab.toolTip = currentURL.path
         addressBar.update(url: currentURL, canGoBack: !backStack.isEmpty,
@@ -324,7 +350,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         let files = selected.filter { !$0.isFolder }
         let size: Int64? = files.isEmpty ? nil : files.compactMap(\.size).reduce(0, +)
         statusBar.update(total: fileListVC.items.count, selected: selected.count, selectedSize: size,
-                         searching: fileListVC.searchQuery == nil ? nil : fileListVC.isSearchRunning)
+                         searching: fileListVC.searchQuery == nil ? nil : fileListVC.isSearchRunning,
+                         note: currentURL.isDevice && DeviceStore.shared.explainsICloud(currentURL)
+                            ? L("iCloud-Fotos ist auf dem Gerät eingeschaltet. Bilder, die nur in iCloud liegen, fehlen hier.") : nil)
         updateCommandBar()
         updatePreview()
     }
@@ -374,8 +402,12 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     @objc private func updateCommandBar() {
         let ctx = context(nil)
-        commandBar.update(hasSelection: !ctx.urls.isEmpty, canModify: !ctx.urls.isEmpty && !ctx.isProtected,
+        commandBar.update(hasSelection: !ctx.urls.isEmpty, canModify: !ctx.urls.isEmpty && !ctx.isProtected, canDelete: canDelete(ctx),
                           canPaste: FileClipboard.shared.hasFiles, canUndo: FileOps.shared.undoManager.canUndo)
+    }
+
+    private func canDelete(_ ctx: ActionContext) -> Bool {
+        !ctx.urls.isEmpty && (ctx.isDevice ? ctx.urls.allSatisfy(DeviceStore.mayDelete) : !ctx.isProtected)
     }
 
     @objc func goBack(_ sender: Any?) {
@@ -418,7 +450,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private func search(_ query: String) {
         if query.isEmpty {
             fileListVC.endSearch()
-            setFolderTitle(FileManager.default.displayName(atPath: currentURL.path))
+            setFolderTitle(displayName(of: currentURL))
         } else {
             fileListVC.startSearch(query, in: currentURL)
             setFolderTitle(L("Suche: {Suchwort}", query))
@@ -524,12 +556,22 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func copy(_ sender: Any?) {
         let ctx = context(sender)
         guard !ctx.urls.isEmpty else { NSSound.beep(); return }
+        if ctx.isDevice { FileClipboard.shared.write(device: ctx.urls, asJPG: false); return }
         FileClipboard.shared.write(ctx.urls, cut: false)
     }
 
     @objc func paste(_ sender: Any?) {
         let ctx = context(sender)
         let clipboard = FileClipboard.shared
+        guard !ctx.folder.isDevice else { NSSound.beep(); return }
+        if let device = clipboard.deviceItems {
+            let folder = ctx.folder
+            DeviceStore.shared.copy(device.urls, into: folder, asJPG: device.asJPG) { [weak self] results in
+                guard let self, folder.standardizedFileURL == self.currentURL else { return }
+                self.fileListVC.load(self.currentURL, select: results)
+            }
+            return
+        }
         let urls = clipboard.readURLs()
         guard !urls.isEmpty else { NSSound.beep(); return }
         let wasCut = clipboard.isCutActive
@@ -545,14 +587,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     @objc func newFolder(_ sender: Any?) {
         let folder = context(sender).folder
-        guard !TrashBin.contains(folder) else { NSSound.beep(); return }
+        guard folder.isFileURL, !TrashBin.contains(folder) else { NSSound.beep(); return }
         guard let url = FileOps.shared.createFolder(in: folder) else { return }
         showNewItem(url, in: folder)
     }
 
     @objc func newTextFile(_ sender: Any?) {
         let folder = context(sender).folder
-        guard !TrashBin.contains(folder) else { NSSound.beep(); return }
+        guard folder.isFileURL, !TrashBin.contains(folder) else { NSSound.beep(); return }
         guard let url = FileOps.shared.createTextFile(in: folder) else { return }
         showNewItem(url, in: folder)
     }
@@ -591,6 +633,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     @objc func moveToTrash(_ sender: Any?) {
         let ctx = context(sender)
+        if ctx.isDevice { DeviceStore.shared.askAndDelete(ctx.urls); return }
         guard !ctx.urls.isEmpty, !ctx.isProtected else { NSSound.beep(); return }
         // In the Trash, or on a drive without one: only "delete for good" is possible (always asks).
         if ctx.urls.allSatisfy(TrashBin.mayDeleteForGood) {
@@ -601,7 +644,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             let alert = NSAlert()
             alert.messageText = L("In den Papierkorb legen?")
             alert.informativeText = ctx.urls.count == 1
-                ? L("„{Name}“ wird in den Papierkorb gelegt. Mit ⌘Z holst du es zurück.", FileManager.default.displayName(atPath: ctx.urls[0].path))
+                ? L("„{Name}“ wird in den Papierkorb gelegt. Mit ⌘Z holst du es zurück.", displayName(of: ctx.urls[0]))
                 : L("Diese {Anzahl} Elemente werden in den Papierkorb gelegt. Mit ⌘Z holst du sie zurück.", "\(ctx.urls.count)")
             alert.addButton(withTitle: L("In den Papierkorb"))
             alert.addButton(withTitle: L("Abbrechen")).keyEquivalent = "\u{1b}"
@@ -652,6 +695,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     @objc func shareItems(_ sender: Any?) {
         let ctx = context(sender)
+        guard !ctx.isDevice else { NSSound.beep(); return }
         let urls = ctx.urls.isEmpty ? [ctx.folder] : ctx.urls
         let picker = NSSharingServicePicker(items: urls)
         if let view = sender as? NSView {
@@ -829,7 +873,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         menu.addItem(.separator())
         menu.addItem(menuItem(L("Als ZIP komprimieren"), #selector(compressItems(_:)), symbol: "doc.zipper"))
         menu.addItem(menuItem(L("Entpacken"), #selector(extractItem(_:)), symbol: "arrow.up.bin"))
-        menu.addItem(submenuItem(L("Tags"), symbol: "tag", makeTagMenu(ctx.urls)))
+        if !ctx.isDevice { menu.addItem(submenuItem(L("Tags"), symbol: "tag", makeTagMenu(ctx.urls))) }
         menu.addItem(menuItem(L("Eigenschaften"), #selector(showProperties(_:)), symbol: "info.circle"))
         menu.addItem(.separator())
         let undo = menuItem(FileOps.shared.undoManager.undoMenuItemTitle, Selector(("undo:")), symbol: "arrow.uturn.backward")
@@ -839,6 +883,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     /// Right-click menu for the list (on items or on the empty background).
     func fileList(_ list: FileListViewController, buildMenu menu: NSMenu, clicked: FileItem?) {
+        if currentURL.isDevice {
+            addDeviceMenu(menu, clicked == nil ? ActionContext(urls: [], folder: currentURL)
+                                               : ActionContext(urls: list.selectedItems.map(\.url), folder: currentURL))
+            return
+        }
         if TrashBin.contains(currentURL) {
             if clicked != nil {
                 let ctx = ActionContext(urls: list.selectedItems.map(\.url), folder: currentURL)
@@ -887,9 +936,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             if !apps.isEmpty {
                 let sub = NSMenu()
                 for app in apps {
-                    let item = NSMenuItem(title: FileManager.default.displayName(atPath: app.path), action: #selector(openWithApp(_:)), keyEquivalent: "")
+                    let item = NSMenuItem(title: displayName(of: app), action: #selector(openWithApp(_:)), keyEquivalent: "")
                     item.representedObject = OpenWithRequest(urls: urls, app: app)
-                    let icon = NSWorkspace.shared.icon(forFile: app.path)
+                    let icon = fileIcon(of: app)
                     icon.size = NSSize(width: 16, height: 16)
                     item.image = icon
                     sub.addItem(item)
@@ -926,6 +975,32 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         menu.addItem(menuItem(L("Eigenschaften"), #selector(showProperties(_:)), ctx, symbol: "info.circle"))
     }
 
+    /// Right-click menu for photos, videos and folders on a device.
+    private func addDeviceMenu(_ menu: NSMenu, _ ctx: ActionContext) {
+        if let first = ctx.urls.first {
+            menu.addItem(menuItem(L("Öffnen"), #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
+            if ctx.urls.count == 1, DirectoryReader.isDirectory(first) {
+                menu.addItem(menuItem(L("In neuem Tab öffnen"), #selector(openInNewTab(_:)), ctx, symbol: "plus.square.on.square"))
+                menu.addItem(menuItem(L("In neuem Fenster öffnen"), #selector(openInNewWindow(_:)), ctx, symbol: "macwindow.badge.plus"))
+            }
+            menu.addItem(.separator())
+            menu.addItem(menuItem(L("Kopieren"), #selector(copy(_:)), ctx, symbol: "doc.on.doc"))
+            menu.addItem(menuItem(L("Als JPG kopieren"), #selector(copyAsJPG(_:)), ctx, symbol: "photo.on.rectangle"))
+            menu.addItem(.separator())
+            if canDelete(ctx) {
+                menu.addItem(menuItem(L("Vom Gerät löschen …"), #selector(moveToTrash(_:)), ctx, symbol: "trash.slash"))
+            }
+            menu.addItem(menuItem(L("Eigenschaften"), #selector(showProperties(_:)), ctx, symbol: "info.circle"))
+        } else {
+            menu.addItem(submenuItem(L("Ansicht"), symbol: "rectangle.split.3x1", makeViewMenu()))
+            menu.addItem(submenuItem(L("Sortieren nach"), symbol: "arrow.up.arrow.down", makeSortMenu()))
+        }
+        if DeviceStore.shared.info(ctx.folder)?.isApple == true {
+            menu.addItem(.separator())
+            menu.addItem(menuItem(L("Im Finder öffnen für Backup und Synchronisieren"), #selector(openDeviceInFinder(_:)), symbol: "arrow.triangle.2.circlepath"))
+        }
+    }
+
     /// Right-click menu for the tree.
     func sidebar(_ sidebar: SidebarViewController, buildMenu menu: NSMenu, node: TreeNode) {
         if node.kind == .computer {
@@ -935,6 +1010,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             return
         }
         guard let nodeURL = node.url, let ctx = treeContext(node) else { return }
+        if nodeURL.isDevice { addDeviceMenu(menu, ctx); return }
         if TrashBin.contains(nodeURL) {
             menu.addItem(menuItem(L("Öffnen"), #selector(openSelection(_:)), ctx, symbol: "arrow.up.forward.app"))
             if node.kind == .entry { menu.addItem(menuItem(L("Sofort löschen …"), #selector(moveToTrash(_:)), ctx, symbol: "trash.slash")) }
@@ -984,21 +1060,26 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         case #selector(goForward(_:)): return !forwardStack.isEmpty
         case #selector(goUp(_:)): return parentURL != nil
         case #selector(openSelection(_:)): return !context(item).urls.isEmpty
-        case #selector(cut(_:)), #selector(moveToTrash(_:)), #selector(renameItem(_:)):
+        case #selector(moveToTrash(_:)):
+            return !renaming && canDelete(context(item))
+        case #selector(shareItems(_:)), #selector(openInTerminal(_:)), #selector(copyPath(_:)), #selector(revealInFinder(_:)), #selector(pinToFavorites(_:)):
+            return !context(item).isDevice
+        case #selector(cut(_:)), #selector(renameItem(_:)):
             let ctx = context(item)
             return !renaming && !ctx.urls.isEmpty && !ctx.isProtected
         case #selector(newFolder(_:)), #selector(newTextFile(_:)):
-            return !TrashBin.contains(context(item).folder)
+            let folder = context(item).folder
+            return folder.isFileURL && !TrashBin.contains(folder)
         case #selector(compressItems(_:)):
             let ctx = context(item)
-            return !renaming && !ctx.urls.isEmpty && !TrashBin.contains(ctx.folder)
+            return !renaming && !ctx.urls.isEmpty && !ctx.isDevice && !TrashBin.contains(ctx.folder)
         case #selector(copy(_:)):
             return !renaming && !context(item).urls.isEmpty
         case #selector(paste(_:)):
-            return !renaming && FileClipboard.shared.hasFiles
+            return !renaming && !context(item).folder.isDevice && FileClipboard.shared.hasFiles
         case #selector(extractItem(_:)):
             let ctx = context(item)
-            return ctx.urls.contains(where: isZip) && !TrashBin.contains(ctx.folder)
+            return !ctx.isDevice && ctx.urls.contains(where: isZip) && !TrashBin.contains(ctx.folder)
         case #selector(toggleConfirmTrash(_:)):
             item.state = Settings.shared.confirmTrash ? .on : .off
         case #selector(toggleHiddenFiles(_:)):

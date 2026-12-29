@@ -42,11 +42,19 @@ final class ThumbnailCache {
     static let shared = ThumbnailCache()
     private let cache = NSCache<NSString, NSImage>()
 
-    private func key(_ url: URL, _ size: CGFloat) -> NSString { "\(Int(size))|\(url.path)" as NSString }
+    private func key(_ url: URL, _ size: CGFloat) -> NSString { "\(Int(size))|\(url.absoluteString)" as NSString }
 
     func cached(_ url: URL, size: CGFloat) -> NSImage? { cache.object(forKey: key(url, size)) }
 
     func request(_ url: URL, size: CGFloat, scale: CGFloat, done: @escaping (NSImage) -> Void) {
+        if url.isDevice {
+            DeviceStore.shared.thumbnail(url, pixels: size * scale) { [weak self] image in
+                guard let self, let image else { return }
+                self.cache.setObject(image, forKey: self.key(url, size))
+                done(image)
+            }
+            return
+        }
         let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: size, height: size),
                                                    scale: scale, representationTypes: .thumbnail)
         QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { [weak self] rep, _ in

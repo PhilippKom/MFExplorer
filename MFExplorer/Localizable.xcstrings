@@ -347,6 +347,29 @@
         }
       }
     },
+    "Alle Fotos und Videos": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Fotos und Videos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Photos and Videos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las fotos y vídeos"
+          }
+        }
+      }
+    },
     "Alle einblenden": {
       "extractionState": "manual",
       "localizations": {
@@ -435,6 +458,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminar definitivamente todo el contenido de la papelera (⇧⌘⌫)"
+          }
+        }
+      }
+    },
+    "Als JPG kopieren": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als JPG kopieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy as JPG"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar como JPG"
           }
         }
       }
@@ -665,6 +711,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "En disco"
+          }
+        }
+      }
+    },
+    "Auf dem Gerät ist iCloud-Fotos eingeschaltet. Dann erlaubt Apple das Löschen über das Kabel nicht. Lösche die Bilder in der App „Fotos“ auf dem Gerät. Sie verschwinden dann auch aus iCloud.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Gerät ist iCloud-Fotos eingeschaltet. Dann erlaubt Apple das Löschen über das Kabel nicht. Lösche die Bilder in der App „Fotos“ auf dem Gerät. Sie verschwinden dann auch aus iCloud."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Photos is turned on on the device. Apple then doesn’t allow deleting over the cable. Delete the pictures in the Photos app on the device. They will then also disappear from iCloud."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dispositivo tiene activado Fotos en iCloud. En ese caso, Apple no permite eliminar por cable. Elimina las imágenes en la app Fotos del dispositivo. También desaparecerán de iCloud."
           }
         }
       }
@@ -1129,6 +1198,75 @@
         }
       }
     },
+    "Das Bild konnte nicht in JPG umgewandelt werden.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bild konnte nicht in JPG umgewandelt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The picture couldn’t be converted to JPG."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido convertir la imagen a JPG."
+          }
+        }
+      }
+    },
+    "Das Gerät antwortet nicht mehr.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gerät antwortet nicht mehr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device is no longer responding."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dispositivo ya no responde."
+          }
+        }
+      }
+    },
+    "Das Gerät ist nicht mehr angeschlossen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gerät ist nicht mehr angeschlossen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device is no longer connected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dispositivo ya no está conectado."
+          }
+        }
+      }
+    },
     "Das betrifft auch gelöschte Dateien aus iCloud Drive und auf angeschlossenen Laufwerken.": {
       "extractionState": "manual",
       "localizations": {
@@ -1148,6 +1286,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esto incluye los archivos eliminados de iCloud Drive y de las unidades conectadas."
+          }
+        }
+      }
+    },
+    "Das konnte nicht geöffnet werden": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das konnte nicht geöffnet werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Couldn’t Be Opened"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido abrir"
           }
         }
       }
@@ -1681,6 +1842,29 @@
         }
       }
     },
+    "Dieses Gerät erlaubt das Löschen über das Kabel nicht.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät erlaubt das Löschen über das Kabel nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device doesn’t allow deleting over the cable."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no permite eliminar por cable."
+          }
+        }
+      }
+    },
     "Dokumente und Apps": {
       "extractionState": "manual",
       "localizations": {
@@ -1999,6 +2183,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elementos dentro"
+          }
+        }
+      }
+    },
+    "Endgültig löschen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endgültig löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Permanently"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar definitivamente"
           }
         }
       }
@@ -2440,6 +2647,29 @@
         }
       }
     },
+    "Fotos und Videos werden gelesen … {Anzahl}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos und Videos werden gelesen … {Anzahl}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading photos and videos… {Anzahl}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo fotos y vídeos… {Anzahl}"
+          }
+        }
+      }
+    },
     "Fotos, Musik und Videos": {
       "extractionState": "manual",
       "localizations": {
@@ -2574,6 +2804,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amarillo"
+          }
+        }
+      }
+    },
+    "Geräte": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivos"
           }
         }
       }
@@ -2919,6 +3172,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar en el Finder"
+          }
+        }
+      }
+    },
+    "Im Finder öffnen für Backup und Synchronisieren": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Finder öffnen für Backup und Synchronisieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Finder for Backup and Sync"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir en el Finder para copia de seguridad y sincronización"
           }
         }
       }
@@ -3678,6 +3954,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminación"
+          }
+        }
+      }
+    },
+    "Löschen ist hier nicht möglich": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen ist hier nicht möglich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting Isn’t Possible Here"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí no se puede eliminar"
           }
         }
       }
@@ -5844,6 +6143,29 @@
         }
       }
     },
+    "Verbindung zu „{Name}“ wird hergestellt …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung zu „{Name}“ wird hergestellt …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to “{Name}”…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando con «{Name}»…"
+          }
+        }
+      }
+    },
     "Verschieben": {
       "extractionState": "manual",
       "localizations": {
@@ -5978,6 +6300,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quizá una app todavía está usando un archivo de esta unidad."
+          }
+        }
+      }
+    },
+    "Vom Gerät löschen …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Gerät löschen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete from Device…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar del dispositivo…"
+          }
+        }
+      }
+    },
+    "Vom Gerät löschen?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Gerät löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete from Device?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar del dispositivo?"
           }
         }
       }
@@ -6396,6 +6764,29 @@
         }
       }
     },
+    "Wird geladen …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geladen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando…"
+          }
+        }
+      }
+    },
     "Wird gelesen …": {
       "extractionState": "manual",
       "localizations": {
@@ -6672,6 +7063,29 @@
         }
       }
     },
+    "iCloud-Fotos ist auf dem Gerät eingeschaltet. Bilder, die nur in iCloud liegen, fehlen hier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud-Fotos ist auf dem Gerät eingeschaltet. Bilder, die nur in iCloud liegen, fehlen hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Photos is turned on on the device. Pictures that are only in iCloud are missing here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dispositivo tiene activado Fotos en iCloud. Las imágenes que solo están en iCloud no aparecen aquí."
+          }
+        }
+      }
+    },
     "kein Zugriff": {
       "extractionState": "manual",
       "localizations": {
@@ -6829,6 +7243,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "{Anzahl} elementos se eliminarán definitivamente. Esta acción no se puede deshacer."
+          }
+        }
+      }
+    },
+    "{Anzahl} Fotos und Videos werden endgültig von „{Gerät}“ gelöscht. Das lässt sich nicht rückgängig machen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{Anzahl} Fotos und Videos werden endgültig von „{Gerät}“ gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{Anzahl} photos and videos will be permanently deleted from “{Gerät}”. You can’t undo this."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{Anzahl} fotos y vídeos se eliminarán definitivamente de «{Gerät}». Esta acción no se puede deshacer."
           }
         }
       }
@@ -7040,6 +7477,29 @@
         }
       }
     },
+    "Öffnet den Finder. Klicke dort in der Seitenleiste auf dein Gerät.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet den Finder. Klicke dort in der Seitenleiste auf dein Gerät."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the Finder. Click your device in the sidebar there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre el Finder. Haz clic allí en tu dispositivo en la barra lateral."
+          }
+        }
+      }
+    },
     "Über MFExplorer": {
       "extractionState": "manual",
       "localizations": {
@@ -7224,6 +7684,29 @@
         }
       }
     },
+    "„{Name}“ ist gesperrt. Entsperre das Gerät und tippe auf „Vertrauen“, falls es danach fragt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„{Name}“ ist gesperrt. Entsperre das Gerät und tippe auf „Vertrauen“, falls es danach fragt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“{Name}” is locked. Unlock the device and tap “Trust” if it asks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{Name}» está bloqueado. Desbloquea el dispositivo y toca «Confiar» si te lo pide."
+          }
+        }
+      }
+    },
     "„{Name}“ ist nicht erreichbar. Ist das Gerät eingeschaltet und im selben Netzwerk?": {
       "extractionState": "manual",
       "localizations": {
@@ -7381,6 +7864,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "«{Name}» se eliminará definitivamente. Esta acción no se puede deshacer."
+          }
+        }
+      }
+    },
+    "„{Name}“ wird endgültig von „{Gerät}“ gelöscht. Das lässt sich nicht rückgängig machen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„{Name}“ wird endgültig von „{Gerät}“ gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“{Name}” will be permanently deleted from “{Gerät}”. You can’t undo this."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{Name}» se eliminará definitivamente de «{Gerät}». Esta acción no se puede deshacer."
           }
         }
       }

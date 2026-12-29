@@ -15,6 +15,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 ## Sicherheitsregeln (immer)
 - Löschen = immer „in den Papierkorb“ (`FileManager.trashItem`), nie `removeItem` auf Nutzerdaten.
   - Ausnahme (vom Nutzer am 28.12.2026 freigegeben): endgültig löschen nur für Dinge **im Papierkorb** oder auf **Laufwerken ohne Papierkorb**, immer mit Nachfrage, die man nicht abschalten kann. Nur über `FileOps.askAndDelete` / `emptyTrash` in `Trash.swift`, geprüft durch `TrashBin.mayDeleteForGood` (nie ganze Laufwerke).
+  - Fotos auf iPhone/iPad/Kamera endgültig löschen (vom Nutzer am 29.12.2026 freigegeben): nur über `DeviceStore.askAndDelete`, immer mit Nachfrage, nie das ganze Gerät, DCIM oder „Alle Fotos und Videos“. Beim Testen **nie** etwas auf einem echten Gerät löschen.
   - Beim Verschieben von bzw. Ersetzen auf Laufwerken ohne Papierkorb wird das Original erst entfernt, wenn die Kopie vollständig da ist.
   - Den echten Papierkorb des Nutzers beim Testen nie leeren, nur `TrashBin.testRoot` benutzen.
 - Nie still überschreiben: bei Namenskonflikt „Ersetzen / Überspringen / Beide behalten“ fragen.
@@ -46,6 +47,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - Netzwerk-Test (simuliert ein Gerät und einen Server nur auf diesem Mac): `Tools/test/network_test.sh <scratchpad>/net.log`. Verbinden-Aufrufe an 127.0.0.1 zeigen im Debug-Build keine macOS-Fenster.
 - Papierkorb-Test (nachgestellter Papierkorb in `~/ExplorerTest/_trashtest`): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -trashTest <scratchpad>/trash.log`
 - Sprachen testen: `-AppleLanguages "(es)"` anhängen, mit `-snapshotPath` oder `-textDump <scratchpad>/texte.txt` (schreibt alle sichtbaren Texte).
+- Geräte-Test (braucht ein angeschlossenes, entsperrtes iPhone/iPad; liest nur, kopiert die kleinsten Bilder nach `~/ExplorerTest/_geraet` und räumt sie weg): `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest -deviceTest <scratchpad>/dev.log`. Private Fotos des Nutzers nicht ansehen.
 - Spalten-Test: `open -n build/Debug/MFExplorer.app --args -startPath ~/ExplorerTest/Demo -columnTest <scratchpad>/col.log`. Bild vom Auswahlfenster: `-debugColumns YES -snapshotPath …`.
 - Tab-Test (öffnet 3 Tabs, schließt einen, prüft dass die App weiterläuft): `open -n build/Debug/MFExplorer.app --args -tabTest <scratchpad>/tabtest.log`
 - Absturzprotokolle: `~/Library/Logs/DiagnosticReports/MFExplorer-*.ips`. QLPreviewView nie selbst `close()` aufrufen (schließt sich mit dem Fenster). – schreibt PASS/FAIL ins Protokoll und beendet sich. Nach Änderungen an `FileOperations.swift` immer laufen lassen.
@@ -56,6 +58,7 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - `FileListViewController.swift`: Detailansicht (Auswahlrechteck, Umbenennen, Drag & Drop).
 - `SidebarViewController.swift`: Baum (unabhängig von der Hauptansicht).
 - `FolderWatcher.swift`: meldet Änderungen in den angezeigten Ordnern (FSEvents), benutzt von Liste und Baum.
+- `Devices.swift`: iPhone, iPad, Kameras (ImageCaptureCore). Adressen `mfdevice://<id>/DCIM/…` sind **keine Dateien**: überall zuerst `url.isDevice` prüfen, `displayName(of:)` und `fileIcon(of:)` benutzen. Kopieren über temporäre Kopien und `FileOps.takeOver` (normale Konfliktfragen, Undo).
 - `Network.swift`: Geräte im Netzwerk finden (Bonjour), verbinden (NetFS, macOS fragt nach dem Passwort), auswerfen. Ordner auf Servern werden im Baum im Hintergrund gelesen (`TreeNode.loadRemote`).
 - `Trash.swift`: Papierkorb (alle Papierkörbe zusammen wie im Finder), leeren, sofort löschen.
 - `DirectoryReader.sources`: „Programme“ zeigt `/Applications`, `~/Applications` und `/System/Applications` zusammen.
@@ -82,6 +85,6 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - Git-Absender in diesem Repo: `PhilippKom <72168776+PhilippKom@users.noreply.github.com>`. Niemals die private E-Mail-Adresse verwenden.
 
 - Das CHANGELOG ist öffentlich: unter „Geplant“ nur kurz und verständlich, interne Notizen gehören hierher.
-- Notizen iPhone-Anzeige (nächste große Aufgabe, vor dem Bauen mit dem Nutzer abstimmen): Der Finder nutzt nicht öffentliche Apple-Technik, Backup und Sync gibt es nur dort. Plan: ImageCaptureCore, Bereich „Geräte“ im Baum, Fotos und Videos (DCIM) ansehen und herauskopieren, Knopf „Im Finder öffnen“. Gerät nur lesen, nichts löschen. Auf dem iPhone „Vertrauen“ antippen, macOS fragt einmal nach dem Zugriff.
+- Notizen Geräte: Über Apples öffentliche Schnittstelle (ImageCaptureCore) gibt es nur DCIM, kein Schreiben auf das Gerät und bei eingeschaltetem iCloud-Fotos kein Löschen. Ordner von Apps (im Finder unter „Dateien“) gingen nur über nicht öffentliche Technik oder ein fremdes Open-Source-Projekt (libimobiledevice). „Auf meinem iPhone“ in der Dateien-App ist per Kabel gar nicht erreichbar.
 - Notizen „Zurücklegen“: keine öffentliche Funktion in macOS, der alte Ort steht nur in der `.DS_Store` des Papierkorbs.
 - Gesammelte, noch nicht veröffentlichte Änderungen stehen in `CHANGELOG.md` unter „Unveröffentlicht“. Beim Release daraus die Notizen machen (nur Neuerungen, keine Installationsanleitung – sie erscheinen im Update-Fenster der App) und den Abschnitt in die neue Version umbenennen.

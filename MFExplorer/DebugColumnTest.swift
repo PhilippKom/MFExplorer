@@ -30,8 +30,8 @@ final class DebugColumnTest {
         let saved = UserDefaults.standard.stringArray(forKey: "visibleColumns")
         await pause(1.5)
         lines.append("  Spalten beim Start: \(shown)")
-        check("Übernahme/Standard: Hinzugefügt am steht direkt hinter Änderungsdatum",
-              shown.firstIndex(of: "added") == shown.firstIndex(of: "modified").map { $0 + 1 })
+        // The order is free: columns may have been dragged in the test app.
+        check("Hinzugefügt am ist sichtbar", saved?.contains("added") == false || shown.contains("added"))
         check("Datei hat ein Datum bei Hinzugefügt am (\(cell("Projektplan.txt", "added")))", !cell("Projektplan.txt", "added").isEmpty)
 
         Column.chosen = ["modified", "added", "extension", "attributes", "owner", "dimensions", "duration"]

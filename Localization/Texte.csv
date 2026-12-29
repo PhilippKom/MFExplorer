@@ -325,3 +325,25 @@ Spalten,Weitere Spalten …,More Columns…,Más columnas…,Rechtsklick auf die
 Spalten,Reihenfolge und Breite änderst du direkt in der Liste: Spaltentitel ziehen. Ein Klick auf den Titel sortiert.,You change order and width right in the list: drag the column titles. Click a title to sort.,El orden y el ancho se cambian directamente en la lista: arrastra los títulos de las columnas. Haz clic en un título para ordenar.,Im Fenster „Spalten auswählen“
 Spalten,Standard wiederherstellen,Restore Defaults,Restaurar valores,Knopf
 Spalten,Fertig,Done,Listo,Knopf
+Geräte,Geräte,Devices,Dispositivos,"Abschnitt in der Seitenleiste für iPhone, iPad und Kameras"
+Geräte,Alle Fotos und Videos,All Photos and Videos,Todas las fotos y vídeos,Ordner auf dem Gerät
+Geräte,Im Finder öffnen für Backup und Synchronisieren,Open in Finder for Backup and Sync,Abrir en el Finder para copia de seguridad y sincronización,"Knopf, wenn ein iPhone oder iPad angezeigt wird"
+Geräte,Öffnet den Finder. Klicke dort in der Seitenleiste auf dein Gerät.,Opens the Finder. Click your device in the sidebar there.,Abre el Finder. Haz clic allí en tu dispositivo en la barra lateral.,Hinweis beim Draufzeigen
+Geräte,Verbindung zu „{Name}“ wird hergestellt …,Connecting to “{Name}”…,Conectando con «{Name}»…,
+Geräte,"„{Name}“ ist gesperrt. Entsperre das Gerät und tippe auf „Vertrauen“, falls es danach fragt.",“{Name}” is locked. Unlock the device and tap “Trust” if it asks.,«{Name}» está bloqueado. Desbloquea el dispositivo y toca «Confiar» si te lo pide.,
+Geräte,Fotos und Videos werden gelesen … {Anzahl},Reading photos and videos… {Anzahl},Leyendo fotos y vídeos… {Anzahl},
+Geräte,Das Gerät ist nicht mehr angeschlossen.,The device is no longer connected.,El dispositivo ya no está conectado.,
+Geräte,Das Gerät antwortet nicht mehr.,The device is no longer responding.,El dispositivo ya no responde.,
+Geräte,Als JPG kopieren,Copy as JPG,Copiar como JPG,Rechtsklick-Menü
+Geräte,Das Bild konnte nicht in JPG umgewandelt werden.,The picture couldn’t be converted to JPG.,No se ha podido convertir la imagen a JPG.,
+Geräte,Wird geladen …,Loading…,Cargando…,In der Vorschau
+Geräte,Das konnte nicht geöffnet werden,This Couldn’t Be Opened,No se ha podido abrir,
+Geräte,Vom Gerät löschen …,Delete from Device…,Eliminar del dispositivo…,Rechtsklick-Menü
+Geräte,Vom Gerät löschen?,Delete from Device?,¿Eliminar del dispositivo?,Frage
+Geräte,Endgültig löschen,Delete Permanently,Eliminar definitivamente,Knopf
+Geräte,„{Name}“ wird endgültig von „{Gerät}“ gelöscht. Das lässt sich nicht rückgängig machen.,“{Name}” will be permanently deleted from “{Gerät}”. You can’t undo this.,«{Name}» se eliminará definitivamente de «{Gerät}». Esta acción no se puede deshacer.,Frage
+Geräte,{Anzahl} Fotos und Videos werden endgültig von „{Gerät}“ gelöscht. Das lässt sich nicht rückgängig machen.,{Anzahl} photos and videos will be permanently deleted from “{Gerät}”. You can’t undo this.,{Anzahl} fotos y vídeos se eliminarán definitivamente de «{Gerät}». Esta acción no se puede deshacer.,Frage
+Geräte,Löschen ist hier nicht möglich,Deleting Isn’t Possible Here,Aquí no se puede eliminar,
+Geräte,Dieses Gerät erlaubt das Löschen über das Kabel nicht.,This device doesn’t allow deleting over the cable.,Este dispositivo no permite eliminar por cable.,
+Geräte,Auf dem Gerät ist iCloud-Fotos eingeschaltet. Dann erlaubt Apple das Löschen über das Kabel nicht. Lösche die Bilder in der App „Fotos“ auf dem Gerät. Sie verschwinden dann auch aus iCloud.,iCloud Photos is turned on on the device. Apple then doesn’t allow deleting over the cable. Delete the pictures in the Photos app on the device. They will then also disappear from iCloud.,"El dispositivo tiene activado Fotos en iCloud. En ese caso, Apple no permite eliminar por cable. Elimina las imágenes en la app Fotos del dispositivo. También desaparecerán de iCloud.",
+Geräte,"iCloud-Fotos ist auf dem Gerät eingeschaltet. Bilder, die nur in iCloud liegen, fehlen hier.",iCloud Photos is turned on on the device. Pictures that are only in iCloud are missing here.,El dispositivo tiene activado Fotos en iCloud. Las imágenes que solo están en iCloud no aparecen aquí.,Statusleiste
