@@ -66,6 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let test = DebugDeviceTest(controller: controller, logPath: path)
             Task { @MainActor in await test.run() }
         }
+        if let path = UserDefaults.standard.string(forKey: "deviceSpeed"), let controller = windowControllers.first {
+            let test = DebugDeviceTest(controller: controller, logPath: path)
+            Task { @MainActor in await test.measure() }
+        }
         if let path = UserDefaults.standard.string(forKey: "columnTest"), let controller = windowControllers.first {
             let test = DebugColumnTest(controller: controller, logPath: path)
             Task { @MainActor in await test.run() }
@@ -316,6 +320,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     #endif
+
+    func applicationWillTerminate(_ notification: Notification) { DeviceStore.shared.stop() }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 

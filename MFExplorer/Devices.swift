@@ -65,13 +65,24 @@ final class DeviceStore: NSObject {
     }
 
     private let browser = ICDeviceBrowser()
+    private let usb = USBWatcher { NotificationCenter.default.post(name: .devicesChanged, object: nil) }
+
+    /// Plugged in, but not yet handed over by macOS, e.g. ["iPhone"].
+    var expected: [String] {
+        var open = usb.names
+        for kind in cameras.values.map({ $0.productKind ?? "" }) {
+            if let index = open.firstIndex(where: { kind.hasPrefix($0) }) { open.remove(at: index) }
+        }
+        return open
+    }
     private var cameras: [String: ICCameraDevice] = [:]   // main thread only
     private var opened: [String: Date] = [:]
     private let lock = NSLock()
     private var snapshots: [String: Snapshot] = [:]       // guarded by lock
     private var rebuildPlanned = Set<String>()
     private var started = false
-    /// Devices handle one transfer at a time.
+    private let copyQueue = DispatchQueue(label: "MFExplorer.DeviceCopy", qos: .userInitiated)
+    /// Devices handle one transfer at a time. Long copies use it file by file, so opening a photo can slip in between.
     private let transferQueue = DispatchQueue(label: "MFExplorer.DeviceTransfer", qos: .userInitiated)
 
     func start() {
@@ -83,6 +94,15 @@ final class DeviceStore: NSObject {
             browser.browsedDeviceTypeMask = mask
         }
         browser.start()
+        usb.start()
+    }
+
+    /// When quitting: give the device back properly, otherwise the next start has to wait for it.
+    func stop() {
+        guard started else { return }
+        cameras.values.filter(\.hasOpenSession).forEach { $0.requestCloseSession() }
+        browser.stop()
+        RunLoop.main.run(until: Date().addingTimeInterval(cameras.isEmpty ? 0 : 0.3))
     }
 
     // MARK: Reading (any thread)
@@ -155,22 +175,61 @@ final class DeviceStore: NSObject {
 
     // MARK: Thumbnails, copies (any thread)
 
-    func thumbnail(_ url: URL, pixels: CGFloat, done: @escaping (NSImage?) -> Void) {
-        guard let file = entry(url)?.item as? ICCameraFile else { done(nil); return }
-        file.requestThumbnailData(options: [ICCameraItemThumbnailOption(rawValue: kCGImageSourceThumbnailMaxPixelSize as String): Int(pixels)]) { data, _ in
-            let image = data.flatMap(NSImage.init(data:))
-            DispatchQueue.main.async { done(image) }
+    /// The device answers strictly one after the other. So we keep our own line: opening a photo goes first,
+    /// then what is on screen, then the rest – and only two pictures are requested at a time.
+    enum Urgency: Int { case later, visible, first }
+    private struct ThumbnailJob {
+        let url: URL
+        let pixels: CGFloat
+        /// nil = nobody needs it any more (scrolled away).
+        let urgency: () -> Urgency?
+        let done: (NSImage?) -> Void
+    }
+    private var thumbnailJobs: [ThumbnailJob] = []   // main thread only, like the next two
+    private var thumbnailsRunning = 0
+    private var waitingCopies = 0
+
+    /// Main thread.
+    func thumbnail(_ url: URL, pixels: CGFloat, urgency: @escaping () -> Urgency? = { .first }, done: @escaping (NSImage?) -> Void) {
+        thumbnailJobs.append(ThumbnailJob(url: url, pixels: pixels, urgency: urgency, done: done))
+        // Collect a whole screen first, so the order is right.
+        DispatchQueue.main.async { self.nextThumbnail() }
+    }
+
+    private func nextThumbnail() {
+        guard waitingCopies == 0, thumbnailsRunning < 2, !thumbnailJobs.isEmpty else { return }
+        let ranked = thumbnailJobs.map { $0.urgency()?.rawValue ?? -1 }
+        let best = ranked.max() ?? -1
+        guard best >= 0, let index = ranked.firstIndex(of: best) else { thumbnailJobs = []; return }
+        let job = thumbnailJobs[index]
+        thumbnailJobs = zip(thumbnailJobs, ranked).enumerated().filter { $0.offset != index && $0.element.1 >= 0 }.map(\.element.0)
+        guard let file = entry(job.url)?.item as? ICCameraFile, file.device != nil else {
+            job.done(nil)
+            nextThumbnail()
+            return
         }
+        thumbnailsRunning += 1
+        file.requestThumbnailData(options: [ICCameraItemThumbnailOption(rawValue: kCGImageSourceThumbnailMaxPixelSize as String): Int(job.pixels)]) { data, _ in
+            let image = data.flatMap(NSImage.init(data:))
+            DispatchQueue.main.async {
+                self.thumbnailsRunning -= 1
+                job.done(image)
+                self.nextThumbnail()
+            }
+        }
+        nextThumbnail()
     }
 
     static let cacheFolder = FileManager.default.temporaryDirectory.appendingPathComponent("MFExplorer-Geraete", isDirectory: true)
 
-    /// A temporary copy for opening and previewing. `stillWanted` is asked before the transfer starts.
+    /// A temporary copy for opening and previewing. `stillWanted` is asked before the transfer starts. Main thread.
     func localCopy(_ url: URL, stillWanted: @escaping () -> Bool = { true }, done: @escaping (Result<URL, Error>) -> Void) {
         guard let entry = entry(url), !entry.isFolder else { return }
         let folder = Self.cacheFolder.appendingPathComponent(url.host ?? "x").appendingPathComponent((Self.path(url) as NSString).deletingLastPathComponent)
         let target = folder.appendingPathComponent(entry.name)
+        waitingCopies += 1   // pictures wait meanwhile
         transferQueue.async {
+            defer { DispatchQueue.main.async { self.waitingCopies -= 1; self.nextThumbnail() } }
             guard DispatchQueue.main.sync(execute: stillWanted) else { return }
             let result = Result<URL, Error> {
                 if (try? target.resourceValues(forKeys: [.fileSizeKey]))?.fileSize.map(Int64.init) == entry.size { return target }
@@ -183,7 +242,7 @@ final class DeviceStore: NSObject {
         }
     }
 
-    /// Blocks until the file is there. Only on `transferQueue`.
+    /// Blocks until the file is there. Only on `transferQueue`, never on the main thread.
     private func download(_ entry: Entry, into folder: URL, as name: String, job: ProgressJob?) throws {
         guard let file = entry.item as? ICCameraFile else { throw DeviceError(message: L("Das Gerät ist nicht mehr angeschlossen.")) }
         let finished = DispatchSemaphore(value: 0)
@@ -243,7 +302,7 @@ final class DeviceStore: NSObject {
         job.setTotal(plan.reduce(0) { $0 + ($1.entry.size ?? 0) })
         let panel = ProgressPanel(job: job)
         panel.showAfterDelay()
-        transferQueue.async {
+        copyQueue.async {
             var errors: [String] = []
             for (index, part) in plan.enumerated() where !job.isCancelled {
                 job.beginItem(index, name: part.entry.name)
@@ -252,7 +311,7 @@ final class DeviceStore: NSObject {
                     try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
                     // The same name can exist in several folders of the device.
                     let file = FileOps.shared.uniqueURL(in: target, name: part.entry.name, splitExtension: true)
-                    try self.download(part.entry, into: target, as: file.lastPathComponent, job: job)
+                    try self.transferQueue.sync { try self.download(part.entry, into: target, as: file.lastPathComponent, job: job) }
                     if asJPG { try Self.convertToJPG(file) }
                 } catch {
                     if !job.isCancelled { errors.append(quoted(part.entry.name) + ": " + error.localizedDescription) }
@@ -527,7 +586,7 @@ final class DeviceDragItem: NSFilePromiseProvider, NSFilePromiseProviderDelegate
         let files = store.files(below: [url])
         func next(_ index: Int) {
             guard index < files.count else { completionHandler(nil); return }
-            store.localCopy(files[index].url) { result in
+            DispatchQueue.main.async { store.localCopy(files[index].url) { result in
                 Self.queue.addOperation {
                     do {
                         let copy = try result.get()
@@ -536,7 +595,7 @@ final class DeviceDragItem: NSFilePromiseProvider, NSFilePromiseProviderDelegate
                         next(index + 1)
                     } catch { completionHandler(error) }
                 }
-            }
+            } }
         }
         next(0)
     }

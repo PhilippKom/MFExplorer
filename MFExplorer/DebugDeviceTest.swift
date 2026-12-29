@@ -43,7 +43,7 @@ final class DebugDeviceTest {
     @MainActor func run() async {
         FileOps.collectedErrors = []
         let store = DeviceStore.shared
-        let found = await wait(30) { !store.devices.isEmpty }
+        let found = await wait(60) { !store.devices.isEmpty }
         check("Gerät gefunden (\(found.map { String(format: "%.1f s", $0) } ?? "-"))", found != nil)
         let ready = await wait(45) { store.devices.first?.state == .ready }
         check("Inhalt gelesen (\(ready.map { String(format: "%.1f s", $0) } ?? "\(String(describing: store.devices.first?.state))"))", ready != nil)
@@ -70,6 +70,22 @@ final class DebugDeviceTest {
         check("Alle auf einmal: \(list.items.count)", list.items.count == files.count && !files.isEmpty)
         lines.append("  ohne Größe: \(files.filter { ($0.size ?? 0) == 0 }.count), ohne Datum: \(files.filter { $0.created == nil }.count), ohne Maße: \(Dictionary(grouping: files.filter { $0.width == nil }) { ($0.name as NSString).pathExtension }.mapValues(\.count))")
         check("Größe und Datum bekannt", files.allSatisfy { ($0.size ?? 0) > 0 && $0.created != nil })
+        // Icon view: every tile on screen gets its picture, also after scrolling far down
+        let oldMode = list.viewMode
+        list.setViewMode(.large)
+        for place in ["oben", "unten"] {
+            if place == "unten" { list.iconView.scrollToItems(at: [IndexPath(item: list.items.count - 1, section: 0)], scrollPosition: .bottom) }
+            await pause(0.3)
+            func missing() -> Int {
+                list.iconView.indexPathsForVisibleItems().filter { path in
+                    guard let frame = list.iconView.layoutAttributesForItem(at: path)?.frame, frame.intersects(list.iconView.visibleRect) else { return false }
+                    return ThumbnailCache.shared.cached(list.items[path.item].url, size: list.viewMode.iconSize) == nil
+                }.count
+            }
+            let time = await wait(15) { !list.iconView.indexPathsForVisibleItems().isEmpty && missing() == 0 }
+            check("Symbolansicht \(place): alle sichtbaren Bilder da (\(time.map { String(format: "%.1f s", $0) } ?? "es fehlen \(missing())"))", time != nil)
+        }
+        list.setViewMode(oldMode)
         controller.goUp(nil)
         await pause(0.3)
         check("Eine Ebene nach oben landet beim Gerät", controller.currentURL.host == device.url.host && list.items.count >= 2)
@@ -122,6 +138,49 @@ final class DebugDeviceTest {
         list.startSearch(word, in: dcim.url)
         await pause(0.5)
         check("Suche auf dem Gerät findet etwas", !list.items.isEmpty && !list.isSearchRunning)
+        finish()
+    }
+
+    /// `-deviceSpeed <log>`: how long do thumbnails and opening take, alone and while many thumbnails are loading?
+    @MainActor func measure() async {
+        let store = DeviceStore.shared
+        let plugged = await wait(3) { !store.expected.isEmpty || !store.devices.isEmpty }
+        lines.append(String(format: "Kabel bemerkt nach %.1f s: %@", plugged ?? -1, controller.sidebarVC.debugTitles().filter { title in ["iPhone", "iPad", "iPod"].contains { title == L("{Name} – wird verbunden …", $0) } }.description))
+        let found = await wait(60) { !store.devices.isEmpty }
+        lines.append(String(format: "gefunden nach %.1f s, noch erwartet: %@", found ?? -1, store.expected.description))
+        if UserDefaults.standard.bool(forKey: "deviceFindOnly") { _ = await wait(20) { store.devices.first?.state == .ready }; finish(); return }
+        guard await wait(45, { store.devices.first?.state == .ready }) != nil, let device = store.devices.first else {
+            lines.append("nicht bereit: \(String(describing: store.devices.first?.state))"); finish(); return
+        }
+        let photos = store.files(below: [device.url]).filter { $0.name.lowercased().hasSuffix("heic") }.shuffled()
+        lines.append("Fotos: \(photos.count)")
+        func time(_ body: (@escaping () -> Void) -> Void) async -> String {
+            var done = false
+            let start = Date()
+            body { done = true }
+            _ = await wait(60) { done }
+            return String(format: "%.2f s", Date().timeIntervalSince(start))
+        }
+        lines.append("1 Vorschaubild (256): " + (await time { end in store.thumbnail(photos[0].url, pixels: 256) { _ in end() } }))
+        lines.append("1 Vorschaubild (1200): " + (await time { end in store.thumbnail(photos[1].url, pixels: 1200) { _ in end() } }))
+        let size = Double(photos[2].size ?? 0) / 1_000_000
+        lines.append(String(format: "1 Foto laden (%.1f MB): ", size) + (await time { end in store.localCopy(photos[2].url) { _ in end() } }))
+        var arrived = 0, failed = 0
+        let start = Date()
+        var first: Double?
+        for photo in photos[10..<130] {
+            store.thumbnail(photo.url, pixels: 512, urgency: { .visible }) { image in
+                arrived += 1
+                if image == nil { failed += 1 }
+                if first == nil { first = Date().timeIntervalSince(start) }
+            }
+        }
+        let during = await time { end in store.localCopy(photos[3].url) { _ in end() } }
+        lines.append(String(format: "Foto laden (%.1f MB), während 120 Vorschaubilder laden: ", Double(photos[3].size ?? 0) / 1_000_000) + during + ", bis dahin fertig: \(arrived)")
+        let preview = await time { end in store.thumbnail(photos[4].url, pixels: 1200) { _ in end() } }
+        lines.append("Große Vorschau (1200) dazwischen: " + preview + ", bis dahin fertig: \(arrived)")
+        _ = await wait(60) { arrived == 120 }
+        lines.append(String(format: "120 Vorschaubilder: erstes %.2f s, alle %.2f s, ohne Bild: %d", first ?? -1, Date().timeIntervalSince(start), failed))
         finish()
     }
 

@@ -798,7 +798,13 @@ final class FileListViewController: NSViewController, NSTableViewDataSource, NST
             tile.configure(item, size: size, image: fileIcon(of: item.url), dimmed: dimmed)
             if !item.isFolder {
                 let url = item.url
-                thumbnails.request(url, size: size, scale: view.window?.backingScaleFactor ?? 2) { [weak tile] image in
+                // Only used for devices: what is on screen first, nothing for tiles that show another photo by now.
+                let urgency: () -> DeviceStore.Urgency? = { [weak tile, weak self] in
+                    guard let tile, let self, tile.url == url else { return nil }
+                    guard tile.view.window != nil else { return .later }   // prepared, but not on screen yet
+                    return self.iconView.visibleRect.intersects(tile.view.frame) ? .visible : .later
+                }
+                thumbnails.request(url, size: size, scale: view.window?.backingScaleFactor ?? 2, urgency: urgency) { [weak tile] image in
                     guard let tile, tile.url == url else { return }
                     tile.setImage(image)
                 }

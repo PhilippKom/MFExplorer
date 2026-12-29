@@ -58,7 +58,8 @@ Die Funktionsbeschreibung steht in [SPEC.md](SPEC.md).
 - `FileListViewController.swift`: Detailansicht (Auswahlrechteck, Umbenennen, Drag & Drop).
 - `SidebarViewController.swift`: Baum (unabhängig von der Hauptansicht).
 - `FolderWatcher.swift`: meldet Änderungen in den angezeigten Ordnern (FSEvents), benutzt von Liste und Baum.
-- `Devices.swift`: iPhone, iPad, Kameras (ImageCaptureCore). Adressen `mfdevice://<id>/DCIM/…` sind **keine Dateien**: überall zuerst `url.isDevice` prüfen, `displayName(of:)` und `fileIcon(of:)` benutzen. Kopieren über temporäre Kopien und `FileOps.takeOver` (normale Konfliktfragen, Undo).
+- `Devices.swift`: iPhone, iPad, Kameras (ImageCaptureCore). Geräte antworten streng nacheinander (ca. 0,08 s je Vorschaubild), darum eigene Warteschlange: Öffnen vor sichtbaren vor übrigen Bildern (messen mit `-deviceSpeed <log>`). Adressen `mfdevice://<id>/DCIM/…` sind **keine Dateien**: überall zuerst `url.isDevice` prüfen, `displayName(of:)` und `fileIcon(of:)` benutzen. Kopieren über temporäre Kopien und `FileOps.takeOver` (normale Konfliktfragen, Undo).
+- `USBWatcher.swift`: bemerkt ein eingestecktes iPhone/iPad sofort. macOS gibt es oft erst nach 0–45 Sek. an ImageCaptureCore weiter, so lange steht „wird verbunden …“ in der Seitenleiste.
 - `Network.swift`: Geräte im Netzwerk finden (Bonjour), verbinden (NetFS, macOS fragt nach dem Passwort), auswerfen. Ordner auf Servern werden im Baum im Hintergrund gelesen (`TreeNode.loadRemote`).
 - `Trash.swift`: Papierkorb (alle Papierkörbe zusammen wie im Finder), leeren, sofort löschen.
 - `DirectoryReader.sources`: „Programme“ zeigt `/Applications`, `~/Applications` und `/System/Applications` zusammen.

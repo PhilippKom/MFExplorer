@@ -248,8 +248,8 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         buildDrives()
         buildNetwork()
         NetworkBrowser.shared.start()
-        buildDevices()
         DeviceStore.shared.start()
+        buildDevices()   // after start: a plugged-in iPhone is already known
         outline.reloadData()
         roots.forEach { outline.expandItem($0) }
 
@@ -375,6 +375,8 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
             let node = old.first { $0.url == info.url } ?? TreeNode(kind: .device, url: info.url, title: info.name, symbol: info.symbol)
             node.title = info.battery.map { "\(info.name)  \($0) %" } ?? info.name
             return node
+        } + DeviceStore.shared.expected.map { model in
+            TreeNode(kind: .action, title: L("{Name} – wird verbunden …", model), symbol: model == "iPad" ? "ipad" : model == "iPod" ? "ipodtouch" : "iphone")
         }
     }
 

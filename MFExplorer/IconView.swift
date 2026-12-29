@@ -42,13 +42,14 @@ final class ThumbnailCache {
     static let shared = ThumbnailCache()
     private let cache = NSCache<NSString, NSImage>()
 
-    private func key(_ url: URL, _ size: CGFloat) -> NSString { "\(Int(size))|\(url.absoluteString)" as NSString }
+    /// Pictures from a device are slow to get: one size for all views, so switching to bigger icons needs nothing new.
+    private func key(_ url: URL, _ size: CGFloat) -> NSString { "\(url.isDevice ? 0 : Int(size))|\(url.absoluteString)" as NSString }
 
     func cached(_ url: URL, size: CGFloat) -> NSImage? { cache.object(forKey: key(url, size)) }
 
-    func request(_ url: URL, size: CGFloat, scale: CGFloat, done: @escaping (NSImage) -> Void) {
+    func request(_ url: URL, size: CGFloat, scale: CGFloat, urgency: @escaping () -> DeviceStore.Urgency? = { .visible }, done: @escaping (NSImage) -> Void) {
         if url.isDevice {
-            DeviceStore.shared.thumbnail(url, pixels: size * scale) { [weak self] image in
+            DeviceStore.shared.thumbnail(url, pixels: 512, urgency: urgency) { [weak self] image in
                 guard let self, let image else { return }
                 self.cache.setObject(image, forKey: self.key(url, size))
                 done(image)
