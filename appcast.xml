@@ -7,6 +7,15 @@
     <language>de</language>
     <!-- Neue Versionen fügt Tools/release.sh hier oben ein. -->
     <item>
+      <title>Version 1.5</title>
+      <pubDate>Tue, 29 Dec 2026 01:27:02 +0100</pubDate>
+      <sparkle:version>7</sparkle:version>
+      <sparkle:shortVersionString>1.5</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h3>Neu in Version 1.5</h3><ul><li>iPhone, iPad und iPod touch: Schließe dein Gerät per Kabel an, entsperre es und tippe auf „Vertrauen“. Es erscheint in der Seitenleiste unter „Geräte“, mit allen Ordnern und „Alle Fotos und Videos“ auf einmal.</li><li>Fotos und Videos kopieren: herausziehen oder ⌘C und ⌘V. Per Rechtsklick auch „Als JPG kopieren“.</li><li>Vom Gerät löschen: endgültig und immer mit Nachfrage. Ist auf dem Gerät iCloud-Fotos eingeschaltet, erlaubt Apple das nicht.</li><li>Spalten selbst auswählen: Rechtsklick auf die Spaltentitel oder ⌘J. Es gibt jetzt 23 Spalten.</li><li>Neue Spalte „Hinzugefügt am“: zeigt, wann eine Datei in den Ordner kam, zum Beispiel beim Herunterladen. Sie ist gleich sichtbar, man kann danach sortieren.</li></ul><h3>Gut zu wissen</h3><ul><li>Nach dem Einstecken braucht macOS manchmal bis zu einer Minute, bis die Fotos erscheinen.</li><li>Über das Kabel gibt Apple nur Fotos und Videos frei, keine anderen Dateien.</li></ul>]]></description>
+      <enclosure url="https://github.com/PhilippKom/MFExplorer/releases/download/v1.5/MFExplorer-1.5.zip" type="application/octet-stream" sparkle:edSignature="cKhwuoDw5sZ99gXFRfZBDmjgyLk//PJ5m93ONxxrXv3V94Jsn/95a6T9uTV40vgXbjuRY/TLJQBDQEs1PhlVCA==" length="2656954" />
+    </item>
+    <item>
       <title>Version 1.4.1</title>
       <pubDate>Tue, 29 Dec 2026 00:11:00 +0100</pubDate>
       <sparkle:version>6</sparkle:version>
